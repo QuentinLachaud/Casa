@@ -53,7 +53,7 @@ Google sign-in:
 AI (optional; Casa remains usable without it):
 
 - `OPENAI_API_KEY`
-- `OPENAI_MODEL` (default `gpt-5.6-luna`)
+- `OPENAI_MODEL` (default `gpt-6-luna`)
 - `OPENAI_BASE_URL` only if overriding the normal OpenAI endpoint
 
 Email:
