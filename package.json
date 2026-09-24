@@ -21,7 +21,8 @@
     "validate": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply casa --local",
-    "db:migrate:remote": "wrangler d1 migrations apply casa --remote"
+    "db:migrate:remote": "wrangler d1 migrations apply casa --remote",
+    "predev": "node scripts/ensure-local-env.mjs && npm run db:migrate:local"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "latest",

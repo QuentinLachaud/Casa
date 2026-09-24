@@ -1,0 +1,292 @@
+import { z } from 'zod';
+import type { HouseholdRole, ToolExecutionContext } from '../domain';
+import {
+  calendarCreateSchema,
+  calendarDeleteSchema,
+  calendarGetSchema,
+  calendarListSchema,
+  calendarUpdateSchema,
+  personCreateSchema
+} from '../services/schemas';
+import type { AuditService } from '../services/auditService';
+import type { CalendarService } from '../services/calendarService';
+import type { ConversationService } from '../services/conversationService';
+import type { HouseholdService } from '../services/householdService';
+import type { PeopleService } from '../services/peopleService';
+import type { SearchService } from '../services/searchService';
+
+export type ToolRisk = 'read' | 'reversible-write' | 'destructive' | 'ui';
+export type ConfirmationPolicy = 'never' | 'when-ambiguous' | 'always';
+export type ToolSurface = 'domain' | 'ui';
+export type McpExposure = 'enabled' | 'disabled';
+
+export interface ToolServices {
+  household: HouseholdService;
+  people: PeopleService;
+  calendar: CalendarService;
+  search: SearchService;
+  conversation?: ConversationService;
+  audit?: AuditService;
+}
+
+export interface CasaTool<I = unknown, O = unknown> {
+  name: string;
+  description: string;
+  inputSchema: z.ZodType<I>;
+  outputSchema: z.ZodType<O>;
+  risk: ToolRisk;
+  confirmation: ConfirmationPolicy;
+  surface: ToolSurface;
+  mcpExposure: McpExposure;
+  roles: readonly HouseholdRole[];
+  allowedSources: readonly ToolExecutionContext['source'][];
+  execute: (input: I, context: ToolExecutionContext, services: ToolServices) => Promise<O>;
+}
+
+const personOutput = z.object({
+  id: z.string(),
+  displayName: z.string(),
+  color: z.string(),
+  linkedUserId: z.string().nullable()
+});
+
+const eventOutput = z.object({
+  id: z.string(),
+  title: z.string(),
+  startsAt: z.string(),
+  endsAt: z.string(),
+  allDay: z.boolean(),
+  note: z.string().nullable(),
+  people: z.array(personOutput)
+});
+
+const searchInput = z.object({
+  query: z.string().trim().min(1).max(160),
+  types: z
+    .array(z.enum(['household', 'person', 'calendar-event']))
+    .max(3)
+    .optional(),
+  limit: z.number().int().min(1).max(20).optional()
+});
+
+const searchOutput = z.array(
+  z.object({
+    type: z.enum(['household', 'person', 'calendar-event']),
+    id: z.string(),
+    title: z.string(),
+    subtitle: z.string().nullable(),
+    score: z.number()
+  })
+);
+
+const navigateInput = z.object({
+  target: z.enum(['home', 'calendar', 'household']),
+  eventId: z.string().uuid().optional(),
+  personId: z.string().uuid().optional()
+});
+
+const navigateOutput = z.object({
+  effect: z.object({
+    type: z.literal('navigate'),
+    target: z.enum(['home', 'calendar', 'household']),
+    eventId: z.string().uuid().optional(),
+    personId: z.string().uuid().optional()
+  })
+});
+
+function defineTool<I, O>(tool: CasaTool<I, O>): CasaTool {
+  return tool as CasaTool;
+}
+
+const memberRoles = ['owner', 'adult'] as const;
+const domainSources = ['assistant', 'mcp'] as const;
+
+const tools: CasaTool[] = [
+  defineTool({
+    name: 'household.get',
+    description: 'Get the current authorized household.',
+    inputSchema: z.object({}),
+    outputSchema: z.object({
+      id: z.string(),
+      name: z.string(),
+      timezone: z.string(),
+      locale: z.string()
+    }),
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (_input, context, services) => services.household.get(context)
+  }),
+  defineTool({
+    name: 'household.search',
+    description:
+      'Search the authorized household across household details, people and calendar events.',
+    inputSchema: searchInput,
+    outputSchema: searchOutput,
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (input, context, services) => services.search.search(context, input)
+  }),
+  defineTool({
+    name: 'people.list',
+    description: 'List people in the current household, including people without login accounts.',
+    inputSchema: z.object({}),
+    outputSchema: z.array(personOutput),
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (_input, context, services) => services.people.list(context)
+  }),
+  defineTool({
+    name: 'people.create',
+    description: 'Create a household person without requiring a user account.',
+    inputSchema: personCreateSchema,
+    outputSchema: personOutput,
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (input, context, services) => services.people.create(context, input)
+  }),
+  defineTool({
+    name: 'calendar.list',
+    description: 'List household calendar events that start in a UTC date-time range.',
+    inputSchema: calendarListSchema,
+    outputSchema: z.array(eventOutput),
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (input, context, services) => services.calendar.list(context, input)
+  }),
+  defineTool({
+    name: 'calendar.get',
+    description: 'Get one household calendar event by ID.',
+    inputSchema: calendarGetSchema,
+    outputSchema: eventOutput,
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (input, context, services) => services.calendar.get(context, input)
+  }),
+  defineTool({
+    name: 'calendar.create',
+    description: 'Create a household calendar event and optionally tag household people.',
+    inputSchema: calendarCreateSchema,
+    outputSchema: eventOutput,
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (input, context, services) => services.calendar.create(context, input)
+  }),
+  defineTool({
+    name: 'calendar.update',
+    description: 'Update an existing household calendar event by ID.',
+    inputSchema: calendarUpdateSchema,
+    outputSchema: eventOutput,
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (input, context, services) => services.calendar.update(context, input)
+  }),
+  defineTool({
+    name: 'calendar.delete',
+    description: 'Delete one household calendar event by ID.',
+    inputSchema: calendarDeleteSchema,
+    outputSchema: eventOutput,
+    risk: 'destructive',
+    confirmation: 'always',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.calendar.delete(context, input)
+  }),
+  defineTool({
+    name: 'ui.navigate',
+    description:
+      'Navigate the Casa interface to Home, Calendar or Household, optionally opening a known event or person.',
+    inputSchema: navigateInput,
+    outputSchema: navigateOutput,
+    risk: 'ui',
+    confirmation: 'never',
+    surface: 'ui',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input) => ({ effect: { type: 'navigate' as const, ...input } })
+  })
+];
+
+export const casaTools: readonly CasaTool[] = tools;
+export const assistantTools = casaTools.filter((tool) => tool.allowedSources.includes('assistant'));
+export const mcpTools = casaTools.filter(
+  (tool) => tool.mcpExposure === 'enabled' && tool.allowedSources.includes('mcp')
+);
+
+const registry = new Map(casaTools.map((tool) => [tool.name, tool]));
+
+export function getCasaTool(name: string): CasaTool | undefined {
+  return registry.get(name);
+}
+
+export function casaToolNames(): string[] {
+  return casaTools.map((tool) => tool.name);
+}
+
+export async function executeCasaTool(
+  name: string,
+  rawInput: unknown,
+  context: ToolExecutionContext,
+  services: ToolServices
+): Promise<unknown> {
+  const tool = getCasaTool(name);
+  if (!tool) throw new Error(`Unknown Casa tool: ${name}`);
+  if (!tool.roles.includes(context.role))
+    throw new Error(`Casa tool is not permitted for role: ${context.role}`);
+  if (!tool.allowedSources.includes(context.source))
+    throw new Error(`Casa tool is not available from source: ${context.source}`);
+  if (context.source === 'mcp' && tool.mcpExposure !== 'enabled')
+    throw new Error('Casa tool is not exposed over MCP');
+
+  const input = tool.inputSchema.parse(rawInput);
+  const started = Date.now();
+  try {
+    const output = await tool.execute(input, context, services);
+    const validated = tool.outputSchema.parse(output);
+    await services.audit?.record(context, tool.name, 'success', Date.now() - started);
+    return validated;
+  } catch (error) {
+    await services.audit?.record(
+      context,
+      tool.name,
+      'error',
+      Date.now() - started,
+      error instanceof Error ? error.name : 'UnknownError'
+    );
+    throw error;
+  }
+}

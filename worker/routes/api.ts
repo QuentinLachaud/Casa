@@ -1,0 +1,192 @@
+import { Hono } from 'hono';
+import type { Env } from '../env';
+import { createAuth, requireUser } from '../auth';
+import { createServices } from '../services/factory';
+import { requireCasaContext } from '../context';
+import { CasaAssistant } from '../ai/orchestrator';
+import { createAIProvider } from '../ai/factory';
+import { handleMcpRequest } from '../mcp/server';
+import { LocalRateLimiter } from '../security/rateLimit';
+import { CasaError, casaErrorStatus } from '../errors';
+import { ZodError } from 'zod';
+
+const aiLimiter = new LocalRateLimiter(30, 60_000);
+const mcpLimiter = new LocalRateLimiter(120, 60_000);
+
+function allowedOrigin(request: Request, env: Env): boolean {
+  const origin = request.headers.get('Origin');
+  if (!origin) return true;
+  const configured = env.APP_ORIGIN ?? env.BETTER_AUTH_URL ?? new URL(request.url).origin;
+  return origin === new URL(configured).origin;
+}
+
+export const api = new Hono<{ Bindings: Env }>();
+
+api.use('*', async (c, next) => {
+  const method = c.req.method.toUpperCase();
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && !allowedOrigin(c.req.raw, c.env)) {
+    return c.json({ error: 'Request origin is not allowed.' }, 403);
+  }
+  await next();
+});
+
+api.get('/api/public-config', (c) =>
+  c.json({ googleSignIn: Boolean(c.env.GOOGLE_CLIENT_ID && c.env.GOOGLE_CLIENT_SECRET) })
+);
+
+api.all('/api/auth/*', async (c) =>
+  createAuth(c.env, (promise) => c.executionCtx.waitUntil(promise)).handler(c.req.raw)
+);
+
+api.get('/api/session', async (c) => {
+  const user = await requireUser(c.req.raw, c.env);
+  const services = createServices(c.env);
+  const household = await services.household.getByUser(user);
+  const people = household
+    ? await services.people.list({
+        userId: user.id,
+        email: user.email,
+        householdId: household.id,
+        role: household.role,
+        timezone: household.timezone,
+        locale: household.locale
+      })
+    : [];
+  return c.json({ user, household, people });
+});
+
+api.post('/api/household', async (c) => {
+  const user = await requireUser(c.req.raw, c.env);
+  const result = await createServices(c.env).household.create(user, await c.req.json());
+  return c.json(result, 201);
+});
+
+api.get('/api/household', async (c) => {
+  const user = await requireUser(c.req.raw, c.env);
+  const result = await createServices(c.env).household.getByUser(user);
+  if (!result) return c.json({ error: 'Household setup required.' }, 404);
+  return c.json(result);
+});
+
+api.get('/api/people', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).people.list(context));
+});
+
+api.post('/api/people', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).people.create(context, await c.req.json()), 201);
+});
+
+api.get('/api/calendar', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  const from = c.req.query('from');
+  const to = c.req.query('to');
+  return c.json(await createServices(c.env).calendar.list(context, { from, to }));
+});
+
+api.post('/api/calendar', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).calendar.create(context, await c.req.json()), 201);
+});
+
+api.get('/api/calendar/:eventId', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(
+    await createServices(c.env).calendar.get(context, { eventId: c.req.param('eventId') })
+  );
+});
+
+api.put('/api/calendar/:eventId', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  const body = (await c.req.json()) as Record<string, unknown>;
+  return c.json(
+    await createServices(c.env).calendar.update(context, {
+      ...body,
+      eventId: c.req.param('eventId')
+    })
+  );
+});
+
+api.delete('/api/calendar/:eventId', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(
+    await createServices(c.env).calendar.delete(context, { eventId: c.req.param('eventId') })
+  );
+});
+
+api.post('/api/invites', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).invites.create(context, await c.req.json()), 201);
+});
+
+api.post('/api/invites/accept', async (c) => {
+  const user = await requireUser(c.req.raw, c.env);
+  return c.json(await createServices(c.env).invites.accept(user, await c.req.json()));
+});
+
+api.post('/api/casa', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  if (!aiLimiter.allow(context.userId))
+    return c.json({ error: 'Casa is receiving too many requests. Try again shortly.' }, 429);
+  const body = (await c.req.json()) as { message?: unknown };
+  if (typeof body.message !== 'string' || !body.message.trim() || body.message.length > 2000) {
+    return c.json({ error: 'Enter a short request for Casa.' }, 400);
+  }
+  const services = createServices(c.env);
+  const assistant = new CasaAssistant(
+    createAIProvider(c.env),
+    services,
+    c.env.CASA_CONFIRMATION_SECRET ?? c.env.BETTER_AUTH_SECRET
+  );
+  return c.json(await assistant.handle(body.message.trim(), context));
+});
+
+api.post('/api/casa/confirm', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  const body = (await c.req.json()) as { token?: unknown };
+  if (typeof body.token !== 'string')
+    return c.json({ error: 'Confirmation is no longer valid.' }, 400);
+  const services = createServices(c.env);
+  const assistant = new CasaAssistant(
+    createAIProvider(c.env),
+    services,
+    c.env.CASA_CONFIRMATION_SECRET ?? c.env.BETTER_AUTH_SECRET
+  );
+  return c.json(await assistant.confirm(body.token, context));
+});
+
+api.all('/mcp', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  if (!mcpLimiter.allow(context.userId)) return c.json({ error: 'Too many MCP requests.' }, 429);
+  const services = createServices(c.env);
+  return handleMcpRequest(c.req.raw, context, services);
+});
+
+api.notFound((c) => c.json({ error: 'Not found.' }, 404));
+
+api.onError((error, c) => {
+  const requestId = crypto.randomUUID();
+  const status =
+    error instanceof CasaError
+      ? casaErrorStatus(error.kind)
+      : error instanceof ZodError
+        ? 400
+        : 500;
+  console.error(
+    JSON.stringify({
+      event: 'request_failed',
+      requestId,
+      method: c.req.method,
+      path: new URL(c.req.url).pathname,
+      error: error.name
+    })
+  );
+  const message =
+    status === 500
+      ? 'Casa could not complete that request.'
+      : error instanceof ZodError
+        ? 'Check the information and try again.'
+        : error.message;
+  return c.json({ error: message, requestId }, status);
+});
