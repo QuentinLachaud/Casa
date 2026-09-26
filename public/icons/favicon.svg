@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+<title id="title">Casa — Outline Square — adaptive</title>
+
+<style>
+  :root { --bg:#F6F5F2; --fg:#1A1A18; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171716; --fg:#F4F1EA; }
+  }
+</style>
+
+<rect width="512" height="512" rx="0" fill="var(--bg)"/>
+<g fill="none" stroke="var(--fg)" stroke-linecap="square" stroke-linejoin="miter">
+<rect x="126" y="126" width="260" height="260" stroke-width="18"/>
+</g>
+</svg>
