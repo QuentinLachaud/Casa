@@ -28,7 +28,7 @@ export function CasaBar({
     const message = text.trim();
     if (!message || busy) return;
     setBusy(true);
-    setResult('');
+    setResult('Thinking…');
     setConfirmation(null);
     try {
       const response = await api.casa(message);

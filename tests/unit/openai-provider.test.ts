@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { OpenAIProvider } from '../../worker/ai/openai';
+import { DEFAULT_OPENAI_MODEL, resolveOpenAIModel } from '../../worker/ai/factory';
 import type { AIRequestContext } from '../../worker/ai/provider';
 import type { CasaTool } from '../../worker/tools/registry';
 
@@ -33,10 +34,19 @@ function mockCall(name: string, args: unknown) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe('OpenAI model resolution', () => {
+  it('uses the supported Luna model by default and repairs the stale GPT-6 Luna value', () => {
+    expect(DEFAULT_OPENAI_MODEL).toBe('gpt-5.6-luna');
+    expect(resolveOpenAIModel(undefined)).toBe('gpt-5.6-luna');
+    expect(resolveOpenAIModel('gpt-6-luna')).toBe('gpt-5.6-luna');
+    expect(resolveOpenAIModel('  gpt-5.6-sol  ')).toBe('gpt-5.6-sol');
+  });
+});
+
 describe('OpenAIProvider', () => {
   it('maps a Responses API function call back to a Casa capability', async () => {
     mockCall('casa_calendar_create', { title: 'Dinner' });
-    const provider = new OpenAIProvider('secret-test-key', 'gpt-6-luna');
+    const provider = new OpenAIProvider('secret-test-key', 'gpt-5.6-luna');
     await expect(
       provider.next([{ role: 'user', content: 'Add dinner' }], context)
     ).resolves.toEqual({
@@ -48,7 +58,7 @@ describe('OpenAIProvider', () => {
 
   it('maps final-answer and clarification functions', async () => {
     mockCall('casa_respond', { message: 'Dinner is at 19:00.' });
-    const provider = new OpenAIProvider('key', 'gpt-6-luna');
+    const provider = new OpenAIProvider('key', 'gpt-5.6-luna');
     await expect(
       provider.next([{ role: 'user', content: 'When is dinner?' }], context)
     ).resolves.toEqual({ kind: 'final', message: 'Dinner is at 19:00.' });

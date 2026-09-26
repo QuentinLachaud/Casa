@@ -1,6 +1,6 @@
 import { ZodError } from 'zod';
 import type { CasaContext, CasaUiEffect, ToolExecutionContext } from '../domain';
-import type { AIMessage, AIProvider } from './provider';
+import type { AIDecision, AIMessage, AIProvider } from './provider';
 import { assistantTools, executeCasaTool, getCasaTool, type ToolServices } from '../tools/registry';
 import { issueConfirmation, verifyConfirmation } from '../security/confirmation';
 
@@ -60,15 +60,24 @@ export class CasaAssistant {
     const requestId = crypto.randomUUID();
 
     for (let step = 0; step < MAX_TOOL_STEPS; step += 1) {
-      const decision = await this.provider.next(messages, {
-        householdTimezone: context.timezone,
-        localNow: new Intl.DateTimeFormat('sv-SE', {
-          timeZone: context.timezone,
-          dateStyle: 'short',
-          timeStyle: 'medium'
-        }).format(new Date()),
-        tools: assistantTools
-      });
+      let decision: AIDecision;
+      try {
+        decision = await this.provider.next(messages, {
+          householdTimezone: context.timezone,
+          localNow: new Intl.DateTimeFormat('sv-SE', {
+            timeZone: context.timezone,
+            dateStyle: 'short',
+            timeStyle: 'medium'
+          }).format(new Date()),
+          tools: assistantTools
+        });
+      } catch {
+        const response = didWrite
+          ? 'Casa completed part of that request, but the AI response failed before I could finish. Review the result before retrying.'
+          : 'Casa AI is temporarily unavailable. No changes were made. Try again shortly.';
+        await this.remember(context, 'assistant', response);
+        return { status: 'clarification', message: response, data: lastData, effects, didWrite };
+      }
 
       if (decision.kind === 'clarification') {
         await this.remember(context, 'assistant', decision.question);

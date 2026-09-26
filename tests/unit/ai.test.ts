@@ -17,6 +17,12 @@ class SequenceProvider implements AIProvider {
   }
 }
 
+class FailingProvider implements AIProvider {
+  async next(_messages: readonly AIMessage[], _context: AIRequestContext): Promise<AIDecision> {
+    throw new Error('provider unavailable');
+  }
+}
+
 const context: CasaContext = {
   userId: 'u',
   email: 'q@example.com',
@@ -240,6 +246,20 @@ describe('Casa Brain orchestration', () => {
     expect(result.status).toBe('clarification');
     expect(result.message).toMatch(/could not complete/i);
     expect(provider.calls).toHaveLength(6);
+  });
+
+  it('returns a visible non-success response when the AI provider fails', async () => {
+    const result = await new CasaAssistant(
+      new FailingProvider(),
+      services(),
+      'secret-secret-secret'
+    ).handle('Add dinner', context);
+
+    expect(result).toMatchObject({
+      status: 'clarification',
+      message: expect.stringMatching(/temporarily unavailable/i),
+      didWrite: false
+    });
   });
 
   it('fails gracefully when no AI provider is configured', async () => {
