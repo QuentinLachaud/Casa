@@ -1,10 +1,11 @@
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Settings2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import type { CalendarEvent, Person } from '../types';
 import { EventRow } from '../components/EventRow';
 import { EventSheet } from '../components/EventSheet';
 import { GoogleCalendarPanel } from '../components/GoogleCalendarPanel';
+import { Sheet } from '../components/Sheet';
 
 function startOfMonth(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
@@ -38,6 +39,7 @@ export function CalendarPage({
   const [selected, setSelected] = useState(new Date());
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [sheet, setSheet] = useState<{ event?: CalendarEvent | null } | null>(null);
+  const [calendarSettingsOpen, setCalendarSettingsOpen] = useState(false);
   const [undo, setUndo] = useState<CalendarEvent | null>(null);
 
   useEffect(() => {
@@ -96,16 +98,25 @@ export function CalendarPage({
             {new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(month)}
           </h1>
         </div>
-        <button
-          className="round-primary pressable"
-          type="button"
-          onClick={() => setSheet({})}
-          aria-label="Add event"
-        >
-          <Plus size={22} />
-        </button>
+        <div className="calendar-header-actions">
+          <button
+            className="icon-button small pressable calendar-settings-button"
+            type="button"
+            onClick={() => setCalendarSettingsOpen(true)}
+            aria-label="Calendar settings"
+          >
+            <Settings2 size={18} />
+          </button>
+          <button
+            className="round-primary pressable"
+            type="button"
+            onClick={() => setSheet({})}
+            aria-label="Add event"
+          >
+            <Plus size={22} />
+          </button>
+        </div>
       </header>
-      <GoogleCalendarPanel onChanged={onChanged} />
       <div className="calendar-layout">
         <section className="month-panel" aria-label="Month calendar">
           <div className="month-controls">
@@ -189,6 +200,13 @@ export function CalendarPage({
           </div>
         </section>
       </div>
+      {calendarSettingsOpen ? (
+        <Sheet title="Calendar settings" onClose={() => setCalendarSettingsOpen(false)}>
+          <div className="calendar-settings-content">
+            <GoogleCalendarPanel onChanged={onChanged} />
+          </div>
+        </Sheet>
+      ) : null}
       {sheet ? (
         <EventSheet
           event={sheet.event}

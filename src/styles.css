@@ -455,6 +455,20 @@ h2 {
   margin: 5px 0 0;
   line-height: 1;
 }
+.calendar-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.calendar-settings-button {
+  color: var(--muted);
+}
+.calendar-settings-content .calendar-connection {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .calendar-layout {
   display: grid;
   gap: 22px;
