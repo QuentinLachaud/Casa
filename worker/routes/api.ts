@@ -13,11 +13,27 @@ import { ZodError } from 'zod';
 const aiLimiter = new LocalRateLimiter(30, 60_000);
 const mcpLimiter = new LocalRateLimiter(120, 60_000);
 
+function normaliseOrigin(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+}
+
 function allowedOrigin(request: Request, env: Env): boolean {
-  const origin = request.headers.get('Origin');
+  const origin = normaliseOrigin(request.headers.get('Origin') ?? undefined);
   if (!origin) return true;
-  const configured = env.APP_ORIGIN ?? env.BETTER_AUTH_URL ?? new URL(request.url).origin;
-  return origin === new URL(configured).origin;
+  const requestOrigin = new URL(request.url).origin;
+  const allowed = new Set(
+    [
+      requestOrigin,
+      normaliseOrigin(env.APP_ORIGIN),
+      normaliseOrigin(env.BETTER_AUTH_URL)
+    ].filter((value): value is string => Boolean(value))
+  );
+  return allowed.has(origin);
 }
 
 export const api = new Hono<{ Bindings: Env }>();
@@ -35,7 +51,7 @@ api.get('/api/public-config', (c) =>
 );
 
 api.all('/api/auth/*', async (c) =>
-  createAuth(c.env, (promise) => c.executionCtx.waitUntil(promise)).handler(c.req.raw)
+  createAuth(c.env, c.req.raw, (promise) => c.executionCtx.waitUntil(promise)).handler(c.req.raw)
 );
 
 api.get('/api/session', async (c) => {

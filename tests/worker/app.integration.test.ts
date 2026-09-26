@@ -51,6 +51,57 @@ async function createHousehold(cookie: string, name = 'Home') {
   return response.json() as Promise<{ id: string }>;
 }
 
+describe('production auth origin resilience', () => {
+  it('accepts same-origin production auth when configured auth origins are stale', async () => {
+    const productionOrigin = 'https://casa.quentin-lachaud.workers.dev';
+    const staleEnv = {
+      ...env,
+      BETTER_AUTH_URL: 'http://localhost:5173',
+      APP_ORIGIN: 'http://localhost:5173'
+    } as Env;
+    const response = await app.request(
+      `${productionOrigin}/api/auth/sign-up/email`,
+      {
+        method: 'POST',
+        headers: {
+          Origin: productionOrigin,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email: 'production-origin@example.com',
+          name: 'Production Origin',
+          password: 'test-password-123'
+        })
+      },
+      staleEnv
+    );
+
+    expect(response.status).toBeLessThan(400);
+    expect(response.headers.get('set-cookie')).toMatch(/session_token/i);
+  });
+
+  it('still rejects a genuinely foreign write origin', async () => {
+    const response = await app.request(
+      'https://casa.quentin-lachaud.workers.dev/api/auth/sign-up/email',
+      {
+        method: 'POST',
+        headers: {
+          Origin: 'https://evil.example',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email: 'foreign-origin@example.com',
+          name: 'Foreign Origin',
+          password: 'test-password-123'
+        })
+      },
+      env
+    );
+
+    expect(response.status).toBe(403);
+  });
+});
+
 describe('auth and household isolation', () => {
   it('rejects unauthenticated Casa access', async () => {
     const response = await call('/api/session');

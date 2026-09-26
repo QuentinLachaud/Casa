@@ -6,10 +6,38 @@ import * as schema from './db/schema';
 import { createEmailProvider } from './email/provider';
 import { CasaError } from './errors';
 
-export function createAuth(env: Env, waitUntil?: (promise: Promise<unknown>) => void) {
+function normaliseOrigin(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+}
+
+export function createAuth(
+  env: Env,
+  request?: Request,
+  waitUntil?: (promise: Promise<unknown>) => void
+) {
   const db = createDb(env);
   const email = createEmailProvider(env);
-  const baseURL = env.BETTER_AUTH_URL ?? 'http://localhost:5173';
+  const requestOrigin = request ? new URL(request.url).origin : null;
+  const baseURL =
+    requestOrigin ??
+    normaliseOrigin(env.BETTER_AUTH_URL) ??
+    normaliseOrigin(env.APP_ORIGIN) ??
+    'http://localhost:5173';
+  const trustedOrigins = Array.from(
+    new Set(
+      [
+        requestOrigin,
+        normaliseOrigin(env.APP_ORIGIN),
+        normaliseOrigin(env.BETTER_AUTH_URL),
+        baseURL
+      ].filter((value): value is string => Boolean(value))
+    )
+  );
   const google =
     env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
       ? {
@@ -29,7 +57,7 @@ export function createAuth(env: Env, waitUntil?: (promise: Promise<unknown>) => 
     appName: 'Casa',
     baseURL,
     secret: env.BETTER_AUTH_SECRET,
-    trustedOrigins: [env.APP_ORIGIN ?? baseURL],
+    trustedOrigins,
     database: drizzleAdapter(db, { provider: 'sqlite', schema }),
     advanced: { useSecureCookies: baseURL.startsWith('https://') },
     emailAndPassword: {
@@ -74,7 +102,7 @@ export interface AuthenticatedUser {
 }
 
 export async function requireUser(request: Request, env: Env): Promise<AuthenticatedUser> {
-  const session = await createAuth(env).api.getSession({ headers: request.headers });
+  const session = await createAuth(env, request).api.getSession({ headers: request.headers });
   if (!session?.user) throw new CasaError('unauthorized', 'Sign in to continue.');
   return { id: session.user.id, email: session.user.email, name: session.user.name };
 }
