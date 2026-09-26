@@ -12,6 +12,7 @@ import type { AuditService } from '../services/auditService';
 import type { CalendarService } from '../services/calendarService';
 import type { ConversationService } from '../services/conversationService';
 import type { HouseholdService } from '../services/householdService';
+import { homeUpdateSchema, type HomeRegistryService } from '../services/homeRegistryService';
 import type { PeopleService } from '../services/peopleService';
 import type { SearchService } from '../services/searchService';
 
@@ -24,6 +25,7 @@ export interface ToolServices {
   household: HouseholdService;
   people: PeopleService;
   calendar: CalendarService;
+  home: HomeRegistryService;
   search: SearchService;
   conversation?: ConversationService;
   audit?: AuditService;
@@ -133,6 +135,33 @@ const tools: CasaTool[] = [
     roles: memberRoles,
     allowedSources: domainSources,
     execute: async (input, context, services) => services.search.search(context, input)
+  }),
+
+  defineTool({
+    name: 'home.get',
+    description: 'Read structured home, council tax, mortgage, insurance, service and document information.',
+    inputSchema: z.object({}),
+    outputSchema: z.unknown(),
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (_input, context, services) => services.home.get(context)
+  }),
+  defineTool({
+    name: 'home.update',
+    description: 'Update structured home, council tax, mortgage or home-insurance information.',
+    inputSchema: homeUpdateSchema,
+    outputSchema: z.unknown(),
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (input, context, services) => services.home.updateHome(context, input)
   }),
   defineTool({
     name: 'people.list',

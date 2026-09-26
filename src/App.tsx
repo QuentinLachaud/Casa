@@ -97,7 +97,7 @@ export default function App() {
       ) : null}
       <AppShell tab={tab} onTab={setTab} onCasaChanged={changed} onCasaEffect={applyCasaEffect}>
         {tab === 'home' ? (
-          <HomePage household={casa.household} refreshKey={refreshKey} onOpenEvent={openEvent} />
+          <HomePage household={casa.household} people={casa.people} refreshKey={refreshKey} onOpenEvent={openEvent} />
         ) : null}
         {tab === 'calendar' ? (
           <CalendarPage

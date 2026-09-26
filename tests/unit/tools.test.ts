@@ -44,6 +44,10 @@ function services() {
         locale: 'en-GB'
       }))
     },
+    home: {
+      get: vi.fn(async () => ({ profile: null, services: [], documents: [] })),
+      updateHome: vi.fn(async () => ({ profile: null, services: [], documents: [] }))
+    },
     people: {
       list: vi.fn(async () => []),
       create: vi.fn(
@@ -82,6 +86,8 @@ describe('Casa Tool Registry', () => {
     expect(casaTools.map((tool) => tool.name)).toEqual([
       'household.get',
       'household.search',
+      'home.get',
+      'home.update',
       'people.list',
       'people.create',
       'calendar.list',
@@ -106,7 +112,7 @@ describe('Casa Tool Registry', () => {
   it.each(casaTools.map((tool) => [tool.name, tool]))(
     '%s rejects invalid schema input where required',
     (name, tool) => {
-      if (name === 'household.get' || name === 'people.list') return;
+      if (name === 'household.get' || name === 'home.get' || name === 'people.list') return;
       expect(tool.inputSchema.safeParse({ definitely: 'wrong' }).success).toBe(false);
     }
   );
@@ -169,6 +175,8 @@ describe('Casa Tool Registry', () => {
     expect(mcpTools.map((tool) => tool.name)).toEqual([
       'household.get',
       'household.search',
+      'home.get',
+      'home.update',
       'people.list',
       'people.create',
       'calendar.list',

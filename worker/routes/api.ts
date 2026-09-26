@@ -78,6 +78,90 @@ api.post('/api/people', async (c) => {
   return c.json(await createServices(c.env).people.create(context, await c.req.json()), 201);
 });
 
+
+api.get('/api/home', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).home.get(context));
+});
+
+api.put('/api/home', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  const services = createServices(c.env);
+  const result = await services.home.updateHome(context, await c.req.json());
+  await services.googleCalendar.syncDerivedEvents(context).catch(() => undefined);
+  return c.json(result);
+});
+
+api.post('/api/home/services', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  const services = createServices(c.env);
+  const result = await services.home.createService(context, await c.req.json());
+  await services.googleCalendar.syncDerivedEvents(context).catch(() => undefined);
+  return c.json(result, 201);
+});
+
+api.put('/api/home/services/:id', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  const services = createServices(c.env);
+  const result = await services.home.updateService(context, c.req.param('id'), await c.req.json());
+  await services.googleCalendar.syncDerivedEvents(context).catch(() => undefined);
+  return c.json(result);
+});
+
+api.delete('/api/home/services/:id', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).home.deleteService(context, c.req.param('id')));
+});
+
+api.post('/api/documents', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  const services = createServices(c.env);
+  const result = await services.home.createDocument(context, await c.req.json());
+  await services.googleCalendar.syncDerivedEvents(context).catch(() => undefined);
+  return c.json(result, 201);
+});
+
+api.put('/api/documents/:id', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  const services = createServices(c.env);
+  const result = await services.home.updateDocument(context, c.req.param('id'), await c.req.json());
+  await services.googleCalendar.syncDerivedEvents(context).catch(() => undefined);
+  return c.json(result);
+});
+
+api.delete('/api/documents/:id', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).home.deleteDocument(context, c.req.param('id')));
+});
+
+api.get('/api/google-calendar/status', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).googleCalendar.status(context));
+});
+
+api.get('/api/google-calendar/calendars', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).googleCalendar.calendars(context));
+});
+
+api.get('/api/google-calendar/events', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  const from = c.req.query('from');
+  const to = c.req.query('to');
+  if (!from || !to) return c.json({ error: 'Calendar range is required.' }, 400);
+  return c.json(await createServices(c.env).googleCalendar.events(context, from, to));
+});
+
+api.put('/api/google-calendar/preferences', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).googleCalendar.setPreferences(context, await c.req.json()));
+});
+
+api.post('/api/google-calendar/sync', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).googleCalendar.syncDerivedEvents(context));
+});
+
 api.get('/api/calendar', async (c) => {
   const context = await requireCasaContext(c.req.raw, c.env);
   const from = c.req.query('from');

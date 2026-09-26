@@ -4,6 +4,7 @@ import { api } from '../api';
 import type { CalendarEvent, Person } from '../types';
 import { EventRow } from '../components/EventRow';
 import { EventSheet } from '../components/EventSheet';
+import { GoogleCalendarPanel } from '../components/GoogleCalendarPanel';
 
 function startOfMonth(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
@@ -48,10 +49,10 @@ export function CalendarPage({
     from.setDate(from.getDate() - 7);
     const to = endOfMonth(month);
     to.setDate(to.getDate() + 7);
-    void api
-      .events(from.toISOString(), to.toISOString())
-      .then(setEvents)
-      .catch(() => setEvents([]));
+    void Promise.all([
+      api.events(from.toISOString(), to.toISOString()),
+      api.googleEvents(from.toISOString(), to.toISOString()).catch(() => [])
+    ]).then(([local, google]) => setEvents([...local, ...google])).catch(() => setEvents([]));
   };
   useEffect(load, [month, refreshKey]);
 
@@ -104,6 +105,7 @@ export function CalendarPage({
           <Plus size={22} />
         </button>
       </header>
+      <GoogleCalendarPanel onChanged={onChanged} />
       <div className="calendar-layout">
         <section className="month-panel" aria-label="Month calendar">
           <div className="month-controls">
@@ -179,7 +181,7 @@ export function CalendarPage({
           <div className="event-list">
             {selectedEvents.length ? (
               selectedEvents.map((event) => (
-                <EventRow key={event.id} event={event} onClick={() => setSheet({ event })} />
+                <EventRow key={event.id} event={event} onClick={() => event.readOnly ? undefined : setSheet({ event })} />
               ))
             ) : (
               <p className="quiet-empty">Nothing planned.</p>

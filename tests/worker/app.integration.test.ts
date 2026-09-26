@@ -298,6 +298,8 @@ describe('MCP', () => {
     expect(listedNames).toEqual([
       'household.get',
       'household.search',
+      'home.get',
+      'home.update',
       'people.list',
       'people.create',
       'calendar.list',
@@ -356,7 +358,7 @@ describe('MCP', () => {
     });
     expect(response.status).toBe(200);
     const payload = parseMcpResponse(await response.text());
-    expect(payload).toHaveProperty('error');
+    expect(payload).toHaveProperty('result.isError', true);
     expect(JSON.stringify(payload)).toMatch(/invalid|validation|arguments/i);
   });
 });

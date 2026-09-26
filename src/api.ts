@@ -1,4 +1,4 @@
-import type { CalendarEvent, CasaBarResponse, CasaSession, Household, Person } from './types';
+import type { CalendarEvent, CasaBarResponse, CasaSession, HomeRegistry, Household, Person } from './types';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
@@ -19,6 +19,19 @@ export const api = {
     timezone: string;
     locale: string;
   }) => request<Household>('/api/household', { method: 'POST', body: JSON.stringify(data) }),
+  home: () => request<HomeRegistry>('/api/home'),
+  updateHome: (data: Record<string, unknown>) => request<HomeRegistry>('/api/home', { method: 'PUT', body: JSON.stringify(data) }),
+  createService: (data: Record<string, unknown>) => request<HomeRegistry>('/api/home/services', { method: 'POST', body: JSON.stringify(data) }),
+  updateService: (id: string, data: Record<string, unknown>) => request<HomeRegistry>(`/api/home/services/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteService: (id: string) => request<HomeRegistry>(`/api/home/services/${id}`, { method: 'DELETE' }),
+  createDocument: (data: Record<string, unknown>) => request<HomeRegistry>('/api/documents', { method: 'POST', body: JSON.stringify(data) }),
+  updateDocument: (id: string, data: Record<string, unknown>) => request<HomeRegistry>(`/api/documents/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteDocument: (id: string) => request<HomeRegistry>(`/api/documents/${id}`, { method: 'DELETE' }),
+  googleCalendarStatus: () => request<any>('/api/google-calendar/status'),
+  googleCalendars: () => request<any[]>('/api/google-calendar/calendars'),
+  googleEvents: (from: string, to: string) => request<CalendarEvent[]>(`/api/google-calendar/events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
+  setGoogleCalendarPreferences: (data: Record<string, unknown>) => request<any>('/api/google-calendar/preferences', { method: 'PUT', body: JSON.stringify(data) }),
+  syncGoogleCalendar: () => request<{ synced: number }>('/api/google-calendar/sync', { method: 'POST' }),
   people: () => request<Person[]>('/api/people'),
   createPerson: (data: { displayName: string; color: string }) =>
     request<Person>('/api/people', { method: 'POST', body: JSON.stringify(data) }),

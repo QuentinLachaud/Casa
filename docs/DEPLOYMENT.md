@@ -111,3 +111,21 @@ Attach a custom domain in Worker settings. If the origin changes, update `BETTER
 ## Ongoing GitHub -> Cloudflare deployment
 
 After Git integration is saved, a push to `main` triggers Workers Builds. Cloudflare runs the configured build followed by the deploy command and reports status back to GitHub. Database migrations are intentionally not run automatically on every deploy; apply reviewed migrations explicitly before code that requires them.
+
+## Household registry and Google Calendar
+
+The household registry persists structured home, council-tax, mortgage, insurance, service and document metadata in D1.
+Document metadata is private household state. Binary document storage remains intentionally separate and must not be
+made public or added to model context.
+
+Google Calendar reuses the existing Better Auth Google account. The Google provider requests read-only calendar
+access plus permission to create/update Casa-owned calendar events. Existing Google-authenticated users must sign in
+again once after deployment so Google can grant the added scopes and issue an offline refresh token.
+
+Required Google OAuth redirect URI remains Better Auth's Google callback under the configured BETTER_AUTH_URL.
+The Calendar screen lets each authenticated user choose visible calendars and one writable target. Casa only creates
+or updates provider events recorded in its own sync mapping; arbitrary existing Google events are read-only in Casa.
+
+Council/local-authority fields are manual in this release. No brittle council scraping is performed; the data model
+is ready for a later authoritative enrichment source with provenance.
+

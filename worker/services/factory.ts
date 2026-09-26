@@ -6,6 +6,8 @@ import { AuditService } from './auditService';
 import { CalendarService } from './calendarService';
 import { ConversationService } from './conversationService';
 import { HouseholdService } from './householdService';
+import { HomeRegistryService } from './homeRegistryService';
+import { GoogleCalendarService } from './googleCalendarService';
 import { InviteService } from './inviteService';
 import { PeopleService } from './peopleService';
 import { SearchService } from './searchService';
@@ -14,10 +16,13 @@ export function createServices(env: Env) {
   const repository = new CasaRepository(createDb(env));
   const household = new HouseholdService(repository);
   const people = new PeopleService(repository);
+  const googleCalendar = new GoogleCalendarService(env);
   return {
     repository,
     household,
     people,
+    home: new HomeRegistryService(env),
+    googleCalendar,
     calendar: new CalendarService(repository),
     search: new SearchService(repository, household, people),
     conversation: new ConversationService(repository),
