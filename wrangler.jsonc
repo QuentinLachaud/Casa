@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "casa",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "591da362-4162-44ce-93c2-b5754fe0886d",
       "migrations_dir": "migrations"
     }
   ]
