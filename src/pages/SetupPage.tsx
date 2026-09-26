@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api';
+import { CasaLogo } from '../components/CasaLogo';
 
 const COLORS = ['#5B7CFA', '#E56B6F', '#4D9F82', '#A56CC1', '#D28C3C', '#7A8FA6'];
 
@@ -38,7 +39,7 @@ export function SetupPage({
   return (
     <main className="setup-page">
       <section className="setup-card">
-        <span className="wordmark small">Casa</span>
+        <CasaLogo compact />
         <h1>Make it yours.</h1>
         <div className="form-stack">
           <label>

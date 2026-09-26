@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { authClient } from '../auth';
 import { api } from '../api';
+import { CasaLogo } from '../components/CasaLogo';
 
 export function LoginPage() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -50,8 +51,8 @@ export function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="casa-wordmark">
-        <h1 id="casa-wordmark" className="wordmark">
-          Casa
+        <h1 id="casa-wordmark" className="brand-heading">
+          <CasaLogo />
         </h1>
         <div className="auth-actions">
           <button className="google-button pressable" type="button" onClick={() => void google()}>

@@ -1246,3 +1246,304 @@ select:focus {
     padding-left: 218px;
   }
 }
+
+/* Casa theme + selected square brand */
+:root {
+  color-scheme: light;
+}
+
+.casa-logo {
+  display: inline-grid;
+  justify-items: center;
+  gap: 11px;
+  width: max-content;
+  color: var(--text);
+  line-height: 1;
+}
+
+.casa-logo-square {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.casa-logo-word {
+  font-size: 16px;
+  font-weight: 520;
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
+  line-height: 1;
+}
+
+.casa-logo.compact {
+  gap: 8px;
+}
+
+.casa-logo.compact .casa-logo-square {
+  width: 25px;
+  height: 25px;
+  border-width: 1.25px;
+}
+
+.casa-logo.compact .casa-logo-word {
+  font-size: 11px;
+  letter-spacing: 0.36em;
+  margin-right: -0.36em;
+}
+
+.brand-heading {
+  display: grid;
+  place-items: center;
+  margin: 0 0 42px;
+  font: inherit;
+}
+
+.auth-card .brand-heading .casa-logo {
+  margin: 0;
+}
+
+.splash .casa-logo {
+  transform: scale(1.04);
+}
+
+.appearance-toggle {
+  margin-top: 10px;
+}
+
+.appearance-toggle input {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #171716;
+  --surface: rgba(38, 37, 34, 0.94);
+  --surface-solid: #252421;
+  --text: #f4f1ea;
+  --muted: #aaa59c;
+  --hairline: rgba(255, 255, 255, 0.1);
+  --accent: #f2efe8;
+  --danger: #ff8d86;
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.34), 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme='dark'] .casa-logo-square {
+  background: currentColor;
+}
+
+html[data-theme='dark'] .field-label,
+html[data-theme='dark'] .or-rule,
+html[data-theme='dark'] .quiet-empty,
+html[data-theme='dark'] .weekday-row,
+html[data-theme='dark'] .nav-item,
+html[data-theme='dark'] .invite-output,
+html[data-theme='dark'] .settings-action {
+  color: var(--muted);
+}
+
+html[data-theme='dark'] .form-error {
+  color: #ff9b94;
+}
+
+html[data-theme='dark'] input,
+html[data-theme='dark'] textarea,
+html[data-theme='dark'] select,
+html[data-theme='dark'] .toggle-row,
+html[data-theme='dark'] .person-chip {
+  background: #2a2926;
+  color: var(--text);
+}
+
+html[data-theme='dark'] input:focus,
+html[data-theme='dark'] textarea:focus,
+html[data-theme='dark'] select:focus {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: #302f2b;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.025);
+}
+
+html[data-theme='dark'] button:focus-visible,
+html[data-theme='dark'] input:focus-visible,
+html[data-theme='dark'] textarea:focus-visible {
+  outline-color: rgba(143, 168, 255, 0.62);
+}
+
+html[data-theme='dark'] .primary-button,
+html[data-theme='dark'] .small-primary,
+html[data-theme='dark'] .round-primary,
+html[data-theme='dark'] .bar-action {
+  background: var(--accent);
+  color: #191918;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme='dark'] .bar-action.active {
+  background: #c95650;
+  color: #fff;
+}
+
+html[data-theme='dark'] .google-button,
+html[data-theme='dark'] .icon-button {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+html[data-theme='dark'] .danger-button {
+  background: #3a2221;
+  color: #ffaaa4;
+  box-shadow: inset 0 0 0 1px rgba(255, 141, 134, 0.15);
+}
+
+html[data-theme='dark'] .text-button {
+  color: #c2bdb5;
+}
+
+html[data-theme='dark'] .auth-page {
+  background: #161615;
+}
+
+html[data-theme='dark'] .setup-card,
+html[data-theme='dark'] .event-row,
+html[data-theme='dark'] .month-panel,
+html[data-theme='dark'] .settings-section,
+html[data-theme='dark'] .home-editor,
+html[data-theme='dark'] .home-facts > div,
+html[data-theme='dark'] .registry-row,
+html[data-theme='dark'] .calendar-connection {
+  background: rgba(39, 38, 35, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+}
+
+html[data-theme='dark'] .event-row:hover {
+  background: rgba(46, 45, 41, 0.96);
+}
+
+html[data-theme='dark'] .person-dot {
+  box-shadow: 0 0 0 2px #252421;
+}
+
+html[data-theme='dark'] .color-choice {
+  box-shadow: inset 0 0 0 2px rgba(23, 23, 22, 0.7);
+}
+
+html[data-theme='dark'] .color-choice.selected {
+  outline-color: #f4f1ea;
+}
+
+html[data-theme='dark'] .day-cell.outside {
+  color: #817d76;
+}
+
+html[data-theme='dark'] .day-cell.selected {
+  background: #f2efe8;
+  color: #1b1b19;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme='dark'] .bottom-nav {
+  background: rgba(31, 30, 28, 0.88);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+html[data-theme='dark'] .nav-item.active {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme='dark'] .casa-bar {
+  background: rgba(40, 39, 36, 0.94);
+  box-shadow:
+    0 14px 42px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+html[data-theme='dark'] .casa-bar:focus-within {
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.46),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme='dark'] .casa-bar-shell.listening .casa-bar {
+  box-shadow:
+    0 0 0 3px rgba(201, 86, 80, 0.16),
+    0 16px 46px rgba(0, 0, 0, 0.42);
+}
+
+html[data-theme='dark'] .casa-result,
+html[data-theme='dark'] .toast {
+  background: #302f2c;
+  color: #f7f4ee;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.34);
+}
+
+html[data-theme='dark'] .compact-action {
+  background: #f2efe8;
+  color: #1b1b19;
+}
+
+html[data-theme='dark'] .casa-result .icon-button {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  box-shadow: none;
+}
+
+html[data-theme='dark'] .sheet-backdrop {
+  background: rgba(0, 0, 0, 0.48);
+}
+
+html[data-theme='dark'] .sheet {
+  background: #22211f;
+  box-shadow: 0 -20px 56px rgba(0, 0, 0, 0.42);
+}
+
+html[data-theme='dark'] .sheet::before {
+  background: #5b5852;
+}
+
+html[data-theme='dark'] .sheet-header {
+  background: rgba(34, 33, 31, 0.94);
+}
+
+html[data-theme='dark'] .person-chip.selected {
+  background: #34332f;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(244, 241, 234, 0.26),
+    0 2px 7px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme='dark'] .inline-person-form {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme='dark'] .inline-confirmation {
+  background: #3a2221;
+  color: #ffbbb5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #171716;
+    --surface: rgba(38, 37, 34, 0.94);
+    --surface-solid: #252421;
+    --text: #f4f1ea;
+    --muted: #aaa59c;
+    --hairline: rgba(255, 255, 255, 0.1);
+    --accent: #f2efe8;
+    --danger: #ff8d86;
+    --shadow: 0 18px 48px rgba(0, 0, 0, 0.34), 0 3px 10px rgba(0, 0, 0, 0.22);
+  }
+}
+

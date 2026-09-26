@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import type { CalendarEvent, Household } from '../types';
 import { EventRow } from '../components/EventRow';
+import { CasaLogo } from '../components/CasaLogo';
 
 function greeting() {
   const hour = new Date().getHours();
@@ -33,7 +34,7 @@ export function HomePage({
   return (
     <div className="page-content home-page">
       <header className="home-header">
-        <span className="wordmark small">Casa</span>
+        <CasaLogo compact />
         <h1>{greeting()}.</h1>
         <p>{household.name}</p>
       </header>

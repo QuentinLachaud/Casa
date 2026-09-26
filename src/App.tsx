@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from './api';
 import { authClient } from './auth';
 import { AppShell, type Tab } from './components/AppShell';
+import { CasaLogo } from './components/CasaLogo';
 import { LoginPage } from './pages/LoginPage';
 import { SetupPage } from './pages/SetupPage';
 import { HomePage } from './pages/HomePage';
@@ -54,20 +55,20 @@ export default function App() {
   if (auth.isPending)
     return (
       <div className="splash">
-        <span className="wordmark">Casa</span>
+        <CasaLogo />
       </div>
     );
   if (!auth.data?.user) return <LoginPage />;
   if (loadingCasa && !casa)
     return (
       <div className="splash">
-        <span className="wordmark">Casa</span>
+        <CasaLogo />
       </div>
     );
   if (!casa)
     return (
       <div className="splash">
-        <span className="wordmark">Casa</span>
+        <CasaLogo />
       </div>
     );
   if (!casa.household)

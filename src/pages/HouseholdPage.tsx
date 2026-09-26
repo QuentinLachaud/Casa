@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { authClient } from '../auth';
 import type { Household, Person } from '../types';
+import { ThemeSetting } from '../components/ThemeSetting';
 
 export function HouseholdPage({
   household,
@@ -104,6 +105,7 @@ export function HouseholdPage({
         </div>
         {inviteResult ? <output className="invite-output">{inviteResult}</output> : null}
       </section>
+      <ThemeSetting />
       <section className="settings-section subtle-boundary">
         <button
           className="settings-action pressable"
