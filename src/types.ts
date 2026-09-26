@@ -35,7 +35,7 @@ export interface CalendarEvent {
 
 export interface CasaUiEffect {
   type: 'navigate';
-  target: 'home' | 'calendar' | 'household';
+  target: 'home' | 'calendar' | 'property' | 'services' | 'documents' | 'household';
   eventId?: string;
   personId?: string;
 }

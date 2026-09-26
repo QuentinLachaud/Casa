@@ -1,9 +1,9 @@
-import { CalendarDays, Home, Users } from 'lucide-react';
+import { CalendarDays, FileText, Home, House, Users, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { CasaUiEffect } from '../types';
 import { CasaBar } from './CasaBar';
 
-export type Tab = 'home' | 'calendar' | 'household';
+export type Tab = 'home' | 'calendar' | 'property' | 'services' | 'documents' | 'household';
 
 export function AppShell({
   tab,
@@ -21,8 +21,12 @@ export function AppShell({
   const items: Array<{ id: Tab; label: string; icon: typeof Home }> = [
     { id: 'home', label: 'Home', icon: Home },
     { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+    { id: 'property', label: 'Property', icon: House },
+    { id: 'services', label: 'Services', icon: Wrench },
+    { id: 'documents', label: 'Documents', icon: FileText },
     { id: 'household', label: 'Household', icon: Users }
   ];
+
   return (
     <div className="app-shell">
       <main className="app-main">{children}</main>

@@ -82,7 +82,7 @@ const searchOutput = z.array(
 );
 
 const navigateInput = z.object({
-  target: z.enum(['home', 'calendar', 'household']),
+  target: z.enum(['home', 'calendar', 'property', 'services', 'documents', 'household']),
   eventId: z.string().uuid().optional(),
   personId: z.string().uuid().optional()
 });
@@ -90,7 +90,7 @@ const navigateInput = z.object({
 const navigateOutput = z.object({
   effect: z.object({
     type: z.literal('navigate'),
-    target: z.enum(['home', 'calendar', 'household']),
+    target: z.enum(['home', 'calendar', 'property', 'services', 'documents', 'household']),
     eventId: z.string().uuid().optional(),
     personId: z.string().uuid().optional()
   })
@@ -257,7 +257,7 @@ const tools: CasaTool[] = [
   defineTool({
     name: 'ui.navigate',
     description:
-      'Navigate the Casa interface to Home, Calendar or Household, optionally opening a known event or person.',
+      'Navigate the Casa interface to Home, Calendar, Property, Services, Documents or Household, optionally opening a known event or person.',
     inputSchema: navigateInput,
     outputSchema: navigateOutput,
     risk: 'ui',

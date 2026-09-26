@@ -6,6 +6,9 @@ import { LoginPage } from './pages/LoginPage';
 import { SetupPage } from './pages/SetupPage';
 import { HomePage } from './pages/HomePage';
 import { CalendarPage } from './pages/CalendarPage';
+import { PropertyPage } from './pages/PropertyPage';
+import { ServicesPage } from './pages/ServicesPage';
+import { DocumentsPage } from './pages/DocumentsPage';
 import { HouseholdPage } from './pages/HouseholdPage';
 import type { CalendarEvent, CasaSession, CasaUiEffect, Person } from './types';
 
@@ -97,7 +100,7 @@ export default function App() {
       ) : null}
       <AppShell tab={tab} onTab={setTab} onCasaChanged={changed} onCasaEffect={applyCasaEffect}>
         {tab === 'home' ? (
-          <HomePage household={casa.household} people={casa.people} refreshKey={refreshKey} onOpenEvent={openEvent} />
+          <HomePage household={casa.household} refreshKey={refreshKey} onOpenEvent={openEvent} />
         ) : null}
         {tab === 'calendar' ? (
           <CalendarPage
@@ -108,6 +111,15 @@ export default function App() {
             initialEvent={openedEvent}
             clearInitialEvent={() => setOpenedEvent(null)}
           />
+        ) : null}
+        {tab === 'property' ? (
+          <PropertyPage refreshKey={refreshKey} onChanged={changed} />
+        ) : null}
+        {tab === 'services' ? (
+          <ServicesPage refreshKey={refreshKey} onChanged={changed} />
+        ) : null}
+        {tab === 'documents' ? (
+          <DocumentsPage people={casa.people} refreshKey={refreshKey} onChanged={changed} />
         ) : null}
         {tab === 'household' ? (
           <HouseholdPage
