@@ -3,35 +3,47 @@ import type { Env } from '../env';
 import type { RequestContext } from '../domain';
 import { CasaError } from '../errors';
 
-const dateString = z.union([z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal(''), z.null()]).optional();
+const dateString = z
+  .union([
+    z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/),
+    z.literal(''),
+    z.null()
+  ])
+  .optional();
 const money = z.number().int().min(0).nullable().optional();
 
-export const homeUpdateSchema = z.object({
-  addressLine1: z.string().trim().max(160).nullable().optional(),
-  addressLine2: z.string().trim().max(160).nullable().optional(),
-  city: z.string().trim().max(120).nullable().optional(),
-  postcode: z.string().trim().max(24).nullable().optional(),
-  country: z.string().trim().max(80).nullable().optional(),
-  localAuthority: z.string().trim().max(160).nullable().optional(),
-  councilTaxBand: z.string().trim().max(12).nullable().optional(),
-  councilTaxAccountRef: z.string().trim().max(120).nullable().optional(),
-  councilTaxAmountPence: money,
-  councilTaxFrequency: z.string().trim().max(40).nullable().optional(),
-  mortgageLender: z.string().trim().max(160).nullable().optional(),
-  mortgageAccountRef: z.string().trim().max(120).nullable().optional(),
-  mortgageBalancePence: money,
-  mortgagePaymentPence: money,
-  mortgageRateBps: z.number().int().min(0).max(100000).nullable().optional(),
-  mortgageType: z.string().trim().max(40).nullable().optional(),
-  mortgageFixedEnd: dateString,
-  mortgageTermEnd: dateString,
-  insuranceProvider: z.string().trim().max(160).nullable().optional(),
-  insurancePolicyRef: z.string().trim().max(120).nullable().optional(),
-  insurancePremiumPence: money,
-  insuranceFrequency: z.string().trim().max(40).nullable().optional(),
-  insuranceRenewalDate: dateString,
-  insuranceAutoRenew: z.boolean().optional()
-}).strict().refine((value) => Object.keys(value).length > 0, 'At least one home field must change');
+export const homeUpdateSchema = z
+  .object({
+    addressLine1: z.string().trim().max(160).nullable().optional(),
+    addressLine2: z.string().trim().max(160).nullable().optional(),
+    city: z.string().trim().max(120).nullable().optional(),
+    postcode: z.string().trim().max(24).nullable().optional(),
+    country: z.string().trim().max(80).nullable().optional(),
+    localAuthority: z.string().trim().max(160).nullable().optional(),
+    councilTaxBand: z.string().trim().max(12).nullable().optional(),
+    councilTaxAccountRef: z.string().trim().max(120).nullable().optional(),
+    councilTaxAmountPence: money,
+    councilTaxFrequency: z.string().trim().max(40).nullable().optional(),
+    mortgageLender: z.string().trim().max(160).nullable().optional(),
+    mortgageAccountRef: z.string().trim().max(120).nullable().optional(),
+    mortgageBalancePence: money,
+    mortgagePaymentPence: money,
+    mortgageRateBps: z.number().int().min(0).max(100000).nullable().optional(),
+    mortgageType: z.string().trim().max(40).nullable().optional(),
+    mortgageFixedEnd: dateString,
+    mortgageTermEnd: dateString,
+    insuranceProvider: z.string().trim().max(160).nullable().optional(),
+    insurancePolicyRef: z.string().trim().max(120).nullable().optional(),
+    insurancePremiumPence: money,
+    insuranceFrequency: z.string().trim().max(40).nullable().optional(),
+    insuranceRenewalDate: dateString,
+    insuranceAutoRenew: z.boolean().optional()
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, 'At least one home field must change');
 
 const serviceSchema = z.object({
   category: z.string().trim().min(1).max(60),
@@ -89,7 +101,8 @@ export class HomeRegistryService {
         `SELECT id FROM people WHERE household_id = ? AND id IN (${placeholders})`
       ).bind(context.householdId, ...personIds)
     );
-    if (found.length !== new Set(personIds).size) throw new CasaError('invalid', 'One or more people are unavailable.');
+    if (found.length !== new Set(personIds).size)
+      throw new CasaError('invalid', 'One or more people are unavailable.');
   }
 
   private async derivedEvent(
@@ -155,13 +168,14 @@ export class HomeRegistryService {
   }
 
   async get(context: RequestContext) {
-    const profile = (
-      await rows<Record<string, unknown>>(
-        this.env.DB.prepare('SELECT * FROM home_profiles WHERE household_id = ?').bind(
-          context.householdId
+    const profile =
+      (
+        await rows<Record<string, unknown>>(
+          this.env.DB.prepare('SELECT * FROM home_profiles WHERE household_id = ?').bind(
+            context.householdId
+          )
         )
-      )
-    )[0] ?? null;
+      )[0] ?? null;
     const services = await rows<Record<string, unknown>>(
       this.env.DB.prepare(
         'SELECT * FROM household_services WHERE household_id = ? ORDER BY category, provider'
@@ -354,7 +368,8 @@ export class HomeRegistryService {
       amountPence: input.amountPence !== undefined ? input.amountPence : existing.amount_pence,
       frequency: input.frequency !== undefined ? input.frequency : existing.frequency,
       contractName: input.contractName !== undefined ? input.contractName : existing.contract_name,
-      renewalDate: input.renewalDate !== undefined ? input.renewalDate : isoDate(existing.renewal_date),
+      renewalDate:
+        input.renewalDate !== undefined ? input.renewalDate : isoDate(existing.renewal_date),
       notes: input.notes !== undefined ? input.notes : existing.notes
     };
     await this.env.DB.prepare(
@@ -386,9 +401,7 @@ export class HomeRegistryService {
   }
 
   async deleteService(context: RequestContext, id: string) {
-    await this.env.DB.prepare(
-      'DELETE FROM household_services WHERE household_id = ? AND id = ?'
-    )
+    await this.env.DB.prepare('DELETE FROM household_services WHERE household_id = ? AND id = ?')
       .bind(context.householdId, id)
       .run();
     await this.derivedEvent(context, 'service', id, '', null);
@@ -470,9 +483,7 @@ export class HomeRegistryService {
   }
 
   async deleteDocument(context: RequestContext, id: string) {
-    await this.env.DB.prepare(
-      'DELETE FROM household_documents WHERE household_id = ? AND id = ?'
-    )
+    await this.env.DB.prepare('DELETE FROM household_documents WHERE household_id = ? AND id = ?')
       .bind(context.householdId, id)
       .run();
     await this.derivedEvent(context, 'document', id, '', null);

@@ -14,7 +14,11 @@ const CALENDAR_READ_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly';
 const CALENDAR_WRITE_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
 
 function hasCalendarScopes(account: GoogleAccount | null) {
-  const scopes = new Set(String(account?.scope ?? '').split(/[ ,]+/).filter(Boolean));
+  const scopes = new Set(
+    String(account?.scope ?? '')
+      .split(/[ ,]+/)
+      .filter(Boolean)
+  );
   return scopes.has(CALENDAR_READ_SCOPE) && scopes.has(CALENDAR_WRITE_SCOPE);
 }
 
@@ -39,7 +43,8 @@ export class GoogleCalendarService {
 
   private async token(context: RequestContext) {
     const account = await this.account(context);
-    if (!account || !hasCalendarScopes(account)) throw new CasaError('unauthorized', 'Connect Google Calendar to grant calendar permission.');
+    if (!account || !hasCalendarScopes(account))
+      throw new CasaError('unauthorized', 'Connect Google Calendar to grant calendar permission.');
     if (
       account.access_token &&
       (!account.access_token_expires_at || account.access_token_expires_at > Date.now() + 60_000)
@@ -59,9 +64,11 @@ export class GoogleCalendarService {
         grant_type: 'refresh_token'
       })
     });
-    if (!response.ok) throw new CasaError('unauthorized', 'Google Calendar permission needs to be renewed.');
+    if (!response.ok)
+      throw new CasaError('unauthorized', 'Google Calendar permission needs to be renewed.');
     const payload = (await response.json()) as { access_token?: string; expires_in?: number };
-    if (!payload.access_token) throw new CasaError('invalid', 'Google did not return an access token.');
+    if (!payload.access_token)
+      throw new CasaError('invalid', 'Google did not return an access token.');
     const expires = Date.now() + Math.max(60, payload.expires_in ?? 3600) * 1000;
     await this.env.DB.prepare(
       'UPDATE account SET access_token = ?, access_token_expires_at = ?, updated_at = ? WHERE id = ?'
@@ -83,11 +90,13 @@ export class GoogleCalendarService {
     let visibleCalendarIds: string[] = [];
     try {
       const parsed = JSON.parse(pref?.visible_calendar_ids_json ?? '[]');
-      if (Array.isArray(parsed)) visibleCalendarIds = parsed.filter((item) => typeof item === 'string');
+      if (Array.isArray(parsed))
+        visibleCalendarIds = parsed.filter((item) => typeof item === 'string');
     } catch {}
     return {
       configured: Boolean(this.env.GOOGLE_CLIENT_ID && this.env.GOOGLE_CLIENT_SECRET),
-      connected: hasCalendarScopes(account) && Boolean(account?.access_token || account?.refresh_token),
+      connected:
+        hasCalendarScopes(account) && Boolean(account?.access_token || account?.refresh_token),
       visibleCalendarIds,
       writableCalendarId: pref?.writable_calendar_id ?? null
     };
@@ -170,8 +179,10 @@ export class GoogleCalendarService {
       if (!response.ok) continue;
       const payload = (await response.json()) as { items?: any[] };
       for (const item of payload.items ?? []) {
-        const start = item.start?.dateTime ?? (item.start?.date ? `${item.start.date}T00:00:00.000Z` : null);
-        const end = item.end?.dateTime ?? (item.end?.date ? `${item.end.date}T00:00:00.000Z` : null);
+        const start =
+          item.start?.dateTime ?? (item.start?.date ? `${item.start.date}T00:00:00.000Z` : null);
+        const end =
+          item.end?.dateTime ?? (item.end?.date ? `${item.end.date}T00:00:00.000Z` : null);
         if (!start || !end) continue;
         events.push({
           id: `google:${calendarId}:${item.id}`,
@@ -258,9 +269,9 @@ export class GoogleCalendarService {
 
   async syncDerivedEvents(context: RequestContext) {
     const ids = await rows<{ event_id: string }>(
-      this.env.DB.prepare(
-        'SELECT event_id FROM derived_event_sources WHERE household_id = ?'
-      ).bind(context.householdId)
+      this.env.DB.prepare('SELECT event_id FROM derived_event_sources WHERE household_id = ?').bind(
+        context.householdId
+      )
     );
     let synced = 0;
     for (const row of ids) {

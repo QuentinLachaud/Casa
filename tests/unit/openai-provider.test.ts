@@ -65,8 +65,9 @@ describe('OpenAIProvider', () => {
 
     vi.unstubAllGlobals();
     mockCall('casa_clarify', { question: 'Which event?' });
-    await expect(
-      provider.next([{ role: 'user', content: 'Move it' }], context)
-    ).resolves.toEqual({ kind: 'clarification', question: 'Which event?' });
+    await expect(provider.next([{ role: 'user', content: 'Move it' }], context)).resolves.toEqual({
+      kind: 'clarification',
+      question: 'Which event?'
+    });
   });
 });

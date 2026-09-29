@@ -12,11 +12,13 @@ const CLARIFICATION_FUNCTION = 'casa_clarify';
 
 const responseSchema = z.object({
   output: z.array(
-    z.object({
-      type: z.string(),
-      name: z.string().optional(),
-      arguments: z.string().optional()
-    }).passthrough()
+    z
+      .object({
+        type: z.string(),
+        name: z.string().optional(),
+        arguments: z.string().optional()
+      })
+      .passthrough()
   )
 });
 
@@ -24,7 +26,9 @@ function wireToolName(name: string): string {
   return `casa_${name.replace(/[^A-Za-z0-9_-]/g, '_')}`;
 }
 
-function parametersFor(schema: AIRequestContext['tools'][number]['inputSchema']): Record<string, unknown> {
+function parametersFor(
+  schema: AIRequestContext['tools'][number]['inputSchema']
+): Record<string, unknown> {
   const json = z.toJSONSchema(schema) as Record<string, unknown>;
   delete json.$schema;
   return json;
@@ -56,7 +60,8 @@ export class OpenAIProvider implements AIProvider {
       {
         type: 'function',
         name: FINAL_FUNCTION,
-        description: 'Return the concise final answer after required Casa observations are available. Never claim an unconfirmed action succeeded.',
+        description:
+          'Return the concise final answer after required Casa observations are available. Never claim an unconfirmed action succeeded.',
         parameters: {
           type: 'object',
           properties: { message: { type: 'string' } },
@@ -68,7 +73,8 @@ export class OpenAIProvider implements AIProvider {
       {
         type: 'function',
         name: CLARIFICATION_FUNCTION,
-        description: 'Ask one concise question only when missing information materially changes the action or its safety.',
+        description:
+          'Ask one concise question only when missing information materially changes the action or its safety.',
         parameters: {
           type: 'object',
           properties: { question: { type: 'string' } },
@@ -115,7 +121,8 @@ export class OpenAIProvider implements AIProvider {
     const call = parsed.output.find(
       (item) => item.type === 'function_call' && item.name && item.arguments
     );
-    if (!call?.name || !call.arguments) throw new Error('AI provider returned no function decision');
+    if (!call?.name || !call.arguments)
+      throw new Error('AI provider returned no function decision');
 
     let input: unknown;
     try {

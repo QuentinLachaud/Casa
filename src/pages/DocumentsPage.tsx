@@ -65,7 +65,8 @@ export function DocumentsPage({
     void load();
   }, [refreshKey]);
 
-  const personName = (id: string) => people.find((person) => person.id === id)?.displayName ?? 'Unknown person';
+  const personName = (id: string) =>
+    people.find((person) => person.id === id)?.displayName ?? 'Unknown person';
 
   const togglePerson = (id: string) => {
     if (!draft) return;
@@ -84,7 +85,10 @@ export function DocumentsPage({
       title: draft.title,
       documentType: draft.documentType,
       personIds: draft.personIds,
-      tags: draft.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
+      tags: draft.tags
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter(Boolean),
       issueDate: draft.issueDate || null,
       expiryDate: draft.expiryDate || null,
       important: draft.important,
@@ -119,7 +123,12 @@ export function DocumentsPage({
           <span className="eyebrow">Household administration</span>
           <h1>Documents</h1>
         </div>
-        <button className="round-primary pressable" type="button" aria-label="Add document" onClick={() => setDraft({ ...emptyDraft })}>
+        <button
+          className="round-primary pressable"
+          type="button"
+          aria-label="Add document"
+          onClick={() => setDraft({ ...emptyDraft })}
+        >
           <Plus size={21} />
         </button>
       </header>
@@ -128,16 +137,27 @@ export function DocumentsPage({
         {registry?.documents.length ? (
           <div className="registry-list">
             {registry.documents.map((document) => (
-              <button className="registry-row registry-row-button pressable" key={document.id} type="button" onClick={() => setDraft(draftFrom(document))}>
+              <button
+                className="registry-row registry-row-button pressable"
+                key={document.id}
+                type="button"
+                onClick={() => setDraft(draftFrom(document))}
+              >
                 <div>
                   <strong>{document.title}</strong>
                   <span>
-                    {[document.documentType, ...document.personIds.map(personName)].filter(Boolean).join(' · ')}
+                    {[document.documentType, ...document.personIds.map(personName)]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </div>
                 <div className="registry-row-meta">
-                  <strong>{document.important ? 'Important' : document.permanent ? 'Permanent' : ''}</strong>
-                  <span>{document.expiryDate ? `Expires ${document.expiryDate}` : 'No expiry'}</span>
+                  <strong>
+                    {document.important ? 'Important' : document.permanent ? 'Permanent' : ''}
+                  </strong>
+                  <span>
+                    {document.expiryDate ? `Expires ${document.expiryDate}` : 'No expiry'}
+                  </span>
                 </div>
               </button>
             ))}
@@ -146,13 +166,22 @@ export function DocumentsPage({
           <div className="registry-empty">
             <h2>No documents yet</h2>
             <p>Keep household document metadata, ownership and expiry dates here.</p>
-            <button className="small-primary pressable" type="button" onClick={() => setDraft({ ...emptyDraft })}>Add first document</button>
+            <button
+              className="small-primary pressable"
+              type="button"
+              onClick={() => setDraft({ ...emptyDraft })}
+            >
+              Add first document
+            </button>
           </div>
         )}
       </section>
 
       {draft ? (
-        <RegistrySheet title={draft.id ? 'Edit document' : 'Add document'} onClose={() => setDraft(null)}>
+        <RegistrySheet
+          title={draft.id ? 'Edit document' : 'Add document'}
+          onClose={() => setDraft(null)}
+        >
           <form
             className="registry-form"
             onSubmit={(event) => {
@@ -160,8 +189,24 @@ export function DocumentsPage({
               void save();
             }}
           >
-            <label className="field-label">Title<input required value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="Home insurance policy" /></label>
-            <label className="field-label">Document type<input required value={draft.documentType} onChange={(e) => setDraft({ ...draft, documentType: e.target.value })} placeholder="Insurance" /></label>
+            <label className="field-label">
+              Title
+              <input
+                required
+                value={draft.title}
+                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                placeholder="Home insurance policy"
+              />
+            </label>
+            <label className="field-label">
+              Document type
+              <input
+                required
+                value={draft.documentType}
+                onChange={(e) => setDraft({ ...draft, documentType: e.target.value })}
+                placeholder="Insurance"
+              />
+            </label>
 
             {people.length ? (
               <fieldset>
@@ -183,30 +228,100 @@ export function DocumentsPage({
               </fieldset>
             ) : null}
 
-            <label className="field-label">Tags<input value={draft.tags} onChange={(e) => setDraft({ ...draft, tags: e.target.value })} placeholder="home, insurance, permanent" /></label>
+            <label className="field-label">
+              Tags
+              <input
+                value={draft.tags}
+                onChange={(e) => setDraft({ ...draft, tags: e.target.value })}
+                placeholder="home, insurance, permanent"
+              />
+            </label>
             <div className="form-two">
-              <label className="field-label">Issue date<input type="date" value={draft.issueDate} onChange={(e) => setDraft({ ...draft, issueDate: e.target.value })} /></label>
-              <label className="field-label">Expiry date<input type="date" value={draft.expiryDate} onChange={(e) => setDraft({ ...draft, expiryDate: e.target.value })} /></label>
+              <label className="field-label">
+                Issue date
+                <input
+                  type="date"
+                  value={draft.issueDate}
+                  onChange={(e) => setDraft({ ...draft, issueDate: e.target.value })}
+                />
+              </label>
+              <label className="field-label">
+                Expiry date
+                <input
+                  type="date"
+                  value={draft.expiryDate}
+                  onChange={(e) => setDraft({ ...draft, expiryDate: e.target.value })}
+                />
+              </label>
             </div>
-            <label className="toggle-row registry-toggle"><span>Important household information</span><input type="checkbox" checked={draft.important} onChange={(e) => setDraft({ ...draft, important: e.target.checked })} /></label>
-            <label className="toggle-row registry-toggle"><span>Permanent / archive</span><input type="checkbox" checked={draft.permanent} onChange={(e) => setDraft({ ...draft, permanent: e.target.checked })} /></label>
-            <label className="field-label">Notes<textarea rows={4} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} /></label>
+            <label className="toggle-row registry-toggle">
+              <span>Important household information</span>
+              <input
+                type="checkbox"
+                checked={draft.important}
+                onChange={(e) => setDraft({ ...draft, important: e.target.checked })}
+              />
+            </label>
+            <label className="toggle-row registry-toggle">
+              <span>Permanent / archive</span>
+              <input
+                type="checkbox"
+                checked={draft.permanent}
+                onChange={(e) => setDraft({ ...draft, permanent: e.target.checked })}
+              />
+            </label>
+            <label className="field-label">
+              Notes
+              <textarea
+                rows={4}
+                value={draft.notes}
+                onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
+              />
+            </label>
 
-            {error ? <p className="form-error" role="alert">{error}</p> : null}
+            {error ? (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            ) : null}
 
             {draft.id && confirmDelete ? (
               <div className="inline-confirmation" role="alert">
                 <span>Delete this document record?</span>
                 <div>
-                  <button className="text-button pressable" type="button" onClick={() => setConfirmDelete(false)}>Keep</button>
-                  <button className="danger-button pressable" type="button" onClick={() => void remove()}>Delete</button>
+                  <button
+                    className="text-button pressable"
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                  >
+                    Keep
+                  </button>
+                  <button
+                    className="danger-button pressable"
+                    type="button"
+                    onClick={() => void remove()}
+                  >
+                    Delete
+                  </button>
                 </div>
               </div>
             ) : null}
 
             <div className="registry-form-actions">
-              {draft.id && !confirmDelete ? <button className="text-button danger-text pressable" type="button" onClick={() => setConfirmDelete(true)}>Delete</button> : <span />}
-              <button className="primary-button pressable" type="submit">{draft.id ? 'Save changes' : 'Add document'}</button>
+              {draft.id && !confirmDelete ? (
+                <button
+                  className="text-button danger-text pressable"
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Delete
+                </button>
+              ) : (
+                <span />
+              )}
+              <button className="primary-button pressable" type="submit">
+                {draft.id ? 'Save changes' : 'Add document'}
+              </button>
             </div>
           </form>
         </RegistrySheet>

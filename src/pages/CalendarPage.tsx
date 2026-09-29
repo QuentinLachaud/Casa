@@ -54,7 +54,9 @@ export function CalendarPage({
     void Promise.all([
       api.events(from.toISOString(), to.toISOString()),
       api.googleEvents(from.toISOString(), to.toISOString()).catch(() => [])
-    ]).then(([local, google]) => setEvents([...local, ...google])).catch(() => setEvents([]));
+    ])
+      .then(([local, google]) => setEvents([...local, ...google]))
+      .catch(() => setEvents([]));
   };
   useEffect(load, [month, refreshKey]);
 
@@ -192,7 +194,11 @@ export function CalendarPage({
           <div className="event-list">
             {selectedEvents.length ? (
               selectedEvents.map((event) => (
-                <EventRow key={event.id} event={event} onClick={() => event.readOnly ? undefined : setSheet({ event })} />
+                <EventRow
+                  key={event.id}
+                  event={event}
+                  onClick={() => (event.readOnly ? undefined : setSheet({ event }))}
+                />
               ))
             ) : (
               <p className="quiet-empty">Nothing planned.</p>

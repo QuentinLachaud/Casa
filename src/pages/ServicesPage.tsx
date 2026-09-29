@@ -43,7 +43,9 @@ function draftFrom(service: HouseholdService): ServiceDraft {
 }
 
 function money(value: number | null) {
-  return value == null ? null : `£${(value / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  return value == null
+    ? null
+    : `£${(value / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 }
 
 export function ServicesPage({
@@ -105,7 +107,12 @@ export function ServicesPage({
           <span className="eyebrow">Household administration</span>
           <h1>Services</h1>
         </div>
-        <button className="round-primary pressable" type="button" aria-label="Add service" onClick={() => setDraft({ ...emptyDraft })}>
+        <button
+          className="round-primary pressable"
+          type="button"
+          aria-label="Add service"
+          onClick={() => setDraft({ ...emptyDraft })}
+        >
           <Plus size={21} />
         </button>
       </header>
@@ -114,14 +121,25 @@ export function ServicesPage({
         {registry?.services.length ? (
           <div className="registry-list">
             {registry.services.map((service) => (
-              <button className="registry-row registry-row-button pressable" key={service.id} type="button" onClick={() => setDraft(draftFrom(service))}>
+              <button
+                className="registry-row registry-row-button pressable"
+                key={service.id}
+                type="button"
+                onClick={() => setDraft(draftFrom(service))}
+              >
                 <div>
                   <strong>{service.provider}</strong>
-                  <span>{[service.category, service.contractName].filter(Boolean).join(' · ')}</span>
+                  <span>
+                    {[service.category, service.contractName].filter(Boolean).join(' · ')}
+                  </span>
                 </div>
                 <div className="registry-row-meta">
-                  {money(service.amountPence) ? <strong>{money(service.amountPence)}</strong> : null}
-                  <span>{service.renewalDate ? `Renews ${service.renewalDate}` : 'No renewal date'}</span>
+                  {money(service.amountPence) ? (
+                    <strong>{money(service.amountPence)}</strong>
+                  ) : null}
+                  <span>
+                    {service.renewalDate ? `Renews ${service.renewalDate}` : 'No renewal date'}
+                  </span>
                 </div>
               </button>
             ))}
@@ -129,14 +147,26 @@ export function ServicesPage({
         ) : (
           <div className="registry-empty">
             <h2>No services yet</h2>
-            <p>Add energy, broadband, water and other household providers here rather than on the daily Home screen.</p>
-            <button className="small-primary pressable" type="button" onClick={() => setDraft({ ...emptyDraft })}>Add first service</button>
+            <p>
+              Add energy, broadband, water and other household providers here rather than on the
+              daily Home screen.
+            </p>
+            <button
+              className="small-primary pressable"
+              type="button"
+              onClick={() => setDraft({ ...emptyDraft })}
+            >
+              Add first service
+            </button>
           </div>
         )}
       </section>
 
       {draft ? (
-        <RegistrySheet title={draft.id ? 'Edit service' : 'Add service'} onClose={() => setDraft(null)}>
+        <RegistrySheet
+          title={draft.id ? 'Edit service' : 'Add service'}
+          onClose={() => setDraft(null)}
+        >
           <form
             className="registry-form"
             onSubmit={(event) => {
@@ -145,32 +175,122 @@ export function ServicesPage({
             }}
           >
             <div className="form-two">
-              <label className="field-label">Provider<input required value={draft.provider} onChange={(e) => setDraft({ ...draft, provider: e.target.value })} placeholder="Octopus Energy" /></label>
-              <label className="field-label">Type<input required value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} placeholder="Energy" /></label>
+              <label className="field-label">
+                Provider
+                <input
+                  required
+                  value={draft.provider}
+                  onChange={(e) => setDraft({ ...draft, provider: e.target.value })}
+                  placeholder="Octopus Energy"
+                />
+              </label>
+              <label className="field-label">
+                Type
+                <input
+                  required
+                  value={draft.category}
+                  onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+                  placeholder="Energy"
+                />
+              </label>
             </div>
-            <label className="field-label">Contract / plan<input value={draft.contractName} onChange={(e) => setDraft({ ...draft, contractName: e.target.value })} /></label>
-            <label className="field-label">Account reference<input value={draft.accountRef} onChange={(e) => setDraft({ ...draft, accountRef: e.target.value })} /></label>
+            <label className="field-label">
+              Contract / plan
+              <input
+                value={draft.contractName}
+                onChange={(e) => setDraft({ ...draft, contractName: e.target.value })}
+              />
+            </label>
+            <label className="field-label">
+              Account reference
+              <input
+                value={draft.accountRef}
+                onChange={(e) => setDraft({ ...draft, accountRef: e.target.value })}
+              />
+            </label>
             <div className="form-two">
-              <label className="field-label">Regular payment (£)<input type="number" min="0" step="0.01" value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} /></label>
-              <label className="field-label">Frequency<select value={draft.frequency} onChange={(e) => setDraft({ ...draft, frequency: e.target.value })}><option value="">Not set</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select></label>
+              <label className="field-label">
+                Regular payment (£)
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={draft.amount}
+                  onChange={(e) => setDraft({ ...draft, amount: e.target.value })}
+                />
+              </label>
+              <label className="field-label">
+                Frequency
+                <select
+                  value={draft.frequency}
+                  onChange={(e) => setDraft({ ...draft, frequency: e.target.value })}
+                >
+                  <option value="">Not set</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="annual">Annual</option>
+                </select>
+              </label>
             </div>
-            <label className="field-label">Renewal / contract end<input type="date" value={draft.renewalDate} onChange={(e) => setDraft({ ...draft, renewalDate: e.target.value })} /></label>
-            <label className="field-label">Notes<textarea rows={4} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} /></label>
-            {error ? <p className="form-error" role="alert">{error}</p> : null}
+            <label className="field-label">
+              Renewal / contract end
+              <input
+                type="date"
+                value={draft.renewalDate}
+                onChange={(e) => setDraft({ ...draft, renewalDate: e.target.value })}
+              />
+            </label>
+            <label className="field-label">
+              Notes
+              <textarea
+                rows={4}
+                value={draft.notes}
+                onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
+              />
+            </label>
+            {error ? (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            ) : null}
 
             {draft.id && confirmDelete ? (
               <div className="inline-confirmation" role="alert">
                 <span>Delete this service?</span>
                 <div>
-                  <button className="text-button pressable" type="button" onClick={() => setConfirmDelete(false)}>Keep</button>
-                  <button className="danger-button pressable" type="button" onClick={() => void remove()}>Delete</button>
+                  <button
+                    className="text-button pressable"
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                  >
+                    Keep
+                  </button>
+                  <button
+                    className="danger-button pressable"
+                    type="button"
+                    onClick={() => void remove()}
+                  >
+                    Delete
+                  </button>
                 </div>
               </div>
             ) : null}
 
             <div className="registry-form-actions">
-              {draft.id && !confirmDelete ? <button className="text-button danger-text pressable" type="button" onClick={() => setConfirmDelete(true)}>Delete</button> : <span />}
-              <button className="primary-button pressable" type="submit">{draft.id ? 'Save changes' : 'Add service'}</button>
+              {draft.id && !confirmDelete ? (
+                <button
+                  className="text-button danger-text pressable"
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Delete
+                </button>
+              ) : (
+                <span />
+              )}
+              <button className="primary-button pressable" type="submit">
+                {draft.id ? 'Save changes' : 'Add service'}
+              </button>
             </div>
           </form>
         </RegistrySheet>

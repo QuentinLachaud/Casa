@@ -21,7 +21,12 @@ export function RegistrySheet({
       >
         <header className="sheet-header">
           <h2>{title}</h2>
-          <button className="icon-button pressable" type="button" aria-label="Close" onClick={onClose}>
+          <button
+            className="icon-button pressable"
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+          >
             <X size={19} />
           </button>
         </header>
