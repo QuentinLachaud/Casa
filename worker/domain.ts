@@ -18,7 +18,7 @@ export interface ToolExecutionContext extends RequestContext {
   confirmed?: boolean;
 }
 
-export type CasaUiTarget = 'home' | 'calendar' | 'household';
+export type CasaUiTarget = 'home' | 'calendar' | 'rota' | 'household';
 
 export interface CasaUiEffect {
   type: 'navigate';
@@ -41,6 +41,18 @@ export interface CalendarEventDto {
   endsAt: string;
   allDay: boolean;
   note: string | null;
+  people: PersonDto[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RotaItemDto {
+  id: string;
+  title: string;
+  startMinute: number;
+  durationMinutes: number;
+  color: string;
+  weekdays: number[];
   people: PersonDto[];
   createdAt: string;
   updatedAt: string;

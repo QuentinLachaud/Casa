@@ -6,7 +6,12 @@ import {
   calendarGetSchema,
   calendarListSchema,
   calendarUpdateSchema,
-  personCreateSchema
+  personCreateSchema,
+  rotaCreateSchema,
+  rotaDeleteSchema,
+  rotaGetSchema,
+  rotaListSchema,
+  rotaUpdateSchema
 } from '../services/schemas';
 import type { AuditService } from '../services/auditService';
 import type { CalendarService } from '../services/calendarService';
@@ -14,6 +19,7 @@ import type { ConversationService } from '../services/conversationService';
 import type { HouseholdService } from '../services/householdService';
 import { homeUpdateSchema, type HomeRegistryService } from '../services/homeRegistryService';
 import type { PeopleService } from '../services/peopleService';
+import type { RotaService } from '../services/rotaService';
 import type { SearchService } from '../services/searchService';
 
 export type ToolRisk = 'read' | 'reversible-write' | 'destructive' | 'ui';
@@ -25,6 +31,7 @@ export interface ToolServices {
   household: HouseholdService;
   people: PeopleService;
   calendar: CalendarService;
+  rota: RotaService;
   home: HomeRegistryService;
   search: SearchService;
   conversation?: ConversationService;
@@ -62,6 +69,18 @@ const eventOutput = z.object({
   people: z.array(personOutput)
 });
 
+const rotaOutput = z.object({
+  id: z.string(),
+  title: z.string(),
+  startMinute: z.number().int(),
+  durationMinutes: z.number().int(),
+  color: z.string(),
+  weekdays: z.array(z.number().int()),
+  people: z.array(personOutput),
+  createdAt: z.string(),
+  updatedAt: z.string()
+});
+
 const searchInput = z.object({
   query: z.string().trim().min(1).max(160),
   types: z
@@ -82,7 +101,7 @@ const searchOutput = z.array(
 );
 
 const navigateInput = z.object({
-  target: z.enum(['home', 'calendar', 'property', 'services', 'documents', 'household']),
+  target: z.enum(['home', 'calendar', 'rota', 'property', 'services', 'documents', 'household']),
   eventId: z.string().uuid().optional(),
   personId: z.string().uuid().optional()
 });
@@ -90,7 +109,7 @@ const navigateInput = z.object({
 const navigateOutput = z.object({
   effect: z.object({
     type: z.literal('navigate'),
-    target: z.enum(['home', 'calendar', 'property', 'services', 'documents', 'household']),
+    target: z.enum(['home', 'calendar', 'rota', 'property', 'services', 'documents', 'household']),
     eventId: z.string().uuid().optional(),
     personId: z.string().uuid().optional()
   })
@@ -139,7 +158,8 @@ const tools: CasaTool[] = [
 
   defineTool({
     name: 'home.get',
-    description: 'Read structured home, council tax, mortgage, insurance, service and document information.',
+    description:
+      'Read structured home, council tax, mortgage, insurance, service and document information.',
     inputSchema: z.object({}),
     outputSchema: z.unknown(),
     risk: 'read',
@@ -255,9 +275,75 @@ const tools: CasaTool[] = [
     execute: async (input, context, services) => services.calendar.delete(context, input)
   }),
   defineTool({
+    name: 'rota.list',
+    description: 'List recurring weekly household rota responsibilities.',
+    inputSchema: rotaListSchema,
+    outputSchema: z.array(rotaOutput),
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (input, context, services) => services.rota.list(context, input)
+  }),
+  defineTool({
+    name: 'rota.get',
+    description: 'Get one recurring household rota responsibility by ID.',
+    inputSchema: rotaGetSchema,
+    outputSchema: rotaOutput,
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (input, context, services) => services.rota.get(context, input)
+  }),
+  defineTool({
+    name: 'rota.create',
+    description:
+      'Create one recurring weekly household responsibility with weekdays, time, duration and assignees.',
+    inputSchema: rotaCreateSchema,
+    outputSchema: rotaOutput,
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (input, context, services) => services.rota.create(context, input)
+  }),
+  defineTool({
+    name: 'rota.update',
+    description: 'Update an existing recurring household rota responsibility.',
+    inputSchema: rotaUpdateSchema,
+    outputSchema: rotaOutput,
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'enabled',
+    roles: memberRoles,
+    allowedSources: domainSources,
+    execute: async (input, context, services) => services.rota.update(context, input)
+  }),
+  defineTool({
+    name: 'rota.delete',
+    description: 'Delete one recurring household rota responsibility.',
+    inputSchema: rotaDeleteSchema,
+    outputSchema: rotaOutput,
+    risk: 'destructive',
+    confirmation: 'always',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.rota.delete(context, input)
+  }),
+  defineTool({
     name: 'ui.navigate',
     description:
-      'Navigate the Casa interface to Home, Calendar, Property, Services, Documents or Household, optionally opening a known event or person.',
+      'Navigate the Casa interface to Home, Calendar, Rota, Property, Services, Documents or Household, optionally opening a known event or person.',
     inputSchema: navigateInput,
     outputSchema: navigateOutput,
     risk: 'ui',

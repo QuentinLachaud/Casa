@@ -29,6 +29,8 @@ describe('D1 migrations', () => {
         'people',
         'calendar_events',
         'calendar_event_people',
+        'rota_items',
+        'rota_item_people',
         'casa_conversation_turns',
         'casa_tool_audit'
       ])
@@ -47,6 +49,13 @@ describe('D1 migrations', () => {
           'INSERT INTO calendar_events (id,household_id,title,starts_at,ends_at,all_day,created_by_user_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)'
         )
         .run('e', 'h', 'Bad', 200, 100, 0, 'u', now, now)
+    ).toThrow();
+    expect(() =>
+      db
+        .prepare(
+          'INSERT INTO rota_items (id,household_id,title,start_minute,duration_minutes,color,weekdays_json,created_by_user_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)'
+        )
+        .run('r', 'h', 'Bad rota', 1500, 60, '#5B7CFA', '[0]', 'u', now, now)
     ).toThrow();
     db.close();
   });

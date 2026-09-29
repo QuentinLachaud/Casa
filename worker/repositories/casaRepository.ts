@@ -8,7 +8,9 @@ import {
   householdInvites,
   householdMemberships,
   households,
-  people
+  people,
+  rotaItemPeople,
+  rotaItems
 } from '../db/schema';
 import type { HouseholdRole } from '../domain';
 
@@ -241,6 +243,111 @@ export class CasaRepository {
       ...event,
       people: tagged.filter((row) => row.eventId === event.id).map((row) => row.person)
     }));
+  }
+
+  async rotaItemById(householdId: string, rotaItemId: string) {
+    const item = (
+      await this.db
+        .select()
+        .from(rotaItems)
+        .where(and(eq(rotaItems.householdId, householdId), eq(rotaItems.id, rotaItemId)))
+        .limit(1)
+    )[0];
+    if (!item) return null;
+    const assigned = await this.db
+      .select({ person: people })
+      .from(rotaItemPeople)
+      .innerJoin(people, eq(people.id, rotaItemPeople.personId))
+      .where(and(eq(rotaItemPeople.rotaItemId, rotaItemId), eq(people.householdId, householdId)));
+    return { ...item, people: assigned.map((row) => row.person) };
+  }
+
+  async listRotaItems(householdId: string) {
+    const items = await this.db
+      .select()
+      .from(rotaItems)
+      .where(eq(rotaItems.householdId, householdId))
+      .orderBy(asc(rotaItems.startMinute), asc(rotaItems.title));
+    if (!items.length) return [];
+    const ids = items.map((item) => item.id);
+    const assigned = await this.db
+      .select({ rotaItemId: rotaItemPeople.rotaItemId, person: people })
+      .from(rotaItemPeople)
+      .innerJoin(people, eq(people.id, rotaItemPeople.personId))
+      .where(and(inArray(rotaItemPeople.rotaItemId, ids), eq(people.householdId, householdId)));
+    return items.map((item) => ({
+      ...item,
+      people: assigned.filter((row) => row.rotaItemId === item.id).map((row) => row.person)
+    }));
+  }
+
+  async createRotaItem(input: {
+    id: string;
+    householdId: string;
+    title: string;
+    startMinute: number;
+    durationMinutes: number;
+    color: string;
+    weekdaysJson: string;
+    createdByUserId: string;
+    personIds: string[];
+    now: Date;
+  }) {
+    await this.db.insert(rotaItems).values({
+      id: input.id,
+      householdId: input.householdId,
+      title: input.title,
+      startMinute: input.startMinute,
+      durationMinutes: input.durationMinutes,
+      color: input.color,
+      weekdaysJson: input.weekdaysJson,
+      createdByUserId: input.createdByUserId,
+      createdAt: input.now,
+      updatedAt: input.now
+    });
+    await this.db
+      .insert(rotaItemPeople)
+      .values(input.personIds.map((personId) => ({ rotaItemId: input.id, personId })));
+    return this.rotaItemById(input.householdId, input.id);
+  }
+
+  async updateRotaItem(input: {
+    householdId: string;
+    rotaItemId: string;
+    title?: string;
+    startMinute?: number;
+    durationMinutes?: number;
+    color?: string;
+    weekdaysJson?: string;
+    personIds?: string[];
+    now: Date;
+  }) {
+    const changes: Partial<typeof rotaItems.$inferInsert> = { updatedAt: input.now };
+    if (input.title !== undefined) changes.title = input.title;
+    if (input.startMinute !== undefined) changes.startMinute = input.startMinute;
+    if (input.durationMinutes !== undefined) changes.durationMinutes = input.durationMinutes;
+    if (input.color !== undefined) changes.color = input.color;
+    if (input.weekdaysJson !== undefined) changes.weekdaysJson = input.weekdaysJson;
+    await this.db
+      .update(rotaItems)
+      .set(changes)
+      .where(and(eq(rotaItems.householdId, input.householdId), eq(rotaItems.id, input.rotaItemId)));
+    if (input.personIds !== undefined) {
+      await this.db.delete(rotaItemPeople).where(eq(rotaItemPeople.rotaItemId, input.rotaItemId));
+      await this.db
+        .insert(rotaItemPeople)
+        .values(input.personIds.map((personId) => ({ rotaItemId: input.rotaItemId, personId })));
+    }
+    return this.rotaItemById(input.householdId, input.rotaItemId);
+  }
+
+  async deleteRotaItem(householdId: string, rotaItemId: string) {
+    const existing = await this.rotaItemById(householdId, rotaItemId);
+    if (!existing) return null;
+    await this.db
+      .delete(rotaItems)
+      .where(and(eq(rotaItems.householdId, householdId), eq(rotaItems.id, rotaItemId)));
+    return existing;
   }
 
   async appendConversationTurn(input: {

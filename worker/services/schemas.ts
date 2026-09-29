@@ -66,6 +66,46 @@ export const calendarListSchema = z
 export const calendarGetSchema = z.object({ eventId: z.string().uuid() });
 export const calendarDeleteSchema = z.object({ eventId: z.string().uuid() });
 
+const rotaWeekdaysSchema = z
+  .array(z.number().int().min(0).max(6))
+  .min(1)
+  .max(7)
+  .refine((days) => new Set(days).size === days.length, 'Weekdays must be unique');
+
+export const rotaCreateSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  startMinute: z.number().int().min(0).max(1439),
+  durationMinutes: z.number().int().min(15).max(1440),
+  color: colorSchema,
+  weekdays: rotaWeekdaysSchema,
+  personIds: z.array(z.string().uuid()).min(1).max(20)
+});
+
+export const rotaUpdateSchema = z
+  .object({
+    rotaItemId: z.string().uuid(),
+    title: z.string().trim().min(1).max(120).optional(),
+    startMinute: z.number().int().min(0).max(1439).optional(),
+    durationMinutes: z.number().int().min(15).max(1440).optional(),
+    color: colorSchema.optional(),
+    weekdays: rotaWeekdaysSchema.optional(),
+    personIds: z.array(z.string().uuid()).min(1).max(20).optional()
+  })
+  .refine(
+    (value) =>
+      value.title !== undefined ||
+      value.startMinute !== undefined ||
+      value.durationMinutes !== undefined ||
+      value.color !== undefined ||
+      value.weekdays !== undefined ||
+      value.personIds !== undefined,
+    'At least one field must change'
+  );
+
+export const rotaListSchema = z.object({});
+export const rotaGetSchema = z.object({ rotaItemId: z.string().uuid() });
+export const rotaDeleteSchema = z.object({ rotaItemId: z.string().uuid() });
+
 export const inviteCreateSchema = z.object({
   intendedEmail: z.string().email().nullable().optional()
 });

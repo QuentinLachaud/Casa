@@ -95,6 +95,11 @@ describe('Casa Tool Registry', () => {
       'calendar.create',
       'calendar.update',
       'calendar.delete',
+      'rota.list',
+      'rota.get',
+      'rota.create',
+      'rota.update',
+      'rota.delete',
       'ui.navigate'
     ]);
     const deletion = casaTools.find((tool) => tool.name === 'calendar.delete');
@@ -112,7 +117,13 @@ describe('Casa Tool Registry', () => {
   it.each(casaTools.map((tool) => [tool.name, tool]))(
     '%s rejects invalid schema input where required',
     (name, tool) => {
-      if (name === 'household.get' || name === 'home.get' || name === 'people.list') return;
+      if (
+        name === 'household.get' ||
+        name === 'home.get' ||
+        name === 'people.list' ||
+        name === 'rota.list'
+      )
+        return;
       expect(tool.inputSchema.safeParse({ definitely: 'wrong' }).success).toBe(false);
     }
   );
@@ -182,7 +193,11 @@ describe('Casa Tool Registry', () => {
       'calendar.list',
       'calendar.get',
       'calendar.create',
-      'calendar.update'
+      'calendar.update',
+      'rota.list',
+      'rota.get',
+      'rota.create',
+      'rota.update'
     ]);
   });
 

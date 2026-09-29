@@ -27,11 +27,9 @@ function allowedOrigin(request: Request, env: Env): boolean {
   if (!origin) return true;
   const requestOrigin = new URL(request.url).origin;
   const allowed = new Set(
-    [
-      requestOrigin,
-      normaliseOrigin(env.APP_ORIGIN),
-      normaliseOrigin(env.BETTER_AUTH_URL)
-    ].filter((value): value is string => Boolean(value))
+    [requestOrigin, normaliseOrigin(env.APP_ORIGIN), normaliseOrigin(env.BETTER_AUTH_URL)].filter(
+      (value): value is string => Boolean(value)
+    )
   );
   return allowed.has(origin);
 }
@@ -93,7 +91,6 @@ api.post('/api/people', async (c) => {
   const context = await requireCasaContext(c.req.raw, c.env);
   return c.json(await createServices(c.env).people.create(context, await c.req.json()), 201);
 });
-
 
 api.get('/api/home', async (c) => {
   const context = await requireCasaContext(c.req.raw, c.env);
@@ -170,7 +167,9 @@ api.get('/api/google-calendar/events', async (c) => {
 
 api.put('/api/google-calendar/preferences', async (c) => {
   const context = await requireCasaContext(c.req.raw, c.env);
-  return c.json(await createServices(c.env).googleCalendar.setPreferences(context, await c.req.json()));
+  return c.json(
+    await createServices(c.env).googleCalendar.setPreferences(context, await c.req.json())
+  );
 });
 
 api.post('/api/google-calendar/sync', async (c) => {
@@ -212,6 +211,41 @@ api.delete('/api/calendar/:eventId', async (c) => {
   const context = await requireCasaContext(c.req.raw, c.env);
   return c.json(
     await createServices(c.env).calendar.delete(context, { eventId: c.req.param('eventId') })
+  );
+});
+
+api.get('/api/rota', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).rota.list(context, {}));
+});
+
+api.post('/api/rota', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).rota.create(context, await c.req.json()), 201);
+});
+
+api.get('/api/rota/:rotaItemId', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(
+    await createServices(c.env).rota.get(context, { rotaItemId: c.req.param('rotaItemId') })
+  );
+});
+
+api.put('/api/rota/:rotaItemId', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  const body = (await c.req.json()) as Record<string, unknown>;
+  return c.json(
+    await createServices(c.env).rota.update(context, {
+      ...body,
+      rotaItemId: c.req.param('rotaItemId')
+    })
+  );
+});
+
+api.delete('/api/rota/:rotaItemId', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(
+    await createServices(c.env).rota.delete(context, { rotaItemId: c.req.param('rotaItemId') })
   );
 });
 

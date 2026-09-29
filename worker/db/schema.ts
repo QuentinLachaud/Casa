@@ -201,6 +201,43 @@ export const calendarEventPeople = sqliteTable(
   ]
 );
 
+export const rotaItems = sqliteTable(
+  'rota_items',
+  {
+    id: text('id').primaryKey(),
+    householdId: text('household_id')
+      .notNull()
+      .references(() => households.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    startMinute: integer('start_minute').notNull(),
+    durationMinutes: integer('duration_minutes').notNull(),
+    color: text('color').notNull(),
+    weekdaysJson: text('weekdays_json').notNull().default('[]'),
+    createdByUserId: text('created_by_user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    createdAt: timestamp('created_at').notNull(),
+    updatedAt: timestamp('updated_at').notNull()
+  },
+  (table) => [index('rota_items_household_start_idx').on(table.householdId, table.startMinute)]
+);
+
+export const rotaItemPeople = sqliteTable(
+  'rota_item_people',
+  {
+    rotaItemId: text('rota_item_id')
+      .notNull()
+      .references(() => rotaItems.id, { onDelete: 'cascade' }),
+    personId: text('person_id')
+      .notNull()
+      .references(() => people.id, { onDelete: 'cascade' })
+  },
+  (table) => [
+    primaryKey({ columns: [table.rotaItemId, table.personId] }),
+    index('rota_item_people_person_idx').on(table.personId)
+  ]
+);
+
 export const casaConversationTurns = sqliteTable(
   'casa_conversation_turns',
   {

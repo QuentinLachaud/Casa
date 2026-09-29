@@ -10,6 +10,7 @@ import { HomeRegistryService } from './homeRegistryService';
 import { GoogleCalendarService } from './googleCalendarService';
 import { InviteService } from './inviteService';
 import { PeopleService } from './peopleService';
+import { RotaService } from './rotaService';
 import { SearchService } from './searchService';
 
 export function createServices(env: Env) {
@@ -24,6 +25,7 @@ export function createServices(env: Env) {
     home: new HomeRegistryService(env),
     googleCalendar,
     calendar: new CalendarService(repository),
+    rota: new RotaService(repository),
     search: new SearchService(repository, household, people),
     conversation: new ConversationService(repository),
     audit: new AuditService(repository),

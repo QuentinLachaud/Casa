@@ -249,6 +249,74 @@ describe('calendar', () => {
   });
 });
 
+describe('rota', () => {
+  it('persists recurring weekday sets and enforces household isolation', async () => {
+    const cookie = await signup('rota@example.com');
+    await createHousehold(cookie);
+    const people = (await (await authed(cookie, '/api/people')).json()) as Array<{ id: string }>;
+    const luca = (await (
+      await authed(cookie, '/api/people', {
+        method: 'POST',
+        body: JSON.stringify({ displayName: 'Luca', color: '#4D9F82' })
+      })
+    ).json()) as { id: string };
+
+    const createdResponse = await authed(cookie, '/api/rota', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: 'Morning with Luca',
+        startMinute: 420,
+        durationMinutes: 90,
+        color: '#5B7CFA',
+        weekdays: [0, 1, 2, 3, 4],
+        personIds: [people[0]!.id, luca.id]
+      })
+    });
+    expect(createdResponse.status).toBe(201);
+    const created = (await createdResponse.json()) as {
+      id: string;
+      weekdays: number[];
+      people: unknown[];
+    };
+    expect(created.weekdays).toEqual([0, 1, 2, 3, 4]);
+    expect(created.people).toHaveLength(2);
+
+    const listed = await authed(cookie, '/api/rota');
+    const listBody = (await listed.json()) as Array<{ id: string }>;
+    expect(listBody.map((item) => item.id)).toContain(created.id);
+
+    const updated = await authed(cookie, `/api/rota/${created.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        title: 'Morning shift',
+        weekdays: [0, 2, 4],
+        personIds: [luca.id]
+      })
+    });
+    expect(await updated.json()).toMatchObject({
+      title: 'Morning shift',
+      weekdays: [0, 2, 4],
+      people: [expect.objectContaining({ id: luca.id })]
+    });
+
+    const otherCookie = await signup('rota-other@example.com', 'Other');
+    await createHousehold(otherCookie, 'Other Rota Home');
+    expect((await authed(otherCookie, `/api/rota/${created.id}`)).status).toBe(404);
+    expect(
+      (
+        await authed(otherCookie, `/api/rota/${created.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ title: 'Not yours' })
+        })
+      ).status
+    ).toBe(404);
+
+    const deleted = await authed(cookie, `/api/rota/${created.id}`, { method: 'DELETE' });
+    expect(deleted.status).toBe(200);
+    expect((await authed(cookie, `/api/rota/${created.id}`)).status).toBe(404);
+  });
+});
+
 describe('household invitations', () => {
   it('accepts a valid invite into the correct household and rejects reuse', async () => {
     const ownerCookie = await signup('invite-owner@example.com', 'Owner');
@@ -356,7 +424,11 @@ describe('MCP', () => {
       'calendar.list',
       'calendar.get',
       'calendar.create',
-      'calendar.update'
+      'calendar.update',
+      'rota.list',
+      'rota.get',
+      'rota.create',
+      'rota.update'
     ]);
     expect(listedNames).not.toContain('calendar.delete');
     expect(listedNames).not.toContain('ui.navigate');

@@ -1,4 +1,12 @@
-import type { CalendarEvent, CasaBarResponse, CasaSession, HomeRegistry, Household, Person } from './types';
+import type {
+  CalendarEvent,
+  CasaBarResponse,
+  CasaSession,
+  HomeRegistry,
+  Household,
+  Person,
+  RotaItem
+} from './types';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
@@ -20,18 +28,33 @@ export const api = {
     locale: string;
   }) => request<Household>('/api/household', { method: 'POST', body: JSON.stringify(data) }),
   home: () => request<HomeRegistry>('/api/home'),
-  updateHome: (data: Record<string, unknown>) => request<HomeRegistry>('/api/home', { method: 'PUT', body: JSON.stringify(data) }),
-  createService: (data: Record<string, unknown>) => request<HomeRegistry>('/api/home/services', { method: 'POST', body: JSON.stringify(data) }),
-  updateService: (id: string, data: Record<string, unknown>) => request<HomeRegistry>(`/api/home/services/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  deleteService: (id: string) => request<HomeRegistry>(`/api/home/services/${id}`, { method: 'DELETE' }),
-  createDocument: (data: Record<string, unknown>) => request<HomeRegistry>('/api/documents', { method: 'POST', body: JSON.stringify(data) }),
-  updateDocument: (id: string, data: Record<string, unknown>) => request<HomeRegistry>(`/api/documents/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  deleteDocument: (id: string) => request<HomeRegistry>(`/api/documents/${id}`, { method: 'DELETE' }),
+  updateHome: (data: Record<string, unknown>) =>
+    request<HomeRegistry>('/api/home', { method: 'PUT', body: JSON.stringify(data) }),
+  createService: (data: Record<string, unknown>) =>
+    request<HomeRegistry>('/api/home/services', { method: 'POST', body: JSON.stringify(data) }),
+  updateService: (id: string, data: Record<string, unknown>) =>
+    request<HomeRegistry>(`/api/home/services/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    }),
+  deleteService: (id: string) =>
+    request<HomeRegistry>(`/api/home/services/${id}`, { method: 'DELETE' }),
+  createDocument: (data: Record<string, unknown>) =>
+    request<HomeRegistry>('/api/documents', { method: 'POST', body: JSON.stringify(data) }),
+  updateDocument: (id: string, data: Record<string, unknown>) =>
+    request<HomeRegistry>(`/api/documents/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteDocument: (id: string) =>
+    request<HomeRegistry>(`/api/documents/${id}`, { method: 'DELETE' }),
   googleCalendarStatus: () => request<any>('/api/google-calendar/status'),
   googleCalendars: () => request<any[]>('/api/google-calendar/calendars'),
-  googleEvents: (from: string, to: string) => request<CalendarEvent[]>(`/api/google-calendar/events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
-  setGoogleCalendarPreferences: (data: Record<string, unknown>) => request<any>('/api/google-calendar/preferences', { method: 'PUT', body: JSON.stringify(data) }),
-  syncGoogleCalendar: () => request<{ synced: number }>('/api/google-calendar/sync', { method: 'POST' }),
+  googleEvents: (from: string, to: string) =>
+    request<CalendarEvent[]>(
+      `/api/google-calendar/events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
+    ),
+  setGoogleCalendarPreferences: (data: Record<string, unknown>) =>
+    request<any>('/api/google-calendar/preferences', { method: 'PUT', body: JSON.stringify(data) }),
+  syncGoogleCalendar: () =>
+    request<{ synced: number }>('/api/google-calendar/sync', { method: 'POST' }),
   people: () => request<Person[]>('/api/people'),
   createPerson: (data: { displayName: string; color: string }) =>
     request<Person>('/api/people', { method: 'POST', body: JSON.stringify(data) }),
@@ -45,6 +68,13 @@ export const api = {
   updateEvent: (id: string, data: Record<string, unknown>) =>
     request<CalendarEvent>(`/api/calendar/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteEvent: (id: string) => request<CalendarEvent>(`/api/calendar/${id}`, { method: 'DELETE' }),
+  rota: () => request<RotaItem[]>('/api/rota'),
+  rotaItem: (id: string) => request<RotaItem>(`/api/rota/${id}`),
+  createRotaItem: (data: Record<string, unknown>) =>
+    request<RotaItem>('/api/rota', { method: 'POST', body: JSON.stringify(data) }),
+  updateRotaItem: (id: string, data: Record<string, unknown>) =>
+    request<RotaItem>(`/api/rota/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteRotaItem: (id: string) => request<RotaItem>(`/api/rota/${id}`, { method: 'DELETE' }),
   invite: (intendedEmail: string | null) =>
     request<{ expiresAt: string; delivery: string; inviteUrl: string | null }>('/api/invites', {
       method: 'POST',

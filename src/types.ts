@@ -33,9 +33,21 @@ export interface CalendarEvent {
   readOnly?: boolean;
 }
 
+export interface RotaItem {
+  id: string;
+  title: string;
+  startMinute: number;
+  durationMinutes: number;
+  color: string;
+  weekdays: number[];
+  people: Person[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface CasaUiEffect {
   type: 'navigate';
-  target: 'home' | 'calendar' | 'property' | 'services' | 'documents' | 'household';
+  target: 'home' | 'calendar' | 'rota' | 'property' | 'services' | 'documents' | 'household';
   eventId?: string;
   personId?: string;
 }

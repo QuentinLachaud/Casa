@@ -7,6 +7,7 @@ import { LoginPage } from './pages/LoginPage';
 import { SetupPage } from './pages/SetupPage';
 import { HomePage } from './pages/HomePage';
 import { CalendarPage } from './pages/CalendarPage';
+import { RotaPage } from './pages/RotaPage';
 import { PropertyPage } from './pages/PropertyPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { DocumentsPage } from './pages/DocumentsPage';
@@ -113,12 +114,16 @@ export default function App() {
             clearInitialEvent={() => setOpenedEvent(null)}
           />
         ) : null}
-        {tab === 'property' ? (
-          <PropertyPage refreshKey={refreshKey} onChanged={changed} />
+        {tab === 'rota' ? (
+          <RotaPage
+            people={casa.people}
+            onPeopleChange={peopleChanged}
+            refreshKey={refreshKey}
+            onChanged={changed}
+          />
         ) : null}
-        {tab === 'services' ? (
-          <ServicesPage refreshKey={refreshKey} onChanged={changed} />
-        ) : null}
+        {tab === 'property' ? <PropertyPage refreshKey={refreshKey} onChanged={changed} /> : null}
+        {tab === 'services' ? <ServicesPage refreshKey={refreshKey} onChanged={changed} /> : null}
         {tab === 'documents' ? (
           <DocumentsPage people={casa.people} refreshKey={refreshKey} onChanged={changed} />
         ) : null}
