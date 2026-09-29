@@ -86,7 +86,13 @@ export function GoogleCalendarPanel({ onChanged }: { onChanged: () => void }) {
               </label>
             );
           })}
-          <button className="small-primary pressable" type="button" onClick={async () => { await api.syncGoogleCalendar(); onChanged(); }}>
+          <button
+            className="small-primary pressable"
+            type="button"
+            onClick={() => {
+              void api.syncGoogleCalendar().then(() => onChanged());
+            }}
+          >
             Sync Casa dates
           </button>
         </div>

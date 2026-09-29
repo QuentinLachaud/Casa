@@ -145,7 +145,19 @@ export class GoogleCalendarService {
     const status = await this.status(context);
     if (!status.connected || !status.visibleCalendarIds.length) return [];
     const token = await this.token(context);
-    const events: any[] = [];
+    const events: Array<{
+      id: string;
+      title: string;
+      startsAt: string;
+      endsAt: string;
+      allDay: boolean;
+      note: string | null;
+      people: never[];
+      createdAt: string;
+      updatedAt: string;
+      source: 'google';
+      readOnly: true;
+    }> = [];
     for (const calendarId of status.visibleCalendarIds) {
       const url = new URL(
         `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events`
