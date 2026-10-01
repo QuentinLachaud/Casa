@@ -21,6 +21,7 @@ export function RotaBlock({
 }) {
   const width = 100 / laneCount;
   const people = item.people.map((person) => person.displayName).join(', ');
+  const primaryLabel = people || item.title;
   const style: CSSProperties = {
     top: `${topPercent}%`,
     height: `${Math.max(0.5, heightPercent)}%`,
@@ -30,8 +31,8 @@ export function RotaBlock({
   };
   const label = `${item.title}, ${minutesToTime(item.startMinute)}, ${formatDuration(
     item.durationMinutes
-  )}, ${people}`;
-  const showDetails = !compact && heightPercent >= 7.5;
+  )}${people ? `, ${people}` : ''}`;
+  const showTaskTitle = Boolean(people) && !compact && heightPercent >= 7.5;
 
   return (
     <button
@@ -42,16 +43,8 @@ export function RotaBlock({
       aria-label={`Edit ${label}`}
       title={label}
     >
-      <span className="rota-block-main">
-        <strong>{item.title}</strong>
-        {!compact ? <time>{minutesToTime(item.startMinute)}</time> : null}
-      </span>
-      {showDetails ? (
-        <span className="rota-block-details">
-          {formatDuration(item.durationMinutes)}
-          {people ? ` · ${people}` : ''}
-        </span>
-      ) : null}
+      <strong className="rota-block-assignee">{primaryLabel}</strong>
+      {showTaskTitle ? <span className="rota-block-task">{item.title}</span> : null}
     </button>
   );
 }

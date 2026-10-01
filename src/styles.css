@@ -1674,35 +1674,22 @@ html[data-theme='dark'] .inline-confirmation {
 .rota-block:focus-visible {
   z-index: 3;
 }
-.rota-block-main {
+.rota-block-assignee,
+.rota-block-task {
   min-width: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-}
-.rota-block strong,
-.rota-block time,
-.rota-block-details {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.rota-block strong {
-  min-width: 0;
-  flex: 1 1 auto;
-  font-size: 10.5px;
+.rota-block-assignee {
+  font-size: 11.5px;
+  font-weight: 750;
   line-height: 1.05;
 }
-.rota-block time {
-  flex: 0 0 auto;
-  color: #57544f;
+.rota-block-task {
+  color: var(--muted);
   font-size: 8.5px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.rota-block-details {
-  color: #57544f;
-  font-size: 8.5px;
+  font-weight: 540;
   line-height: 1.05;
 }
 .rota-block.compact {
@@ -1711,8 +1698,8 @@ html[data-theme='dark'] .inline-confirmation {
   border-left-width: 2px;
   border-radius: 5px;
 }
-.rota-block.compact strong {
-  font-size: 8px;
+.rota-block.compact .rota-block-assignee {
+  font-size: 8.5px;
   line-height: 1;
 }
 .rota-state,
@@ -1890,9 +1877,8 @@ html[data-theme='dark'] .rota-block {
     0 3px 10px rgba(0, 0, 0, 0.28),
     inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
-html[data-theme='dark'] .rota-block time,
-html[data-theme='dark'] .rota-block-details {
-  color: #c7c1b8;
+html[data-theme='dark'] .rota-block-task {
+  color: var(--muted);
 }
 html[data-theme='dark'] .rota-day-choice,
 html[data-theme='dark'] .rota-mobile-day {
