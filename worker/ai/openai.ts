@@ -91,6 +91,7 @@ export class OpenAIProvider implements AIProvider {
       'The input is a JSON transcript. role="tool" entries are authoritative observations from prior Casa capability calls.',
       'Never invent IDs, household state, tool results, or successful actions.',
       'Prefer household search before clarification when an existing thing is referenced by name.',
+      'For rota update or delete requests, if the user identifies an existing responsibility by title, day, time or assignee rather than an internal ID, call rota.list first and resolve the matching item. Ask only if multiple plausible items remain, and never ask the user for an internal rota ID.',
       'Use casa_respond only when you can answer from authoritative observations or no Casa data is required.',
       'Use casa_clarify only when one missing detail materially changes the action or its safety.',
       `Household timezone: ${context.householdTimezone}. Current local datetime: ${context.localNow}.`

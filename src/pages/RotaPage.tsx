@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { RotaBlock } from '../components/RotaBlock';
@@ -6,9 +7,11 @@ import { RotaItemSheet } from '../components/RotaItemSheet';
 import { WEEKDAYS, layoutOverlaps, occursOnDay } from '../rota';
 import type { Person, RotaItem } from '../types';
 
-const PIXELS_PER_MINUTE = 0.72;
 const DEFAULT_START_MINUTE = 6 * 60;
 const DEFAULT_END_MINUTE = 22 * 60;
+const MIN_VISUAL_DURATION_MINUTES = 45;
+
+type MobileView = 'day' | 'week';
 
 function floorHour(minutes: number) {
   return Math.max(0, Math.floor(minutes / 60) * 60);
@@ -32,6 +35,7 @@ export function RotaPage({
   const today = (new Date().getDay() + 6) % 7;
   const [items, setItems] = useState<RotaItem[]>([]);
   const [selectedDay, setSelectedDay] = useState(today);
+  const [mobileView, setMobileView] = useState<MobileView>('day');
   const [sheet, setSheet] = useState<{ item?: RotaItem | null } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -63,7 +67,11 @@ export function RotaPage({
     };
   }, [items]);
 
-  const timelineHeight = Math.max(480, (bounds.end - bounds.start) * PIXELS_PER_MINUTE);
+  const spanMinutes = Math.max(60, bounds.end - bounds.start);
+  const timelineStyle = {
+    '--rota-hour-count': String(spanMinutes / 60)
+  } as CSSProperties;
+
   const upsert = (saved: RotaItem) => {
     setItems((current) => {
       const exists = current.some((item) => item.id === saved.id);
@@ -99,19 +107,40 @@ export function RotaPage({
 
       <p className="rota-intro">A shared week of recurring responsibilities.</p>
 
-      <div className="rota-mobile-days" aria-label="Choose day">
-        {WEEKDAYS.map((day) => (
-          <button
-            key={day.index}
-            type="button"
-            className={`rota-mobile-day pressable ${selectedDay === day.index ? 'selected' : ''}`}
-            aria-pressed={selectedDay === day.index}
-            onClick={() => setSelectedDay(day.index)}
-          >
-            {day.short}
-          </button>
-        ))}
+      <div className="rota-mobile-view-switch" role="group" aria-label="Rota view">
+        <button
+          type="button"
+          className={`pressable ${mobileView === 'day' ? 'selected' : ''}`}
+          aria-pressed={mobileView === 'day'}
+          onClick={() => setMobileView('day')}
+        >
+          Day
+        </button>
+        <button
+          type="button"
+          className={`pressable ${mobileView === 'week' ? 'selected' : ''}`}
+          aria-pressed={mobileView === 'week'}
+          onClick={() => setMobileView('week')}
+        >
+          Week
+        </button>
       </div>
+
+      {mobileView === 'day' ? (
+        <div className="rota-mobile-days" aria-label="Choose day">
+          {WEEKDAYS.map((day) => (
+            <button
+              key={day.index}
+              type="button"
+              className={`rota-mobile-day pressable ${selectedDay === day.index ? 'selected' : ''}`}
+              aria-pressed={selectedDay === day.index}
+              onClick={() => setSelectedDay(day.index)}
+            >
+              {day.short}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {error ? (
         <div className="rota-state" role="alert">
@@ -133,37 +162,49 @@ export function RotaPage({
           </button>
         </div>
       ) : (
-        <section className="rota-week" aria-label="Weekly rota">
+        <section className={`rota-week rota-${mobileView}-view`} aria-label="Weekly rota">
           {WEEKDAYS.map((day) => {
             const dayItems = items.filter((item) => occursOnDay(item, day.index));
-            const laidOut = layoutOverlaps(dayItems);
+            const laidOut = layoutOverlaps(dayItems, MIN_VISUAL_DURATION_MINUTES);
             return (
               <div
                 key={day.index}
                 className={`rota-day ${selectedDay === day.index ? 'mobile-selected' : ''}`}
               >
                 <header className="rota-day-header">
-                  <strong>{day.label}</strong>
-                  <span>
+                  <strong>
+                    <span className="rota-day-long">{day.label}</span>
+                    <span className="rota-day-short">{day.short}</span>
+                  </strong>
+                  <span className="rota-item-count">
                     {dayItems.length} {dayItems.length === 1 ? 'item' : 'items'}
                   </span>
                 </header>
                 <div
                   className="rota-timeline"
-                  style={{ height: timelineHeight }}
+                  style={timelineStyle}
                   aria-label={`${day.label} responsibilities`}
                 >
-                  {laidOut.map(({ item, lane, laneCount }) => (
-                    <RotaBlock
-                      key={item.id}
-                      item={item}
-                      lane={lane}
-                      laneCount={laneCount}
-                      top={(item.startMinute - bounds.start) * PIXELS_PER_MINUTE}
-                      height={Math.max(44, item.durationMinutes * PIXELS_PER_MINUTE)}
-                      onClick={() => setSheet({ item })}
-                    />
-                  ))}
+                  {laidOut.map(({ item, lane, laneCount }) => {
+                    const topPercent = ((item.startMinute - bounds.start) / spanMinutes) * 100;
+                    const visualEnd = Math.min(
+                      bounds.end,
+                      item.startMinute + Math.max(item.durationMinutes, MIN_VISUAL_DURATION_MINUTES)
+                    );
+                    const heightPercent = ((visualEnd - item.startMinute) / spanMinutes) * 100;
+                    return (
+                      <RotaBlock
+                        key={item.id}
+                        item={item}
+                        lane={lane}
+                        laneCount={laneCount}
+                        topPercent={topPercent}
+                        heightPercent={Math.max(0.5, Math.min(100 - topPercent, heightPercent))}
+                        compact={mobileView === 'week'}
+                        onClick={() => setSheet({ item })}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             );

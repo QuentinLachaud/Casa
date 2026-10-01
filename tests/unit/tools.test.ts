@@ -171,6 +171,23 @@ describe('Casa Tool Registry', () => {
     expect(result).toEqual({ effect: { type: 'navigate', target: 'calendar', eventId: event.id } });
   });
 
+  it('keeps complete manual rota action parity available to Casa Brain', () => {
+    const rotaTools = casaTools.filter((tool) => tool.name.startsWith('rota.'));
+    expect(rotaTools.map((tool) => tool.name)).toEqual([
+      'rota.list',
+      'rota.get',
+      'rota.create',
+      'rota.update',
+      'rota.delete'
+    ]);
+    expect(rotaTools.every((tool) => tool.allowedSources.includes('assistant'))).toBe(true);
+    expect(casaTools.find((tool) => tool.name === 'rota.delete')).toMatchObject({
+      confirmation: 'always',
+      risk: 'destructive',
+      allowedSources: ['assistant']
+    });
+  });
+
   it('rejects assistant-only tools when invoked from MCP', async () => {
     const mcpContext: ToolExecutionContext = {
       ...requestContext,

@@ -56,6 +56,31 @@ describe('OpenAIProvider', () => {
     });
   });
 
+  it('instructs the model to resolve natural rota references without asking for IDs', async () => {
+    const fetchMock = vi.fn(async (...args: unknown[]) => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        output: [
+          {
+            type: 'function_call',
+            name: 'casa_respond',
+            arguments: JSON.stringify({ message: 'Done.' })
+          }
+        ]
+      }),
+      request: args
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new OpenAIProvider('key', 'gpt-5.6-luna');
+    await provider.next([{ role: 'user', content: 'Delete bedtime from Wednesday' }], context);
+
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
+    const body = JSON.parse(String(init?.body)) as { instructions?: string };
+    expect(body.instructions).toContain('call rota.list first');
+    expect(body.instructions).toContain('never ask the user for an internal rota ID');
+  });
+
   it('maps final-answer and clarification functions', async () => {
     mockCall('casa_respond', { message: 'Dinner is at 19:00.' });
     const provider = new OpenAIProvider('key', 'gpt-5.6-luna');

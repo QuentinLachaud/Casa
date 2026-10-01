@@ -10,6 +10,18 @@ export const WEEKDAYS = [
   { index: 6, short: 'Sun', label: 'Sunday' }
 ] as const;
 
+export const ROTA_DURATION_OPTIONS = [
+  { minutes: 15, label: '15 min' },
+  { minutes: 30, label: '30 min' },
+  { minutes: 45, label: '45 min' },
+  { minutes: 60, label: '1h' },
+  { minutes: 90, label: '1.5h' },
+  ...Array.from({ length: 23 }, (_, index) => {
+    const hours = index + 2;
+    return { minutes: hours * 60, label: `${hours}h` };
+  })
+];
+
 export function occursOnDay(item: Pick<RotaItem, 'weekdays'>, weekday: number): boolean {
   return item.weekdays.includes(weekday);
 }
@@ -41,14 +53,17 @@ export interface LaidOutRotaItem {
   laneCount: number;
 }
 
-export function layoutOverlaps(items: RotaItem[]): LaidOutRotaItem[] {
+export function layoutOverlaps(
+  items: RotaItem[],
+  minimumVisualDurationMinutes = 0
+): LaidOutRotaItem[] {
   const sorted = [...items].sort(
     (a, b) => a.startMinute - b.startMinute || b.durationMinutes - a.durationMinutes
   );
   const laneEnds: number[] = [];
   const placed = sorted.map((item) => {
     const start = item.startMinute;
-    const end = start + item.durationMinutes;
+    const end = start + Math.max(item.durationMinutes, minimumVisualDurationMinutes);
     let lane = laneEnds.findIndex((laneEnd) => laneEnd <= start);
     if (lane === -1) {
       lane = laneEnds.length;

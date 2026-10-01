@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { api } from '../api';
-import { WEEKDAYS, minutesToTime, timeToMinutes } from '../rota';
+import {
+  ROTA_DURATION_OPTIONS,
+  WEEKDAYS,
+  formatDuration,
+  minutesToTime,
+  timeToMinutes
+} from '../rota';
 import type { Person, RotaItem } from '../types';
 import { PersonPicker } from './PersonPicker';
 import { Sheet } from './Sheet';
@@ -34,6 +40,16 @@ export function RotaItemSheet({
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  const hasPresetDuration = ROTA_DURATION_OPTIONS.some(
+    (option) => option.minutes === durationMinutes
+  );
+  const durationOptions = hasPresetDuration
+    ? ROTA_DURATION_OPTIONS
+    : [
+        { minutes: durationMinutes, label: `Current · ${formatDuration(durationMinutes)}` },
+        ...ROTA_DURATION_OPTIONS
+      ].sort((a, b) => a.minutes - b.minutes);
 
   const toggleDay = (day: number) => {
     setWeekdays((current) =>
@@ -112,17 +128,17 @@ export function RotaItemSheet({
           </label>
           <label>
             <span className="field-label">Duration</span>
-            <input
-              type="number"
-              min={15}
-              max={1440}
-              step={15}
+            <select
               value={durationMinutes}
-              onChange={(event) =>
-                setDurationMinutes(Math.max(15, Math.min(1440, Number(event.target.value) || 15)))
-              }
-            />
-            <small className="field-hint">minutes</small>
+              onChange={(event) => setDurationMinutes(Number(event.target.value))}
+              aria-label="Duration"
+            >
+              {durationOptions.map((option) => (
+                <option key={option.minutes} value={option.minutes}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
         <fieldset className="rota-fieldset">

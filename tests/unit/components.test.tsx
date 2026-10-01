@@ -48,14 +48,15 @@ describe('accessible calendar presentation', () => {
         }}
         lane={0}
         laneCount={1}
-        top={0}
-        height={60}
+        topPercent={0}
+        heightPercent={10}
+        compact={false}
         onClick={onClick}
       />
     );
     const button = screen.getByRole('button', { name: /Edit Bedtime, 19:00, 1 hr, Luca/i });
     expect(screen.getByText('Bedtime')).toBeInTheDocument();
-    expect(screen.getByText('Luca')).toBeInTheDocument();
+    expect(screen.getByText(/Luca/)).toBeInTheDocument();
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalledOnce();
   });
