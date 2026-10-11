@@ -17,7 +17,7 @@
 
 - [x] GitHub connector has read and write access to `QuentinLachaud/Casa`.
 - [x] `validate-casa` passed on Casa PR #1 (2026-10-09).
-- [ ] **GitHub private-repository branch rules.** GitHub Free returned `403: Upgrade to GitHub Pro or make this repository public`; **keep Casa private** and upgrade the personal GitHub account to Pro (or another plan supporting private rulesets). Configure an **active** `main` ruleset: require pull request; required status `validate-casa` from GitHub Actions; require branch up to date; block deletion and force pushes; allow squash merging; no bypass; zero required human approvals in a single-owner repository.
+- [ ] **GitHub branch rules (owner handles account-level configuration).** Current connector ruleset lookup returned HTTP 403 while `main` was unprotected. Do not presume an account upgrade or visibility change is authorised or necessary; user will establish and verify the available ruleset configuration. Configure an **active** `main` ruleset: require pull request; required status `validate-casa` from GitHub Actions; require branch up to date; block deletion and force pushes; allow squash merging; no bypass; zero required human approvals in a single-owner repository.
 - [ ] Enable **Allow auto-merge** in Casa repository Settings → General → Pull Requests and select squash as the standard merge method. Do not enable unattended auto-merge before confirming the ruleset.
 - [ ] Investigate the failing **Workers Builds: casa** check on PR #1 in Cloudflare dashboard; verify the Workers Builds Git integration selects the private Casa repo, production branch `main`, commands appropriate for Workers/Vite/Wrangler and no PR preview attempt against production secrets/D1. Verify production deployments after a benign merge.
 - [ ] Merge PR #1 only when CI and protection are ready and Cloudflare deployment path is understood; review the PR as a CI + docs bootstrap.
@@ -26,7 +26,7 @@
 
 ## Safety notes
 
-- Do not make Casa public to avoid a GitHub plan upgrade: this is a private household application.
+- Preserve the repository's current visibility and account plan unless the owner explicitly requests a change.
 - ChatGPT's **GitHub code delivery** is distinct from Casa's **in-app Casa Brain / MCP**, which have their own authenticated capability and household-authorization boundaries.
 - GitHub CI may pass while Cloudflare Workers fails (observed on PR #1); these are different checks. Changes affecting Worker deployment and D1 deserve extra care.
 - Do not add GitHub/Cloudflare tokens to the repository, PRs, Drive task files, CI logs or ChatGPT messages.
