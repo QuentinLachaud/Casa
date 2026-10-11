@@ -19,10 +19,34 @@
 - [x] `validate-casa` passed on Casa PR #1 (2026-10-09).
 - [ ] **GitHub branch rules (owner handles account-level configuration).** Current connector ruleset lookup returned HTTP 403 while `main` was unprotected. Do not presume an account upgrade or visibility change is authorised or necessary; user will establish and verify the available ruleset configuration. Configure an **active** `main` ruleset: require pull request; required status `validate-casa` from GitHub Actions; require branch up to date; block deletion and force pushes; allow squash merging; no bypass; zero required human approvals in a single-owner repository.
 - [ ] Enable **Allow auto-merge** in Casa repository Settings → General → Pull Requests and select squash as the standard merge method. Do not enable unattended auto-merge before confirming the ruleset.
-- [ ] **Cloudflare preview builds remain broken independent of code changes.** Tests (2026-10-11): PR head with `braindrain/...` branch failed; *same SHA* on a branch without `/` failed; unchanged `main` SHA `6795c547` on that non-production branch also failed. The identical `main` SHA had a successful **production** Workers Build on 2026-10-01. GitHub Actions `validate-casa` passed. Therefore investigate Cloudflare **non-production build/deploy configuration or service behavior**, not Casa application source, before requiring the Cloudflare preview status as a merge gate. GitHub's Cloudflare check includes a build ID and failure status but **not the underlying error log**; an authenticated Cloudflare API/dashboard log read is needed for exact error identification. One plausible, *unconfirmed* cause is a Workers Builds preview deploy bug (e.g. Cloudflare workers-sdk issue #15682); do not apply its CI-tag bypass without confirming the corresponding error. If previews aren't needed, disable **Builds for non-production branches** in Cloudflare Worker Settings → Build → Branch control while preserving production builds from `main`. Verify production deployments after a benign merge.
+- [ ] Resolve or disable broken Cloudflare non-production preview builds (see below).
 - [ ] Merge PR #1 only when CI and protection are ready and Cloudflare deployment path is understood; review the PR as a CI + docs bootstrap.
 - [ ] **Then and only then**, atomically cut over BrainDrain: set `repositories.casa.enabled=false` in `My Drive/BrainDrain/App & Repository Instructions/_System/brain_drain_config.json` (this disables the **local runner only**), add `delivery.mode=chat-to-github-pull-request` with `required_status_check=validate-casa` and Cloudflare Workers deployment; rename Casa's `Queued` to `Queued — DISABLED — GitHub-only` **after auditing its pending contents**; retain Casa `History`; update canonical `ChatGPT Operating Instructions` and ChatGPT Project Instructions. Do not disable the global listener, TakeHomeCalc or Spreadem. Archive or reconcile any outstanding queued Casa jobs rather than silently dropping them.
 - [ ] Verify a small end-to-end Casa PR → required CI → native auto-merge → `main` → Cloudflare Workers production release. Once verified, mark this document Active.
+
+## Cloudflare preview-build diagnosis (2026-10-11)
+
+The broken build is isolated to the **Cloudflare non-production preview path**.
+
+- PR #1 failed preview deployment with a `braindrain/...` branch.
+- The same PR commit also failed on a new branch with no slash in its name.
+- Unchanged production commit `6795c547` failed as a non-production build.
+- That same commit succeeded on production on 2026-10-01.
+- GitHub Actions `validate-casa` passed.
+
+The source diff and branch naming are therefore **not** the cause.
+The GitHub Cloudflare check supplies only failure status and build ID,
+not the error log. Exact diagnosis requires authenticated Cloudflare logs.
+
+A Workers Builds preview deployment defect is possible; for example,
+[cloudflare/workers-sdk issue #15682](https://github.com/cloudflare/workers-sdk/issues/15682).
+Do not apply its `WRANGLER_CI_MATCH_TAG` workaround without confirming
+the actual error. The required GitHub merge gate should be `validate-casa`,
+not the broken Cloudflare preview check.
+
+If preview deployments are unnecessary, disable non-production builds
+in Cloudflare Worker Settings → Build → Branch control. Keep production
+`main` builds enabled and verify the production deploy after merge.
 
 ## Safety notes
 
