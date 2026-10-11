@@ -53,3 +53,7 @@ Before considering user-facing work complete, ask:
 > Would a household member who did not build Casa understand what is happening, know what to do next, and trust that Casa has not done anything surprising?
 
 If not, the feature is not yet complete.
+
+## Repository delivery workflow
+
+Read `docs/chat-github-delivery.md` before working on repository delivery, CI, merge or deployment automation. Casa's ChatGPT-to-GitHub workflow is currently **staged**, not fully cut over: the legacy Mac queue remains enabled until private-repo protection, auto-merge and Workers deployment are verified. After cutover, normal ChatGPT Chat uses feature branches and PRs, with `validate-casa` and branch rules as the merge gate; no direct pushes to `main`. Destructive, authentication/authorization, security, migration, production configuration and similarly high-risk PRs require explicit approval even when checks pass. Do not conflate repo code delivery with Casa Brain/MCP operations.
