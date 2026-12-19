@@ -1,8 +1,8 @@
 # Casa: Chat-to-GitHub delivery
 
-**Status (2026-10-11): migration staged, NOT cut over.** Casa is a **private** repository. GitHub connector read/write works from normal ChatGPT Chat. Existing [CI bootstrap PR #1](https://github.com/QuentinLachaud/Casa/pull/1) passes `validate-casa`, but the `main` branch is currently unprotected, repository auto-merge is disabled, and the Cloudflare **Workers Builds: casa** PR check failed. The existing BrainDrain Google Drive/Mac runner remains enabled until the acceptance criteria below are verified. Do not claim GitHub-only delivery is active yet.
+**Status (2026-12-19): GitHub PR-only delivery authorised; protected merging not yet available.** Casa is a **private** repository. The legacy BrainDrain Mac runner is disabled for Casa, and the former queue is preserved as a disabled archive. All new implementation goes through GitHub feature branches and PRs. PR #1 establishes `validate-casa`. GitHub currently reports `main` unprotected, repository auto-merge disabled, and ruleset lookup HTTP 403. Do not merge or enable auto-merge until required protections and CI are verified. Keep the repository private and preserve the current account plan.
 
-## Desired route (after cutover)
+## Required delivery route
 
 1. User explicitly asks ChatGPT to implement a Casa change in **normal Chat**, not Work mode. Exploratory requests or reviews without implementation authority do not authorize code changes.
 2. Read the latest `main`, relevant code and tests, `AGENTS.md`, `docs/product-design-brief.md` for product/UX tasks, and existing PRs. Preserve user data and project conventions.
@@ -13,7 +13,7 @@
 7. A merged `main` commit triggers **Cloudflare Workers Builds** (not Cloudflare Pages). Verify the Workers build/deployment result and live Casa separately; do not infer release success from green GitHub CI. D1 migrations are **not** applied automatically by ordinary deploys and require review and explicit execution.
 8. Report PR, CI, approval state, merge, deployment and any required external/manual steps distinctly. GitHub auto-merge can finish without an active chat session; ChatGPT does not automatically resume debugging failed CI after the turn ends.
 
-## Required one-time cutover gates
+## One-time activation gates
 
 - [x] GitHub connector has read and write access to `QuentinLachaud/Casa`.
 - [x] `validate-casa` passed on Casa PR #1 (2026-10-09).
@@ -21,8 +21,8 @@
 - [ ] Enable **Allow auto-merge** in Casa repository Settings → General → Pull Requests and select squash as the standard merge method. Do not enable unattended auto-merge before confirming the ruleset.
 - [ ] Resolve or disable broken Cloudflare non-production preview builds (see below).
 - [ ] Merge PR #1 only when CI and protection are ready and Cloudflare deployment path is understood; review the PR as a CI + docs bootstrap.
-- [ ] **Then and only then**, atomically cut over BrainDrain: set `repositories.casa.enabled=false` in `My Drive/BrainDrain/App & Repository Instructions/_System/brain_drain_config.json` (this disables the **local runner only**), add `delivery.mode=chat-to-github-pull-request` with `required_status_check=validate-casa` and Cloudflare Workers deployment; rename Casa's `Queued` to `Queued — DISABLED — GitHub-only` **after auditing its pending contents**; retain Casa `History`; update canonical `ChatGPT Operating Instructions` and ChatGPT Project Instructions. Do not disable the global listener, TakeHomeCalc or Spreadem. Archive or reconcile any outstanding queued Casa jobs rather than silently dropping them.
-- [ ] Verify a small end-to-end Casa PR → required CI → native auto-merge → `main` → Cloudflare Workers production release. Once verified, mark this document Active.
+- [x] BrainDrain cutover authorised by the owner: `repositories.casa.enabled=false`, GitHub PR delivery configured, former Casa queue disabled, History preserved. The old Release 1 script is retained only as an unexecuted source/archive. Other repository routes are unchanged. Do not restart the Casa runner.
+- [ ] Verify a small end-to-end Casa PR → required CI → native auto-merge → `main` → Cloudflare Workers production release. Once verified, mark protected auto-merge active.
 
 ## Cloudflare preview-build diagnosis (2026-10-11)
 
