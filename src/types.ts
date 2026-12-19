@@ -113,6 +113,27 @@ export interface HouseholdDocument {
   hasFile: boolean;
 }
 
+export interface HouseholdSearchResult {
+  type: 'household' | 'person' | 'calendar-event' | 'rota-item' | 'home-profile' | 'service' | 'document';
+  id: string;
+  title: string;
+  subtitle: string | null;
+  score: number;
+}
+
+export interface HouseholdAttention {
+  asOf: string;
+  total: number;
+  items: Array<{
+    id: string;
+    title: string;
+    target: 'property' | 'services' | 'documents';
+    kind: 'renewal' | 'expiry' | 'fixed-end';
+    date: string;
+    daysUntil: number;
+  }>;
+}
+
 export interface HomeRegistry {
   profile: HomeProfile | null;
   services: HouseholdService[];

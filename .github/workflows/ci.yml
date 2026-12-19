@@ -31,3 +31,15 @@ jobs:
 
       - name: Run complete validation
         run: npm run validate
+
+      - name: Install browser for focused end-to-end tests
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Verify household knowledge browser journey
+        run: npm run test:e2e -- --grep "household knowledge finds records"
+
+      - name: Show formatting diff on failure
+        if: failure()
+        run: |
+          npx prettier --write worker/domain.ts worker/services/searchService.ts worker/services/factory.ts worker/services/attention.ts worker/tools/registry.ts worker/routes/api.ts src/types.ts src/api.ts src/components/HomeKnowledge.tsx src/pages/HomePage.tsx src/App.tsx src/styles.css tests/unit/tools.test.ts tests/unit/household-knowledge.test.ts tests/worker/app.integration.test.ts tests/e2e/casa.spec.ts AGENTS.md
+          git diff --no-color -- worker/domain.ts worker/services/searchService.ts worker/services/factory.ts worker/services/attention.ts worker/tools/registry.ts worker/routes/api.ts src/types.ts src/api.ts src/components/HomeKnowledge.tsx src/pages/HomePage.tsx src/App.tsx src/styles.css tests/unit/tools.test.ts tests/unit/household-knowledge.test.ts tests/worker/app.integration.test.ts tests/e2e/casa.spec.ts AGENTS.md

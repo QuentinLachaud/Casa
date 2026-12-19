@@ -9,6 +9,8 @@ import { handleMcpRequest } from '../mcp/server';
 import { LocalRateLimiter } from '../security/rateLimit';
 import { CasaError, casaErrorStatus } from '../errors';
 import { ZodError } from 'zod';
+import { householdSearchSchema } from '../services/searchService';
+import { buildHouseholdAttention } from '../services/attention';
 
 const aiLimiter = new LocalRateLimiter(30, 60_000);
 const mcpLimiter = new LocalRateLimiter(120, 60_000);
@@ -90,6 +92,17 @@ api.get('/api/people', async (c) => {
 api.post('/api/people', async (c) => {
   const context = await requireCasaContext(c.req.raw, c.env);
   return c.json(await createServices(c.env).people.create(context, await c.req.json()), 201);
+});
+
+api.post('/api/household/search', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  const input = householdSearchSchema.parse(await c.req.json());
+  return c.json(await createServices(c.env).search.search(context, input));
+});
+
+api.get('/api/home/attention', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(buildHouseholdAttention(await createServices(c.env).home.get(context), context.timezone));
 });
 
 api.get('/api/home', async (c) => {

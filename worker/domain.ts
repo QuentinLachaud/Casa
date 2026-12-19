@@ -58,7 +58,10 @@ export interface RotaItemDto {
   updatedAt: string;
 }
 
-export type HouseholdSearchType = 'household' | 'person' | 'calendar-event';
+export const householdSearchTypes = [
+  'household', 'person', 'calendar-event', 'rota-item', 'home-profile', 'service', 'document'
+] as const;
+export type HouseholdSearchType = (typeof householdSearchTypes)[number];
 
 export interface HouseholdSearchResult {
   type: HouseholdSearchType;

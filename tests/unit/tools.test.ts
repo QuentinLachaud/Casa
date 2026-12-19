@@ -87,6 +87,7 @@ describe('Casa Tool Registry', () => {
       'household.get',
       'household.search',
       'home.get',
+      'home.attention',
       'home.update',
       'people.list',
       'people.create',
@@ -159,6 +160,14 @@ describe('Casa Tool Registry', () => {
     );
     expect(svc.search.search).toHaveBeenCalledOnce();
     expect(result).toEqual([expect.objectContaining({ title: 'Dentist' })]);
+  });
+
+  it('home.attention is read-only, assistant-only and reuses household registry data', async () => {
+    const svc = services();
+    const result = await executeCasaTool('home.attention', {}, assistantContext, svc);
+    expect(result).toMatchObject({ total: 0, items: [] });
+    expect(svc.home.get).toHaveBeenCalledWith(assistantContext);
+    expect(casaTools.find((tool) => tool.name === 'home.attention')).toMatchObject({ risk: 'read', mcpExposure: 'disabled', allowedSources: ['assistant'] });
   });
 
   it('ui.navigate returns a client effect without touching persistence', async () => {

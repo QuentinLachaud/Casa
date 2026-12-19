@@ -18,15 +18,17 @@ export function createServices(env: Env) {
   const household = new HouseholdService(repository);
   const people = new PeopleService(repository);
   const googleCalendar = new GoogleCalendarService(env);
+  const home = new HomeRegistryService(env);
+  const rota = new RotaService(repository);
   return {
     repository,
     household,
     people,
-    home: new HomeRegistryService(env),
+    home,
     googleCalendar,
     calendar: new CalendarService(repository),
-    rota: new RotaService(repository),
-    search: new SearchService(repository, household, people),
+    rota,
+    search: new SearchService(repository, household, people, home, rota),
     conversation: new ConversationService(repository),
     audit: new AuditService(repository),
     invites: new InviteService(

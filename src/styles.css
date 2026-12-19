@@ -1896,3 +1896,21 @@ html[data-theme='dark'] .rota-mobile-view-switch button.selected {
   background: #34332f;
   color: var(--text);
 }
+
+/* Home knowledge and recorded deadline summaries; share existing theme tokens. */
+.knowledge-attention { margin-bottom: 28px; }
+.knowledge-toggle { min-height: 44px; white-space: nowrap; }
+.knowledge-panel { margin: 0 0 18px; padding: 14px; border-radius: 17px; background: var(--surface); border: 1px solid var(--hairline); }
+.knowledge-search-form { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.knowledge-query { flex: 1 1 170px; min-width: 0; }
+.knowledge-query input { width: 100%; min-height: 44px; box-sizing: border-box; }
+.knowledge-search-form button { min-height: 44px; display: inline-flex; gap: 6px; align-items: center; }
+.knowledge-caption { color: var(--muted); font-size: 13px; margin: 12px 0; overflow-wrap: anywhere; }
+.knowledge-list { display: grid; gap: 6px; }
+.knowledge-row { width: 100%; min-height: 58px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; text-align: left; background: var(--surface); color: var(--text); border: 1px solid var(--hairline); border-radius: 14px; }
+.knowledge-row-main { display: grid; gap: 4px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.knowledge-row-main > span, .knowledge-due { color: var(--muted); font-size: 13px; }
+.knowledge-overdue, .knowledge-error { color: var(--danger); font-size: 13px; }
+.knowledge-overdue, .knowledge-due { max-width: 38%; text-align: right; }
+.knowledge-row svg { flex: 0 0 auto; color: var(--muted); }
+.knowledge-attention > .text-button { min-height: 44px; margin-top: 4px; }
