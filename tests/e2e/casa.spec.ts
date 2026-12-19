@@ -98,7 +98,9 @@ test('household knowledge finds records and surfaces recorded deadlines', async 
   await page.getByLabel('Your name').fill('Test owner');
   await page.getByRole('button', { name: 'Create household' }).click();
   await expect(page.getByText(/Good (morning|afternoon|evening)\./)).toBeVisible();
-  const created = await page.request.post('/api/documents', { data: { title: 'Travel passport', documentType: 'Passport', expiryDate: '2020-01-01' } });
+  const created = await page.request.post('/api/documents', {
+    data: { title: 'Travel passport', documentType: 'Passport', expiryDate: '2020-01-01' }
+  });
   expect(created.status()).toBe(201);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Needs attention' })).toBeVisible();

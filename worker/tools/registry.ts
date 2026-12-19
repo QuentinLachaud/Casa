@@ -167,7 +167,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'home.attention',
-    description: 'List recorded overdue and next-30-day mortgage, insurance, service renewals and document expiries, in household local dates. A read-only summary; never assume a renewal is completed.',
+    description:
+      'List recorded overdue and next-30-day mortgage, insurance, service renewals and document expiries, in household local dates. A read-only summary; never assume a renewal is completed.',
     inputSchema: z.object({ limit: z.number().int().min(1).max(30).optional() }).strict(),
     outputSchema: attentionOutputSchema,
     risk: 'read',
@@ -176,7 +177,13 @@ const tools: CasaTool[] = [
     mcpExposure: 'disabled',
     roles: memberRoles,
     allowedSources: ['assistant'],
-    execute: async (input, context, services) => buildHouseholdAttention(await services.home.get(context), context.timezone, new Date(), input.limit ?? 20)
+    execute: async (input, context, services) =>
+      buildHouseholdAttention(
+        await services.home.get(context),
+        context.timezone,
+        new Date(),
+        input.limit ?? 20
+      )
   }),
   defineTool({
     name: 'home.update',

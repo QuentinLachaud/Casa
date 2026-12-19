@@ -6,11 +6,13 @@ import type { PeopleService } from './peopleService';
 import type { HomeRegistryService } from './homeRegistryService';
 import type { RotaService } from './rotaService';
 
-export const householdSearchSchema = z.object({
-  query: z.string().trim().min(1).max(160),
-  types: z.array(z.enum(householdSearchTypes)).max(householdSearchTypes.length).optional(),
-  limit: z.number().int().min(1).max(20).optional()
-}).strict();
+export const householdSearchSchema = z
+  .object({
+    query: z.string().trim().min(1).max(160),
+    types: z.array(z.enum(householdSearchTypes)).max(householdSearchTypes.length).optional(),
+    limit: z.number().int().min(1).max(20).optional()
+  })
+  .strict();
 export type HouseholdSearchInput = z.infer<typeof householdSearchSchema>;
 
 function scoreText(query: string, value: string | null | undefined): number {
@@ -26,8 +28,11 @@ function scoreText(query: string, value: string | null | undefined): number {
 function scoreFields(query: string, fields: Array<string | null | undefined>): number {
   const text = fields.filter(Boolean).join(' ').toLocaleLowerCase();
   const words = query.toLocaleLowerCase().split(/\s+/);
-  return Math.max(0, ...fields.map((field) => scoreText(query, field)),
-    words.length > 1 && words.every((word) => text.includes(word)) ? 40 : 0);
+  return Math.max(
+    0,
+    ...fields.map((field) => scoreText(query, field)),
+    words.length > 1 && words.every((word) => text.includes(word)) ? 40 : 0
+  );
 }
 
 export class SearchService {
@@ -39,29 +44,61 @@ export class SearchService {
     private readonly rota: RotaService
   ) {}
 
-  async search(context: RequestContext, raw: HouseholdSearchInput): Promise<HouseholdSearchResult[]> {
+  async search(
+    context: RequestContext,
+    raw: HouseholdSearchInput
+  ): Promise<HouseholdSearchResult[]> {
     const { query, types, limit = 10 } = householdSearchSchema.parse(raw);
     const allowed = new Set(types?.length ? types : householdSearchTypes);
     const results: HouseholdSearchResult[] = [];
-    const add = (result: HouseholdSearchResult) => { if (result.score > 0) results.push(result); };
+    const add = (result: HouseholdSearchResult) => {
+      if (result.score > 0) results.push(result);
+    };
     if (allowed.has('household')) {
       const household = await this.household.get(context);
-      add({ type: 'household', id: household.id, title: household.name, subtitle: 'Household', score: scoreText(query, household.name) });
+      add({
+        type: 'household',
+        id: household.id,
+        title: household.name,
+        subtitle: 'Household',
+        score: scoreText(query, household.name)
+      });
     }
     if (allowed.has('person')) {
       for (const person of await this.people.list(context)) {
-        add({ type: 'person', id: person.id, title: person.displayName, subtitle: 'Person', score: scoreText(query, person.displayName) });
+        add({
+          type: 'person',
+          id: person.id,
+          title: person.displayName,
+          subtitle: 'Person',
+          score: scoreText(query, person.displayName)
+        });
       }
     }
     if (allowed.has('calendar-event')) {
       for (const event of await this.repository.searchEvents(context.householdId, query, limit)) {
-        add({ type: 'calendar-event', id: event.id, title: event.title, subtitle: event.startsAt.toISOString(), score: Math.max(scoreText(query, event.title), Math.max(0, scoreText(query, event.note) - 15)) });
+        add({
+          type: 'calendar-event',
+          id: event.id,
+          title: event.title,
+          subtitle: event.startsAt.toISOString(),
+          score: Math.max(
+            scoreText(query, event.title),
+            Math.max(0, scoreText(query, event.note) - 15)
+          )
+        });
       }
     }
     if (allowed.has('rota-item')) {
       for (const item of await this.rota.list(context, {})) {
         const names = item.people.map((person) => person.displayName);
-        add({ type: 'rota-item', id: item.id, title: item.title, subtitle: names.join(', ') || 'Rota responsibility', score: scoreFields(query, [item.title, ...names]) });
+        add({
+          type: 'rota-item',
+          id: item.id,
+          title: item.title,
+          subtitle: names.join(', ') || 'Rota responsibility',
+          score: scoreFields(query, [item.title, ...names])
+        });
       }
     }
     if (allowed.has('home-profile') || allowed.has('service') || allowed.has('document')) {
@@ -69,19 +106,50 @@ export class SearchService {
       const profile = registry.profile;
       if (profile && allowed.has('home-profile')) {
         // Only labels and provider names are searchable here; no reference numbers in result summaries.
-        add({ type: 'home-profile', id: context.householdId, title: 'Property', subtitle: 'Home, council tax, mortgage and insurance', score: scoreFields(query, ['Property', 'Home', 'Council tax', 'Mortgage', 'Insurance', profile.localAuthority, profile.mortgageLender, profile.insuranceProvider]) });
+        add({
+          type: 'home-profile',
+          id: context.householdId,
+          title: 'Property',
+          subtitle: 'Home, council tax, mortgage and insurance',
+          score: scoreFields(query, [
+            'Property',
+            'Home',
+            'Council tax',
+            'Mortgage',
+            'Insurance',
+            profile.localAuthority,
+            profile.mortgageLender,
+            profile.insuranceProvider
+          ])
+        });
       }
       if (allowed.has('service')) {
         for (const service of registry.services) {
-          add({ type: 'service', id: service.id, title: service.provider, subtitle: [service.category, service.contractName].filter(Boolean).join(' · '), score: scoreFields(query, [service.provider, service.category, service.contractName]) });
+          add({
+            type: 'service',
+            id: service.id,
+            title: service.provider,
+            subtitle: [service.category, service.contractName].filter(Boolean).join(' · '),
+            score: scoreFields(query, [service.provider, service.category, service.contractName])
+          });
         }
       }
       if (allowed.has('document')) {
         for (const doc of registry.documents) {
-          add({ type: 'document', id: doc.id, title: doc.title, subtitle: doc.documentType, score: scoreFields(query, [doc.title, doc.documentType, ...doc.tags]) });
+          add({
+            type: 'document',
+            id: doc.id,
+            title: doc.title,
+            subtitle: doc.documentType,
+            score: scoreFields(query, [doc.title, doc.documentType, ...doc.tags])
+          });
         }
       }
     }
-    return results.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)).slice(0, limit);
+    return results
+      .sort(
+        (a, b) => b.score - a.score || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)
+      )
+      .slice(0, limit);
   }
 }

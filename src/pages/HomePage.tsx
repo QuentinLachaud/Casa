@@ -51,7 +51,14 @@ export function HomePage({
             <span className="eyebrow">Today & ahead</span>
             <h2 id="upcoming-heading">Upcoming</h2>
           </div>
-          <button type="button" className="text-button pressable knowledge-toggle" aria-expanded={searchOpen} onClick={() => setSearchOpen((value) => !value)}>{searchOpen ? 'Close search' : 'Find information'}</button>
+          <button
+            type="button"
+            className="text-button pressable knowledge-toggle"
+            aria-expanded={searchOpen}
+            onClick={() => setSearchOpen((value) => !value)}
+          >
+            {searchOpen ? 'Close search' : 'Find information'}
+          </button>
         </div>
         {searchOpen ? <HomeSearch onNavigate={onNavigate} onOpenEvent={onOpenEvent} /> : null}
         <div className="event-list">

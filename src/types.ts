@@ -114,7 +114,14 @@ export interface HouseholdDocument {
 }
 
 export interface HouseholdSearchResult {
-  type: 'household' | 'person' | 'calendar-event' | 'rota-item' | 'home-profile' | 'service' | 'document';
+  type:
+    | 'household'
+    | 'person'
+    | 'calendar-event'
+    | 'rota-item'
+    | 'home-profile'
+    | 'service'
+    | 'document';
   id: string;
   title: string;
   subtitle: string | null;

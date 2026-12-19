@@ -30,7 +30,11 @@ export const api = {
     locale: string;
   }) => request<Household>('/api/household', { method: 'POST', body: JSON.stringify(data) }),
   home: () => request<HomeRegistry>('/api/home'),
-  householdSearch: (query: string) => request<HouseholdSearchResult[]>('/api/household/search', { method: 'POST', body: JSON.stringify({ query }) }),
+  householdSearch: (query: string) =>
+    request<HouseholdSearchResult[]>('/api/household/search', {
+      method: 'POST',
+      body: JSON.stringify({ query })
+    }),
   householdAttention: () => request<HouseholdAttention>('/api/home/attention'),
   updateHome: (data: Record<string, unknown>) =>
     request<HomeRegistry>('/api/home', { method: 'PUT', body: JSON.stringify(data) }),

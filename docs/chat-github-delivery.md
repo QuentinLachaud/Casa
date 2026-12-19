@@ -1,6 +1,6 @@
 # Casa: Chat-to-GitHub delivery
 
-**Status (2026-12-19): GitHub PR-only delivery authorised; protected merging not yet available.** Casa is a **private** repository. The legacy BrainDrain Mac runner is disabled for Casa, and the former queue is preserved as a disabled archive. All new implementation goes through GitHub feature branches and PRs. PR #1 establishes `validate-casa`. GitHub currently reports `main` unprotected, repository auto-merge disabled, and ruleset lookup HTTP 403. Do not merge or enable auto-merge until required protections and CI are verified. Keep the repository private and preserve the current account plan.
+**Status (2026-12-19): GitHub PR-only delivery active.** The owner explicitly confirmed public repository visibility. Casa's legacy Mac runner is disabled and its former queue is preserved as an archive. Main is protected by active ruleset `validate-casa` (ID 30012041); repository auto-merge and squash merging are enabled. Verify live protection and the required CI check on each PR. Do not expose household data or secrets. The first protected merge and production deployment remain to be verified.
 
 ## Required delivery route
 
@@ -17,10 +17,10 @@
 
 - [x] GitHub connector has read and write access to `QuentinLachaud/Casa`.
 - [x] `validate-casa` passed on Casa PR #1 (2026-10-09).
-- [ ] **GitHub branch rules (owner handles account-level configuration).** Current connector ruleset lookup returned HTTP 403 while `main` was unprotected. Do not presume an account upgrade or visibility change is authorised or necessary; user will establish and verify the available ruleset configuration. Configure an **active** `main` ruleset: require pull request; required status `validate-casa` from GitHub Actions; require branch up to date; block deletion and force pushes; allow squash merging; no bypass; zero required human approvals in a single-owner repository.
-- [ ] Enable **Allow auto-merge** in Casa repository Settings → General → Pull Requests and select squash as the standard merge method. Do not enable unattended auto-merge before confirming the ruleset.
+- [x] Active `main` ruleset verified: require PRs, `validate-casa` from GitHub Actions (integration 15368), up-to-date branch, squash merge only, no deletion or force push, no bypass actors, zero required human approvals. Reverify before merging.
+- [x] Repository **Allow auto-merge** and squash merging verified enabled. PR #1's auto-merge request returned an unspecified error; do not bypass protection.
 - [ ] Resolve or disable broken Cloudflare non-production preview builds (see below).
-- [ ] Merge PR #1 only when CI and protection are ready and Cloudflare deployment path is understood; review the PR as a CI + docs bootstrap.
+- [ ] Verify the CI bootstrap merges through an eligible protected PR. Release 1 PR #2 includes PR #1's CI bootstrap until main contains it.
 - [x] BrainDrain cutover authorised by the owner: `repositories.casa.enabled=false`, GitHub PR delivery configured, former Casa queue disabled, History preserved. The old Release 1 script is retained only as an unexecuted source/archive. Other repository routes are unchanged. Do not restart the Casa runner.
 - [ ] Verify a small end-to-end Casa PR → required CI → native auto-merge → `main` → Cloudflare Workers production release. Once verified, mark protected auto-merge active.
 

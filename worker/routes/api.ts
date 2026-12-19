@@ -102,7 +102,9 @@ api.post('/api/household/search', async (c) => {
 
 api.get('/api/home/attention', async (c) => {
   const context = await requireCasaContext(c.req.raw, c.env);
-  return c.json(buildHouseholdAttention(await createServices(c.env).home.get(context), context.timezone));
+  return c.json(
+    buildHouseholdAttention(await createServices(c.env).home.get(context), context.timezone)
+  );
 });
 
 api.get('/api/home', async (c) => {
