@@ -105,7 +105,9 @@ export function RotaPage({
         </button>
       </header>
 
-      <p className="rota-intro">Your weekly pattern of recurring responsibilities. Use Agenda to change a single date.</p>
+      <p className="rota-intro">
+        Your weekly pattern of recurring responsibilities. Use Agenda to change a single date.
+      </p>
 
       <div className="rota-mobile-view-switch" role="group" aria-label="Rota view">
         <button

@@ -1,6 +1,34 @@
-import { CalendarDays, CalendarRange, FileText, FolderOpen, House, LayoutList, ListChecks, ShoppingBasket, Users, Wallet, Wrench, Package, Flag } from 'lucide-react';
+import {
+  CalendarDays,
+  CalendarRange,
+  FileText,
+  FolderOpen,
+  House,
+  LayoutList,
+  ListChecks,
+  ShoppingBasket,
+  Users,
+  Wallet,
+  Wrench,
+  Package,
+  Flag
+} from 'lucide-react';
 
-export type Tab = 'home' | 'tasks' | 'shopping' | 'plans' | 'calendar' | 'rota' | 'schedule' | 'library' | 'property' | 'services' | 'documents' | 'assets' | 'money' | 'household';
+export type Tab =
+  | 'home'
+  | 'tasks'
+  | 'shopping'
+  | 'plans'
+  | 'calendar'
+  | 'rota'
+  | 'schedule'
+  | 'library'
+  | 'property'
+  | 'services'
+  | 'documents'
+  | 'assets'
+  | 'money'
+  | 'household';
 export type Destination = 'home' | 'tasks' | 'calendar' | 'library' | 'household';
 export const destinations = [
   { id: 'home', label: 'Today', icon: House },
@@ -20,9 +48,24 @@ export const scheduleSections = [
   { id: 'schedule', label: 'Agenda', icon: LayoutList }
 ] as const;
 export const librarySections = [
-  { id: 'property', label: 'Property', icon: House, description: 'Address, mortgage and insurance' },
-  { id: 'services', label: 'Services', icon: Wrench, description: 'Providers, contracts and renewals' },
-  { id: 'documents', label: 'Documents', icon: FileText, description: 'Important records and private files' },
+  {
+    id: 'property',
+    label: 'Property',
+    icon: House,
+    description: 'Address, mortgage and insurance'
+  },
+  {
+    id: 'services',
+    label: 'Services',
+    icon: Wrench,
+    description: 'Providers, contracts and renewals'
+  },
+  {
+    id: 'documents',
+    label: 'Documents',
+    icon: FileText,
+    description: 'Important records and private files'
+  },
   { id: 'assets', label: 'Assets', icon: Package, description: 'Warranties and maintenance' },
   { id: 'money', label: 'Money', icon: Wallet, description: 'Household costs and budget' }
 ] as const;

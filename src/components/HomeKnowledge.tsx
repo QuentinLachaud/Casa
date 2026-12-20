@@ -1,11 +1,39 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ChevronRight, Search, AlertCircle, CheckCircle2, Users, CalendarDays, Repeat, House, Wrench, FileText, ListChecks, ShoppingBasket, Flag, Package } from 'lucide-react';
+import {
+  ChevronRight,
+  Search,
+  AlertCircle,
+  CheckCircle2,
+  Users,
+  CalendarDays,
+  Repeat,
+  House,
+  Wrench,
+  FileText,
+  ListChecks,
+  ShoppingBasket,
+  Flag,
+  Package
+} from 'lucide-react';
 import { api } from '../api';
 import type { CalendarEvent, HouseholdAttention, HouseholdSearchResult } from '../types';
 import type { Tab } from './AppShell';
 
 type Navigate = (target: Tab) => void;
-const typeIcons: Record<HouseholdSearchResult['type'], typeof Search> = {household:Users,person:Users,'calendar-event':CalendarDays,'rota-item':Repeat,'home-profile':House,service:Wrench,document:FileText,task:ListChecks,shopping:ShoppingBasket,maintenance:Wrench,plan:Flag,asset:Package};
+const typeIcons: Record<HouseholdSearchResult['type'], typeof Search> = {
+  household: Users,
+  person: Users,
+  'calendar-event': CalendarDays,
+  'rota-item': Repeat,
+  'home-profile': House,
+  service: Wrench,
+  document: FileText,
+  task: ListChecks,
+  shopping: ShoppingBasket,
+  maintenance: Wrench,
+  plan: Flag,
+  asset: Package
+};
 const searchTargets: Record<HouseholdSearchResult['type'], { tab: Tab; label: string }> = {
   household: { tab: 'household', label: 'Household' },
   person: { tab: 'household', label: 'Household' },
@@ -69,7 +97,10 @@ export function HomeSearch({
         onPlannerResult(result);
         return;
       }
-      if(onRecord&&(result.type==='document'||result.type==='service')){onRecord(result);return;}
+      if (onRecord && (result.type === 'document' || result.type === 'service')) {
+        onRecord(result);
+        return;
+      }
       onNavigate(searchTargets[result.type].tab);
       return;
     }
@@ -129,7 +160,7 @@ export function HomeSearch({
           <div className="knowledge-list">
             {results.map((result) => {
               const target = searchTargets[result.type];
-              const Icon=typeIcons[result.type];
+              const Icon = typeIcons[result.type];
               const detail =
                 result.type === 'calendar-event' && result.subtitle
                   ? new Date(result.subtitle).toLocaleDateString()
@@ -143,7 +174,10 @@ export function HomeSearch({
                   onClick={() => void open(result)}
                   aria-label={`Open ${target.label}: ${result.title}`}
                 >
-                  <span className="semantic-icon small"><Icon size={18} aria-hidden="true"/></span><span className="knowledge-row-main">
+                  <span className="semantic-icon small">
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <span className="knowledge-row-main">
                     <strong>{result.title}</strong>
                     <span>{[target.label, detail].filter(Boolean).join(' · ')}</span>
                   </span>
@@ -203,7 +237,9 @@ export function HomeAttention({
       <div className="section-title-row">
         <div>
           <span className="eyebrow">Overdue &amp; next 30 days</span>
-          <h2 id="attention-heading" className="icon-heading"><AlertCircle size={20} aria-hidden="true"/> Needs attention</h2>
+          <h2 id="attention-heading" className="icon-heading">
+            <AlertCircle size={20} aria-hidden="true" /> Needs attention
+          </h2>
         </div>
       </div>
       {error ? (
@@ -220,7 +256,12 @@ export function HomeAttention({
       ) : null}
       {data ? (
         <>
-          {data.total===0?<p className="quiet-empty icon-heading"><CheckCircle2 size={18} aria-hidden="true"/> No recorded renewals or expiries due in the next 30 days.</p>:null}
+          {data.total === 0 ? (
+            <p className="quiet-empty icon-heading">
+              <CheckCircle2 size={18} aria-hidden="true" /> No recorded renewals or expiries due in
+              the next 30 days.
+            </p>
+          ) : null}
           <div className="knowledge-list">
             {data.items.slice(0, expanded ? data.items.length : 4).map((item) => (
               <button

@@ -31,7 +31,7 @@ export function TaskEditor({
   onSave: (data: TaskCreate) => Promise<void>;
   onCancel: () => void;
 }) {
-  const dismiss=useSheetDismiss(onCancel);
+  const dismiss = useSheetDismiss(onCancel);
   const [title, setTitle] = useState(task?.title ?? '');
   const [notes, setNotes] = useState(task?.notes ?? '');
   const [assignee, setAssignee] = useState(task?.assigneeId ?? '');
@@ -190,7 +190,7 @@ export function GroupEditor({
   onSave: (value: GroupCreate) => Promise<void>;
   onCancel: () => void;
 }) {
-  const dismiss=useSheetDismiss(onCancel);
+  const dismiss = useSheetDismiss(onCancel);
   const [title, setTitle] = useState(group?.title ?? '');
   const [category, setCategory] = useState(group?.category ?? '');
   const [notes, setNotes] = useState(group?.notes ?? '');

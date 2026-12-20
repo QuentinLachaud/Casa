@@ -96,7 +96,26 @@ export function CasaBar({
     <aside className={`casa-bar-shell ${listening ? 'listening' : ''}`} aria-label="Casa Bar">
       {result ? (
         <div className="casa-result" role="status">
-          <div className="casa-result-heading"><strong>{busy?<LoaderCircle size={15} aria-hidden="true"/>:<Sparkles size={15} aria-hidden="true"/>} Casa</strong>{!confirmation&&!busy?<button type="button" className="icon-button pressable" aria-label="Dismiss Casa response" onClick={()=>setResult('')}><X size={17} aria-hidden="true"/></button>:null}</div>
+          <div className="casa-result-heading">
+            <strong>
+              {busy ? (
+                <LoaderCircle size={15} aria-hidden="true" />
+              ) : (
+                <Sparkles size={15} aria-hidden="true" />
+              )}{' '}
+              Casa
+            </strong>
+            {!confirmation && !busy ? (
+              <button
+                type="button"
+                className="icon-button pressable"
+                aria-label="Dismiss Casa response"
+                onClick={() => setResult('')}
+              >
+                <X size={17} aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
           <span>{result}</span>
           {confirmation ? (
             <span className="confirmation-actions">
@@ -113,7 +132,10 @@ export function CasaBar({
                 type="button"
                 className="icon-button small pressable"
                 disabled={busy}
-                onClick={() => {setConfirmation(null);setResult('Action cancelled.');}}
+                onClick={() => {
+                  setConfirmation(null);
+                  setResult('Action cancelled.');
+                }}
                 aria-label="Cancel action"
               >
                 <X size={17} />
@@ -123,7 +145,7 @@ export function CasaBar({
         </div>
       ) : null}
       <div className="casa-bar">
-        <Sparkles size={19} className="casa-input-symbol" aria-hidden="true"/>
+        <Sparkles size={19} className="casa-input-symbol" aria-hidden="true" />
         <label className="sr-only" htmlFor="casa-input">
           Tell Casa what to do
         </label>

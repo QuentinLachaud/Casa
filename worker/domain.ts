@@ -18,7 +18,8 @@ export interface ToolExecutionContext extends RequestContext {
   confirmed?: boolean;
 }
 
-export type CasaUiTarget = 'home' | 'calendar' | 'rota' | 'property' | 'services' | 'documents' | 'household';
+export type CasaUiTarget =
+  'home' | 'calendar' | 'rota' | 'property' | 'services' | 'documents' | 'household';
 
 export interface CasaUiEffect {
   type: 'navigate';

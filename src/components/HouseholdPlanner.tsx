@@ -259,14 +259,26 @@ export function HouseholdPlanner({
         a.title.localeCompare(b.title)
     );
   const editing = Boolean(taskForm || groupForm);
-  const row=(task:PlannerTask)=><TaskRow key={task.id} task={task} today={data?.today??''} person={people.find((person)=>person.id===task.assigneeId)} group={groupName(task.groupId)} disabled={busy||editing} selected={selection?.id===task.id} onEdit={()=>setTaskForm({kind:task.kind,task})} onState={(action)=>stateTask(task,action)}/>;
+  const row = (task: PlannerTask) => (
+    <TaskRow
+      key={task.id}
+      task={task}
+      today={data?.today ?? ''}
+      person={people.find((person) => person.id === task.assigneeId)}
+      group={groupName(task.groupId)}
+      disabled={busy || editing}
+      selected={selection?.id === task.id}
+      onEdit={() => setTaskForm({ kind: task.kind, task })}
+      onState={(action) => stateTask(task, action)}
+    />
+  );
 
   return (
     <section ref={container} className="planner" aria-labelledby="planner-heading">
       <div className="planner-heading">
         <div>
           <span className="eyebrow">Shared with your household</span>
-          <h1 id="planner-heading">{panels.find((item)=>item.id===panel)?.label}</h1>
+          <h1 id="planner-heading">{panels.find((item) => item.id === panel)?.label}</h1>
         </div>
         <button
           type="button"
@@ -465,7 +477,14 @@ export function HouseholdPlanner({
                       >
                         <div className="planner-heading">
                           <div className="planner-row-main">
-                            <h4 className="icon-heading">{group.kind==='plan'?<Flag size={20} aria-hidden="true"/>:<Package size={20} aria-hidden="true"/>}{group.title}</h4>
+                            <h4 className="icon-heading">
+                              {group.kind === 'plan' ? (
+                                <Flag size={20} aria-hidden="true" />
+                              ) : (
+                                <Package size={20} aria-hidden="true" />
+                              )}
+                              {group.title}
+                            </h4>
                             <span className="planner-detail">
                               {[
                                 group.category,
@@ -484,7 +503,15 @@ export function HouseholdPlanner({
                             disabled={busy || editing}
                             onClick={() => setOpenGroup(expanded ? null : group.id)}
                           >
-                            {expanded ? <><ChevronDown size={16} aria-hidden="true"/> Close</> : <><ChevronRight size={16} aria-hidden="true"/> View</>}
+                            {expanded ? (
+                              <>
+                                <ChevronDown size={16} aria-hidden="true" /> Close
+                              </>
+                            ) : (
+                              <>
+                                <ChevronRight size={16} aria-hidden="true" /> View
+                              </>
+                            )}
                           </button>
                         </div>
                         {group.kind === 'plan' ? (
@@ -596,31 +623,55 @@ export function HouseholdPlanner({
             />
           ) : null}
           {taskForm ? (
-            <Sheet title={taskForm.task?'Edit task':taskForm.kind==='shopping'?'Add shopping item':taskForm.kind==='maintenance'?'Add maintenance':'Add task'} busy={busy} onClose={()=>setTaskForm(null)} registry>
-            <TaskEditor
-              key={taskForm.task?.id ?? 'new-' + taskForm.kind + '-' + (taskForm.groupId ?? '')}
-              task={taskForm.task}
-              kind={taskForm.kind}
-              defaultGroupId={taskForm.groupId}
-              people={people}
-              groups={data.groups}
+            <Sheet
+              title={
+                taskForm.task
+                  ? 'Edit task'
+                  : taskForm.kind === 'shopping'
+                    ? 'Add shopping item'
+                    : taskForm.kind === 'maintenance'
+                      ? 'Add maintenance'
+                      : 'Add task'
+              }
               busy={busy}
-              onSave={saveTask}
-              onCancel={() => setTaskForm(null)}
-            />
+              onClose={() => setTaskForm(null)}
+              registry
+            >
+              <TaskEditor
+                key={taskForm.task?.id ?? 'new-' + taskForm.kind + '-' + (taskForm.groupId ?? '')}
+                task={taskForm.task}
+                kind={taskForm.kind}
+                defaultGroupId={taskForm.groupId}
+                people={people}
+                groups={data.groups}
+                busy={busy}
+                onSave={saveTask}
+                onCancel={() => setTaskForm(null)}
+              />
             </Sheet>
           ) : null}
           {groupForm ? (
-            <Sheet title={groupForm.group?'Edit record':groupForm.kind==='plan'?'New plan':'New asset'} busy={busy} onClose={()=>setGroupForm(null)} registry>
-            <GroupEditor
-              key={groupForm.group?.id ?? 'new-' + groupForm.kind}
-              group={groupForm.group}
-              kind={groupForm.kind}
-              documents={documents}
+            <Sheet
+              title={
+                groupForm.group
+                  ? 'Edit record'
+                  : groupForm.kind === 'plan'
+                    ? 'New plan'
+                    : 'New asset'
+              }
               busy={busy}
-              onSave={saveGroup}
-              onCancel={() => setGroupForm(null)}
-            />
+              onClose={() => setGroupForm(null)}
+              registry
+            >
+              <GroupEditor
+                key={groupForm.group?.id ?? 'new-' + groupForm.kind}
+                group={groupForm.group}
+                kind={groupForm.kind}
+                documents={documents}
+                busy={busy}
+                onSave={saveGroup}
+                onCancel={() => setGroupForm(null)}
+              />
             </Sheet>
           ) : null}
         </>

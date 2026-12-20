@@ -62,8 +62,15 @@ test('core Casa flow is responsive, accessible and visually stable', async ({ pa
   await expectAccessible(page);
   await screenshot(page, 'home');
 
-  await page.getByRole('navigation', { name: 'Casa navigation' }).getByRole('button', { name: 'Schedule' }).click();
-  await expect(page.getByRole('navigation', { name: 'Schedule views' }).getByRole('button', { name: 'Calendar', exact: true })).toHaveAttribute('aria-current','page');
+  await page
+    .getByRole('navigation', { name: 'Casa navigation' })
+    .getByRole('button', { name: 'Schedule' })
+    .click();
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Schedule views' })
+      .getByRole('button', { name: 'Calendar', exact: true })
+  ).toHaveAttribute('aria-current', 'page');
   await expectAccessible(page);
   await screenshot(page, 'calendar');
 
@@ -112,8 +119,10 @@ test('household knowledge finds records and surfaces recorded deadlines', async 
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Open Documents: Travel passport' }).click();
   await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
-  await expect(page.getByRole('dialog',{name:'Travel passport'})).toBeVisible();
-  await expect(page.getByRole('dialog',{name:'Travel passport'}).getByText('Passport',{exact:true})).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Travel passport' })).toBeVisible();
+  await expect(
+    page.getByRole('dialog', { name: 'Travel passport' }).getByText('Passport', { exact: true })
+  ).toBeVisible();
 });
 
 test('household planner shares tasks, shopping and plans', async ({ page }) => {
@@ -127,13 +136,19 @@ test('household planner shares tasks, shopping and plans', async ({ page }) => {
   await page.getByLabel('Household').fill('Planner home');
   await page.getByLabel('Your name').fill('Test owner');
   await page.getByRole('button', { name: 'Create household' }).click();
-  await expect(page.getByRole('heading',{name:"Today's priorities"})).toBeVisible();
-  await page.getByRole('navigation',{name:'Casa navigation'}).getByRole('button',{name:'Tasks',exact:true}).click();
+  await expect(page.getByRole('heading', { name: "Today's priorities" })).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Casa navigation' })
+    .getByRole('button', { name: 'Tasks', exact: true })
+    .click();
   await page.getByLabel('Quick task', { exact: true }).fill('Book boiler service');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Complete Book boiler service' })).toBeVisible();
   await page.reload();
-  await page.getByRole('navigation',{name:'Casa navigation'}).getByRole('button',{name:'Tasks',exact:true}).click();
+  await page
+    .getByRole('navigation', { name: 'Casa navigation' })
+    .getByRole('button', { name: 'Tasks', exact: true })
+    .click();
   await expect(page.getByRole('button', { name: 'Complete Book boiler service' })).toBeVisible();
   await page.getByRole('button', { name: 'Complete Book boiler service' }).click();
   await page.getByLabel('Show', { exact: true }).selectOption('done');
@@ -169,16 +184,19 @@ test('private attachment can be uploaded and reviewed', async ({ page }) => {
   await page.getByLabel('Household').fill('Vault home');
   await page.getByLabel('Your name').fill('Test owner');
   await page.getByRole('button', { name: 'Create household' }).click();
-  await expect(page.getByRole('heading',{name:"Today's priorities"})).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Today's priorities" })).toBeVisible();
   const created = await page.request.post('/api/documents', {
     data: { title: 'Test document', documentType: 'Other' }
   });
   expect(created.status()).toBe(201);
-  await page.getByRole('navigation',{name:'Casa navigation'}).getByRole('button',{name:'Library',exact:true}).click();
-  await page.getByRole('button',{name:/^Documents Important records/}).click();
+  await page
+    .getByRole('navigation', { name: 'Casa navigation' })
+    .getByRole('button', { name: 'Library', exact: true })
+    .click();
+  await page.getByRole('button', { name: /^Documents Important records/ }).click();
   await page.getByRole('button', { name: /Test document/ }).click();
-  await expect(page.getByRole('dialog',{name:'Test document'})).toBeVisible();
-  await page.getByRole('button',{name:'Edit record',exact:true}).click();
+  await expect(page.getByRole('dialog', { name: 'Test document' })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit record', exact: true }).click();
   await page.getByLabel('Choose a file').setInputFiles({
     name: 'sample.txt',
     mimeType: 'text/plain',
@@ -195,58 +213,74 @@ test('private attachment can be uploaded and reviewed', async ({ page }) => {
     'Reviewed from sample.txt:\nReviewed household text'
   );
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('dialog',{name:'Test document'}).getByText(/File attached/)).toBeVisible();
-  await page.getByRole('dialog',{name:'Test document'}).getByRole('button',{name:'Close'}).click();
-  await expect(page.getByRole('button',{name:/Test document/}).getByText('File attached',{exact:true})).toBeVisible();
+  await expect(
+    page.getByRole('dialog', { name: 'Test document' }).getByText(/File attached/)
+  ).toBeVisible();
+  await page
+    .getByRole('dialog', { name: 'Test document' })
+    .getByRole('button', { name: 'Close' })
+    .click();
+  await expect(
+    page.getByRole('button', { name: /Test document/ }).getByText('File attached', { exact: true })
+  ).toBeVisible();
 });
 
-
-test('household-first navigation, daily priorities and accessible editors', async ({page})=>{
+test('household-first navigation, daily priorities and accessible editors', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button',{name:'New to Casa?'}).click();
+  await page.getByRole('button', { name: 'New to Casa?' }).click();
   await page.getByPlaceholder('Your name').fill('Test owner');
-  await page.getByPlaceholder('Email').fill('ux-'+test.info().project.name+'-'+Date.now()+'@example.com');
+  await page
+    .getByPlaceholder('Email')
+    .fill('ux-' + test.info().project.name + '-' + Date.now() + '@example.com');
   await page.getByPlaceholder('Password').fill('playwright-password-123');
-  await page.getByRole('button',{name:'Create account'}).click();
+  await page.getByRole('button', { name: 'Create account' }).click();
   await page.getByLabel('Household').fill('UX household');
   await page.getByLabel('Your name').fill('Test owner');
-  await page.getByRole('button',{name:'Create household'}).click();
-  const nav=page.getByRole('navigation',{name:'Casa navigation'});
+  await page.getByRole('button', { name: 'Create household' }).click();
+  const nav = page.getByRole('navigation', { name: 'Casa navigation' });
   await expect(nav.getByRole('button')).toHaveCount(5);
-  await expect(nav.getByRole('button',{name:'Today'})).toHaveAttribute('aria-current','page');
-  const task=await page.request.post('/api/planner/tasks',{data:{kind:'task',title:'Due household task',dueDate:'2020-01-01'}});
+  await expect(nav.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page');
+  const task = await page.request.post('/api/planner/tasks', {
+    data: { kind: 'task', title: 'Due household task', dueDate: '2020-01-01' }
+  });
   expect(task.status()).toBe(201);
   await page.reload();
-  await expect(page.getByRole('heading',{name:"Today's priorities"})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Complete Due household task'})).toBeVisible();
-  await page.getByRole('button',{name:'Complete Due household task'}).click();
-  await expect(page.getByRole('status').filter({hasText:'Completed Due household task'})).toBeVisible();
-  await nav.getByRole('button',{name:'Tasks',exact:true}).click();
-  await expect(page.getByRole('navigation',{name:'Task views'}).getByRole('button',{name:'To-do'})).toHaveAttribute('aria-current','page');
-  await page.getByRole('button',{name:'Add task with details'}).click();
-  const dialog=page.getByRole('dialog',{name:'Add task'});
+  await expect(page.getByRole('heading', { name: "Today's priorities" })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Complete Due household task' })).toBeVisible();
+  await page.getByRole('button', { name: 'Complete Due household task' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Completed Due household task' })
+  ).toBeVisible();
+  await nav.getByRole('button', { name: 'Tasks', exact: true }).click();
+  await expect(
+    page.getByRole('navigation', { name: 'Task views' }).getByRole('button', { name: 'To-do' })
+  ).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Add task with details' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add task' });
   await expect(dialog).toBeVisible();
-  await dialog.getByLabel('Name',{exact:true}).fill('Uncommitted');
-  page.once('dialog',(message)=>message.dismiss());
-  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await dialog.getByLabel('Name', { exact: true }).fill('Uncommitted');
+  page.once('dialog', (message) => message.dismiss());
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(dialog).toBeVisible();
-  page.once('dialog',(message)=>message.accept());
-  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  page.once('dialog', (message) => message.accept());
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(dialog).not.toBeVisible();
-  await expect(page.getByText('Uncommitted',{exact:true})).not.toBeVisible();
-  await nav.getByRole('button',{name:'Schedule',exact:true}).click();
-  const schedule=page.getByRole('navigation',{name:'Schedule views'});
-  await schedule.getByRole('button',{name:'Weekly rota'}).click();
-  await expect(page.getByRole('heading',{name:'Rota',exact:true})).toBeVisible();
-  await schedule.getByRole('button',{name:'Agenda'}).click();
-  await expect(page.getByRole('heading',{name:'Dated responsibilities'})).toBeVisible();
-  await nav.getByRole('button',{name:'Library',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Library',exact:true})).toBeVisible();
-  await page.getByRole('button',{name:/^Money Household costs/}).click();
-  await expect(page.getByRole('heading',{name:'Household costs'})).toBeVisible();
-  await nav.getByRole('button',{name:'Family',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'People',exact:true})).toBeVisible();
-  await nav.getByRole('button',{name:'Today',exact:true}).click();
+  await expect(page.getByText('Uncommitted', { exact: true })).not.toBeVisible();
+  await nav.getByRole('button', { name: 'Schedule', exact: true }).click();
+  const schedule = page.getByRole('navigation', { name: 'Schedule views' });
+  await schedule.getByRole('button', { name: 'Weekly rota' }).click();
+  await expect(page.getByRole('heading', { name: 'Rota', exact: true })).toBeVisible();
+  await schedule.getByRole('button', { name: 'Agenda' }).click();
+  await expect(page.getByRole('heading', { name: 'Dated responsibilities' })).toBeVisible();
+  await nav.getByRole('button', { name: 'Library', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Library', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^Money Household costs/ }).click();
+  await expect(page.getByRole('heading', { name: 'Household costs' })).toBeVisible();
+  await nav.getByRole('button', { name: 'Family', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'People', exact: true })).toBeVisible();
+  await nav.getByRole('button', { name: 'Today', exact: true }).click();
   await expectAccessible(page);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true
+  );
 });

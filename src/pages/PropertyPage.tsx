@@ -75,12 +75,17 @@ export function PropertyPage({
   const [draft, setDraft] = useState<HomeProfile>(emptyProfile);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
-  const [loadError,setLoadError]=useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const load = async () => {
-    setLoadError(false);try {const next = await api.home();
-    setRegistry(next);
-    if(!editing)setDraft({ ...emptyProfile, ...(next.profile ?? {}) });}catch{setLoadError(true);}
+    setLoadError(false);
+    try {
+      const next = await api.home();
+      setRegistry(next);
+      if (!editing) setDraft({ ...emptyProfile, ...(next.profile ?? {}) });
+    } catch {
+      setLoadError(true);
+    }
   };
 
   useEffect(() => {
@@ -111,82 +116,125 @@ export function PropertyPage({
           <span className="eyebrow">Household administration</span>
           <h1>Property</h1>
         </div>
-        <button className="small-primary pressable" type="button" disabled={!registry||loadError} onClick={() => {setDraft({...emptyProfile,...(profile??{})});setEditing(true);}}>
+        <button
+          className="small-primary pressable"
+          type="button"
+          disabled={!registry || loadError}
+          onClick={() => {
+            setDraft({ ...emptyProfile, ...(profile ?? {}) });
+            setEditing(true);
+          }}
+        >
           Edit details
         </button>
       </header>
 
-      {loadError?<p role="alert" className="knowledge-error">Could not load property details. <button type="button" className="text-button pressable" onClick={()=>void load()}>Try again</button></p>:!registry?<p role="status" className="quiet-empty">Loading property…</p>:<div className="property-grid"><section className="settings-section property-card">
-        <h2 className="icon-heading"><House size={22} aria-hidden="true"/> Address & council tax</h2>
-        <div className="detail-list">
-          <div className="detail-row">
-            <span>Address</span>
-            <strong>{address(profile)}</strong>
-          </div>
-          <div className="detail-row">
-            <span>Council</span>
-            <strong>{profile?.localAuthority || 'Not set'}</strong>
-          </div>
-          <div className="detail-row">
-            <span>Band</span>
-            <strong>
-              {profile?.councilTaxBand ? `Band ${profile.councilTaxBand}` : 'Not set'}
-            </strong>
-          </div>
-          <div className="detail-row">
-            <span>Payment</span>
-            <strong>{pounds(profile?.councilTaxAmountPence)}</strong>
-          </div>
-        </div>
-      </section>
+      {loadError ? (
+        <p role="alert" className="knowledge-error">
+          Could not load property details.{' '}
+          <button type="button" className="text-button pressable" onClick={() => void load()}>
+            Try again
+          </button>
+        </p>
+      ) : !registry ? (
+        <p role="status" className="quiet-empty">
+          Loading property…
+        </p>
+      ) : (
+        <div className="property-grid">
+          <section className="settings-section property-card">
+            <h2 className="icon-heading">
+              <House size={22} aria-hidden="true" /> Address & council tax
+            </h2>
+            <div className="detail-list">
+              <div className="detail-row">
+                <span>Address</span>
+                <strong>{address(profile)}</strong>
+              </div>
+              <div className="detail-row">
+                <span>Council</span>
+                <strong>{profile?.localAuthority || 'Not set'}</strong>
+              </div>
+              <div className="detail-row">
+                <span>Band</span>
+                <strong>
+                  {profile?.councilTaxBand ? `Band ${profile.councilTaxBand}` : 'Not set'}
+                </strong>
+              </div>
+              <div className="detail-row">
+                <span>Payment</span>
+                <strong>{pounds(profile?.councilTaxAmountPence)}</strong>
+              </div>
+            </div>
+          </section>
 
-      <section className="settings-section property-card">
-        <h2 className="icon-heading"><Landmark size={22} aria-hidden="true"/> Mortgage</h2>
-        <div className="detail-list">
-          <div className="detail-row">
-            <span>Lender</span>
-            <strong>{profile?.mortgageLender || 'Not set'}</strong>
-          </div>
-          <div className="detail-row">
-            <span>Balance</span>
-            <strong>{pounds(profile?.mortgageBalancePence)}</strong>
-          </div>
-          <div className="detail-row">
-            <span>Payment</span>
-            <strong>{pounds(profile?.mortgagePaymentPence)}</strong>
-          </div>
-          <div className="detail-row">
-            <span>Rate</span>
-            <strong>{rate(profile?.mortgageRateBps)}</strong>
-          </div>
-          <div className="detail-row">
-            <span>Fixed period ends</span>
-            <strong><DateStatus date={profile?.mortgageFixedEnd??null} label="Ends" empty="Not set" timezone={timezone}/></strong>
-          </div>
-        </div>
-      </section>
+          <section className="settings-section property-card">
+            <h2 className="icon-heading">
+              <Landmark size={22} aria-hidden="true" /> Mortgage
+            </h2>
+            <div className="detail-list">
+              <div className="detail-row">
+                <span>Lender</span>
+                <strong>{profile?.mortgageLender || 'Not set'}</strong>
+              </div>
+              <div className="detail-row">
+                <span>Balance</span>
+                <strong>{pounds(profile?.mortgageBalancePence)}</strong>
+              </div>
+              <div className="detail-row">
+                <span>Payment</span>
+                <strong>{pounds(profile?.mortgagePaymentPence)}</strong>
+              </div>
+              <div className="detail-row">
+                <span>Rate</span>
+                <strong>{rate(profile?.mortgageRateBps)}</strong>
+              </div>
+              <div className="detail-row">
+                <span>Fixed period ends</span>
+                <strong>
+                  <DateStatus
+                    date={profile?.mortgageFixedEnd ?? null}
+                    label="Ends"
+                    empty="Not set"
+                    timezone={timezone}
+                  />
+                </strong>
+              </div>
+            </div>
+          </section>
 
-      <section className="settings-section property-card">
-        <h2 className="icon-heading"><ShieldCheck size={22} aria-hidden="true"/> Home insurance</h2>
-        <div className="detail-list">
-          <div className="detail-row">
-            <span>Provider</span>
-            <strong>{profile?.insuranceProvider || 'Not set'}</strong>
-          </div>
-          <div className="detail-row">
-            <span>Policy</span>
-            <strong>{profile?.insurancePolicyRef || 'Not set'}</strong>
-          </div>
-          <div className="detail-row">
-            <span>Premium</span>
-            <strong>{pounds(profile?.insurancePremiumPence)}</strong>
-          </div>
-          <div className="detail-row">
-            <span>Renewal</span>
-            <strong><DateStatus date={profile?.insuranceRenewalDate??null} label="Renews" empty="Not set" timezone={timezone}/></strong>
-          </div>
+          <section className="settings-section property-card">
+            <h2 className="icon-heading">
+              <ShieldCheck size={22} aria-hidden="true" /> Home insurance
+            </h2>
+            <div className="detail-list">
+              <div className="detail-row">
+                <span>Provider</span>
+                <strong>{profile?.insuranceProvider || 'Not set'}</strong>
+              </div>
+              <div className="detail-row">
+                <span>Policy</span>
+                <strong>{profile?.insurancePolicyRef || 'Not set'}</strong>
+              </div>
+              <div className="detail-row">
+                <span>Premium</span>
+                <strong>{pounds(profile?.insurancePremiumPence)}</strong>
+              </div>
+              <div className="detail-row">
+                <span>Renewal</span>
+                <strong>
+                  <DateStatus
+                    date={profile?.insuranceRenewalDate ?? null}
+                    label="Renews"
+                    empty="Not set"
+                    timezone={timezone}
+                  />
+                </strong>
+              </div>
+            </div>
+          </section>
         </div>
-      </section></div>}
+      )}
 
       {editing ? (
         <RegistrySheet title="Edit property" onClose={() => setEditing(false)}>

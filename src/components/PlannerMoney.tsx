@@ -108,15 +108,24 @@ export function PlannerMoney({
             </div>
           </div>
           {budget.monthlyLimitPence !== null ? (
-            <div className="budget-summary"><progress aria-label="Recorded cost against monthly budget" max={Math.max(1,budget.monthlyLimitPence)} value={Math.min(costs.monthlyPence,Math.max(1,budget.monthlyLimitPence))}/><p
-              className={
-                costs.monthlyPence > budget.monthlyLimitPence ? 'planner-warning' : 'planner-detail'
-              }
-            >
-              {pounds(Math.abs(budget.monthlyLimitPence - costs.monthlyPence))}{' '}
-              {costs.monthlyPence > budget.monthlyLimitPence ? 'above' : 'within'} recorded monthly
-              budget
-            </p></div>
+            <div className="budget-summary">
+              <progress
+                aria-label="Recorded cost against monthly budget"
+                max={Math.max(1, budget.monthlyLimitPence)}
+                value={Math.min(costs.monthlyPence, Math.max(1, budget.monthlyLimitPence))}
+              />
+              <p
+                className={
+                  costs.monthlyPence > budget.monthlyLimitPence
+                    ? 'planner-warning'
+                    : 'planner-detail'
+                }
+              >
+                {pounds(Math.abs(budget.monthlyLimitPence - costs.monthlyPence))}{' '}
+                {costs.monthlyPence > budget.monthlyLimitPence ? 'above' : 'within'} recorded
+                monthly budget
+              </p>
+            </div>
           ) : null}
           <div className="planner-list">
             {costs.entries.map((value) => (
