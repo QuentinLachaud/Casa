@@ -12,7 +12,12 @@ const searchTargets: Record<HouseholdSearchResult['type'], { tab: Tab; label: st
   'rota-item': { tab: 'rota', label: 'Rota' },
   'home-profile': { tab: 'property', label: 'Property' },
   service: { tab: 'services', label: 'Services' },
-  document: { tab: 'documents', label: 'Documents' }
+  document: { tab: 'documents', label: 'Documents' },
+  task: { tab: 'home', label: 'Tasks' },
+  shopping: { tab: 'home', label: 'Shopping' },
+  maintenance: { tab: 'home', label: 'Maintenance' },
+  plan: { tab: 'home', label: 'Plans' },
+  asset: { tab: 'home', label: 'Assets' }
 };
 
 export function HomeSearch({

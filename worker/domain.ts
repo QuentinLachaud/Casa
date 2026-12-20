@@ -65,7 +65,12 @@ export const householdSearchTypes = [
   'rota-item',
   'home-profile',
   'service',
-  'document'
+  'document',
+  'task',
+  'shopping',
+  'maintenance',
+  'plan',
+  'asset'
 ] as const;
 export type HouseholdSearchType = (typeof householdSearchTypes)[number];
 

@@ -53,10 +53,10 @@ CREATE TABLE planner_rota_exceptions (
   household_id TEXT NOT NULL REFERENCES households(id) ON DELETE CASCADE,
   rota_item_id TEXT NOT NULL REFERENCES rota_items(id) ON DELETE CASCADE,
   occurrence_date TEXT NOT NULL,
-  mode TEXT NOT NULL CHECK (mode IN ('skip','handover')),
+  mode TEXT NOT NULL CHECK (mode IN ('normal','skip','handover')),
   person_id TEXT REFERENCES people(id) ON DELETE CASCADE,
   note TEXT,
   revision INTEGER NOT NULL DEFAULT 1 CHECK (revision > 0),
-  CHECK ((mode = 'skip' AND person_id IS NULL) OR (mode = 'handover' AND person_id IS NOT NULL)),
+  CHECK ((mode IN ('normal','skip') AND person_id IS NULL) OR (mode = 'handover' AND person_id IS NOT NULL)),
   PRIMARY KEY (household_id, rota_item_id, occurrence_date)
 );

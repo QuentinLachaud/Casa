@@ -39,7 +39,7 @@ function validGroup(group: PlannerGroup) {
       group.kind === 'asset' && group.targetDate)
     throw new CasaError('invalid', 'Dates must match the type of record.');
 }
-type ExceptionRow = { rotaItemId: string; date: string; mode: 'skip' | 'handover'; personId: string | null; note: string | null; revision: number };
+type ExceptionRow = { rotaItemId: string; date: string; mode: 'normal' | 'skip' | 'handover'; personId: string | null; note: string | null; revision: number };
 
 export class PlannerService {
   constructor(private readonly db: D1Database, private readonly people: PeopleService, private readonly rota: RotaService) {}
@@ -235,14 +235,15 @@ export class PlannerService {
       if (!input.personId) throw new CasaError('invalid', 'Choose who will take over.');
       await this.people.assertPeopleBelongToHousehold(context,[input.personId]);
     }
-    if (input.mode === 'reset') {
-      if (input.revision !== 0) changed(await this.db.prepare('DELETE FROM planner_rota_exceptions WHERE household_id=? AND rota_item_id=? AND occurrence_date=? AND revision=?').bind(context.householdId,item.id,input.date,input.revision).run());
-    } else if (input.revision === 0) {
+    const mode = input.mode === 'reset' ? 'normal' : input.mode;
+    const personId = mode === 'handover' ? input.personId ?? null : null;
+    const note = mode === 'normal' ? null : input.note ?? null;
+    if (input.revision === 0) {
       changed(await this.db.prepare('INSERT INTO planner_rota_exceptions (household_id,rota_item_id,occurrence_date,mode,person_id,note) VALUES (?,?,?,?,?,?) ON CONFLICT(household_id,rota_item_id,occurrence_date) DO NOTHING')
-        .bind(context.householdId,item.id,input.date,input.mode,input.mode === 'handover' ? input.personId ?? null : null,input.note ?? null).run());
+        .bind(context.householdId,item.id,input.date,mode,personId,note).run());
     } else {
       changed(await this.db.prepare('UPDATE planner_rota_exceptions SET mode=?,person_id=?,note=?,revision=revision+1 WHERE household_id=? AND rota_item_id=? AND occurrence_date=? AND revision=?')
-        .bind(input.mode,input.mode === 'handover' ? input.personId ?? null : null,input.note ?? null,context.householdId,item.id,input.date,input.revision).run());
+        .bind(mode,personId,note,context.householdId,item.id,input.date,input.revision).run());
     }
     return this.schedule(context,{date:input.date});
   }

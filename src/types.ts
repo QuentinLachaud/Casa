@@ -121,7 +121,12 @@ export interface HouseholdSearchResult {
     | 'rota-item'
     | 'home-profile'
     | 'service'
-    | 'document';
+    | 'document'
+    | 'task'
+    | 'shopping'
+    | 'maintenance'
+    | 'plan'
+    | 'asset';
   id: string;
   title: string;
   subtitle: string | null;

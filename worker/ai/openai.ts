@@ -92,6 +92,9 @@ export class OpenAIProvider implements AIProvider {
       'Never invent IDs, household state, tool results, or successful actions.',
       'Prefer household search before clarification when an existing thing is referenced by name.',
       'For rota update or delete requests, if the user identifies an existing responsibility by title, day, time or assignee rather than an internal ID, call rota.list first and resolve the matching item. Ask only if multiple plausible items remain, and never ask the user for an internal rota ID.',
+      'For tasks, shopping, plans and assets, use task.list or planner.groups to resolve names and latest revisions before updates. Never ask for an internal ID or invent a revision. Resolve assignees via people.list. Only complete or archive items the user actually identifies.',
+      'Use planner.schedule for dated rota and handover requests; keep the weekly template unchanged unless the user asks for a permanent change.',
+      'Use planner.costs for recorded cost estimates and distinguish these from actual spending. Never invent prices, due dates, or completed actions.',
       'Use casa_respond only when you can answer from authoritative observations or no Casa data is required.',
       'Use casa_clarify only when one missing detail materially changes the action or its safety.',
       `Household timezone: ${context.householdTimezone}. Current local datetime: ${context.localNow}.`

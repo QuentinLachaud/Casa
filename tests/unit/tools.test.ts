@@ -101,6 +101,18 @@ describe('Casa Tool Registry', () => {
       'rota.create',
       'rota.update',
       'rota.delete',
+      'task.list',
+      'task.create',
+      'task.edit',
+      'task.state',
+      'planner.groups',
+      'planner.createGroup',
+      'planner.editGroup',
+      'planner.schedule',
+      'planner.exception',
+      'planner.costs',
+      'planner.budget',
+      'planner.setBudget',
       'ui.navigate'
     ]);
     const deletion = casaTools.find((tool) => tool.name === 'calendar.delete');

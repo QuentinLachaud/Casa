@@ -11,6 +11,7 @@ import { CasaError, casaErrorStatus } from '../errors';
 import { ZodError } from 'zod';
 import { householdSearchSchema } from '../services/searchService';
 import { buildHouseholdAttention } from '../services/attention';
+import { buildPlannerCosts } from '../services/plannerCosts';
 
 const aiLimiter = new LocalRateLimiter(30, 60_000);
 const mcpLimiter = new LocalRateLimiter(120, 60_000);
@@ -105,6 +106,56 @@ api.get('/api/home/attention', async (c) => {
   return c.json(
     buildHouseholdAttention(await createServices(c.env).home.get(context), context.timezone)
   );
+});
+
+api.get('/api/planner', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).planner.snapshot(context));
+});
+
+api.post('/api/planner/tasks', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).planner.createTask(context, await c.req.json()), 201);
+});
+
+api.patch('/api/planner/tasks', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).planner.editTask(context, await c.req.json()));
+});
+
+api.post('/api/planner/task-state', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).planner.stateTask(context, await c.req.json()));
+});
+
+api.post('/api/planner/groups', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).planner.createGroup(context, await c.req.json()), 201);
+});
+
+api.patch('/api/planner/groups', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).planner.editGroup(context, await c.req.json()));
+});
+
+api.put('/api/planner/budget', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).planner.setBudget(context, await c.req.json()));
+});
+
+api.get('/api/planner/costs', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(buildPlannerCosts(await createServices(c.env).home.get(context)));
+});
+
+api.get('/api/planner/schedule', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).planner.schedule(context, { date: c.req.query('date') }));
+});
+
+api.put('/api/planner/schedule', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return c.json(await createServices(c.env).planner.setException(context, await c.req.json()));
 });
 
 api.get('/api/home', async (c) => {
