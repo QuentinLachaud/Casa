@@ -32,7 +32,12 @@ describe('D1 migrations', () => {
         'rota_items',
         'rota_item_people',
         'casa_conversation_turns',
-        'casa_tool_audit'
+        'casa_tool_audit',
+        'planner_tasks',
+        'planner_groups',
+        'planner_budget',
+        'planner_rota_exceptions',
+        'document_attachments'
       ])
     );
 
