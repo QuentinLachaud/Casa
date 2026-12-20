@@ -202,6 +202,7 @@ export function DocumentsPage({
       {draft ? (
         <RegistrySheet
           title={draft.id ? 'Edit document' : 'Add document'}
+          busy={fileBusy}
           onClose={() => {
             if (!fileBusy) {
               setDraft(null);

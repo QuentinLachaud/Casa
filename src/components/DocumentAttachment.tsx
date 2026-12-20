@@ -206,6 +206,7 @@ export function DocumentAttachment({
           <button
             type="button"
             className="small-primary pressable"
+            data-dirties-sheet
             onClick={() =>
               onUseNotes(('Reviewed from ' + info.filename + ':\n' + preview).slice(0, 2000))
             }

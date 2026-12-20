@@ -21,7 +21,7 @@ const panels = [
   { id: 'shopping', label: 'Shopping' },
   { id: 'plans', label: 'Plans' },
   { id: 'assets', label: 'Assets' },
-  { id: 'schedule', label: 'Schedule' },
+  { id: 'schedule', label: 'Agenda' },
   { id: 'money', label: 'Money' }
 ] as const;
 type Panel = (typeof panels)[number]['id'];

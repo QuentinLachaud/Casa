@@ -171,8 +171,7 @@ export function PlannerSchedulePanel({
       {data && !compact ? (
         <>
           <p className="planner-detail">
-            These are scheduled rota blocks, not everyone’s complete calendar. Changes here apply to
-            one occurrence only.
+            Changes here apply to one dated occurrence only. Use Weekly rota to change the recurring pattern. Calendar events are separate.
           </p>
           <div className="planner-list">
             {data.rows.map((row) => (

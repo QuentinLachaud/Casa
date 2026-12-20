@@ -35,9 +35,9 @@ export function CasaBar({
       setResult(response.message);
       setConfirmation(response.confirmationToken ?? null);
       applyEffects(response.effects);
+      if (response.didWrite) onChanged();
       if (response.status === 'ok') {
         setText('');
-        if (response.didWrite) onChanged();
       }
     } catch (error) {
       setResult(error instanceof Error ? error.message : 'Casa could not do that.');
