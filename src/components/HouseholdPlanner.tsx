@@ -419,7 +419,7 @@ export function HouseholdPlanner({
           {panel === 'plans' || panel === 'assets' ? (
             <>
               <div className="planner-heading">
-                <h3>{panel === 'plans' ? 'Life-event plans' : 'Home assets'}</h3>
+                <h2>{panel === 'plans' ? 'Life-event plans' : 'Home assets'}</h2>
                 <button
                   type="button"
                   className="small-primary pressable"
@@ -477,14 +477,14 @@ export function HouseholdPlanner({
                       >
                         <div className="planner-heading">
                           <div className="planner-row-main">
-                            <h4 className="icon-heading">
+                            <h3 className="icon-heading">
                               {group.kind === 'plan' ? (
                                 <Flag size={20} aria-hidden="true" />
                               ) : (
                                 <Package size={20} aria-hidden="true" />
                               )}
                               {group.title}
-                            </h4>
+                            </h3>
                             <span className="planner-detail">
                               {[
                                 group.category,

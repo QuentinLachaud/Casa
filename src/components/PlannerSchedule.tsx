@@ -111,9 +111,9 @@ export function PlannerSchedulePanel({
       aria-label={compact ? "Today's rota" : 'Dated rota schedule'}
     >
       {!compact ? (
-        <h3 className="icon-heading">
+        <h2 className="icon-heading">
           <Clock size={19} aria-hidden="true" /> Dated responsibilities
-        </h3>
+        </h2>
       ) : null}
       {!compact ? (
         <div className="planner-toolbar">

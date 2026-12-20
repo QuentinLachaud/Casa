@@ -69,7 +69,7 @@ export function PlannerMoney({
   }
   return (
     <section className="planner-subsection" aria-labelledby="planner-money-heading">
-      <h3 id="planner-money-heading">Household costs</h3>
+      <h2 id="planner-money-heading">Household costs</h2>
       <p className="planner-detail">
         Recorded recurring costs only, not actual spending. Mortgage assumed monthly; monthly bills
         annualised over 12 payments. Excludes unknown prices and frequencies.
@@ -168,7 +168,7 @@ export function PlannerMoney({
             </button>
           </form>
           <div className="planner-form">
-            <h4>Compare a renewal quote</h4>
+            <h3>Compare a renewal quote</h3>
             <label className="field-label">
               Existing cost
               <select value={entryId} onChange={(event) => setEntryId(event.target.value)}>
