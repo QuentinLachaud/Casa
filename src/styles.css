@@ -1249,6 +1249,12 @@ select:focus {
     width: min(calc(100% - 32px), 620px);
     grid-template-columns: repeat(7, 1fr);
   }
+  .casa-bar-shell {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  .app-main {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  }
 }
 
 @media (min-width: 1050px) {

@@ -281,6 +281,7 @@ export function DocumentsPage({
             <label className="field-label">
               Notes
               <textarea
+                aria-label="Notes"
                 rows={4}
                 value={draft.notes}
                 onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
