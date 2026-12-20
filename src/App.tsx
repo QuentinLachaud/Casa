@@ -144,9 +144,9 @@ export default function App() {
           />
         ) : null}
         {tab === 'property' ? <PropertyPage refreshKey={refreshKey} onChanged={changed} /> : null}
-        {tab === 'services' ? <ServicesPage refreshKey={refreshKey} onChanged={changed} initialRecordId={recordSelection?.id} /> : null}
+        {tab === 'services' ? <ServicesPage refreshKey={refreshKey} onChanged={changed} initialRecordId={recordSelection?.id} timezone={casa.household.timezone} /> : null}
         {tab === 'documents' ? (
-          <DocumentsPage people={casa.people} refreshKey={refreshKey} onChanged={changed} initialRecordId={recordSelection?.id} />
+          <DocumentsPage people={casa.people} refreshKey={refreshKey} onChanged={changed} initialRecordId={recordSelection?.id} timezone={casa.household.timezone} />
         ) : null}
         {tab === 'household' ? (
           <HouseholdPage
