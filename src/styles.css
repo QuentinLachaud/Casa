@@ -1986,3 +1986,94 @@ html[data-theme='dark'] .rota-mobile-view-switch button.selected {
   min-height: 44px;
   margin-top: 4px;
 }
+
+/* Household planner uses existing Casa theme and registry controls. */
+.planner-search-strip {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.planner-search-strip button, .planner button, .planner input, .planner select { min-height: 44px; }
+.planner {
+  margin: 0 0 24px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+}
+.planner h2, .planner h3, .planner h4 { margin: 0; }
+.planner-heading, .planner-row, .planner-toolbar, .planner-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.planner-tabs {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 5px;
+  margin: 14px 0;
+}
+.planner-tab {
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text);
+  border-radius: 12px;
+  padding: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+.planner-tab[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--surface-solid);
+  border-color: var(--accent);
+}
+.planner-metrics {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.planner-metrics > div {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  min-width: 0;
+}
+.planner-metrics strong { display: block; font-size: 21px; overflow-wrap:anywhere; }
+.planner-metrics span, .planner-detail { color: var(--muted); font-size: 13px; overflow-wrap:anywhere; }
+.planner-warning { color: var(--danger); font-size: 13px; }
+.planner-capture { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin:12px 0; }
+.planner-capture label { flex:1 1 155px; min-width:0; }
+.planner-capture input, .planner-form input, .planner-form textarea, .planner-form select, .planner-toolbar select, .planner-toolbar input { width:100%; box-sizing:border-box; }
+.planner-toolbar { margin:8px 0; justify-content:flex-start; }
+.planner-toolbar .field-label { flex:1 1 110px; }
+.planner-list { display:grid; gap:8px; margin:10px 0; }
+.planner-row { border:1px solid var(--hairline); border-radius:12px; padding:8px 10px; align-items:center; }
+.planner-row-main { flex:1 1 130px; min-width:0; display:grid; gap:3px; overflow-wrap:anywhere; }
+.planner-row-main strong { font-size:14px; }
+.planner-done { text-decoration:line-through; }
+.planner-action-button { min-width:44px; }
+.planner-actions { justify-content:flex-end; gap:4px; }
+.planner-actions .text-button { padding:0 8px; }
+.planner-form { display:grid; gap:12px; margin:12px 0; padding:12px; border:1px solid var(--hairline); border-radius:12px; }
+.planner-form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)); gap:8px; }
+.planner-form textarea { min-height:72px; resize:vertical; }
+.planner-group { border:1px solid var(--hairline); border-radius:14px; padding:12px; }
+.planner-group progress { width:100%; accent-color:var(--accent); }
+.planner-subsection { margin-top:16px; }
+.planner-subsection h3 { margin:0 0 8px; }
+.planner-error { margin:8px 0; color:var(--danger); overflow-wrap:anywhere; }
+.planner-empty { color:var(--muted); font-size:14px; padding:8px 0; }
+.planner-selected { outline:2px solid var(--text); outline-offset:2px; }
+.planner-amount { font-variant-numeric:tabular-nums; }
+.planner-row button:disabled, .planner form button:disabled { opacity:.65; }
+@media(min-width: 680px) {
+  .planner-tabs { grid-template-columns:repeat(6,minmax(0,1fr)); }
+}

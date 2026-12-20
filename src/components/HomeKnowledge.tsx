@@ -22,10 +22,12 @@ const searchTargets: Record<HouseholdSearchResult['type'], { tab: Tab; label: st
 
 export function HomeSearch({
   onNavigate,
-  onOpenEvent
+  onOpenEvent,
+  onPlannerResult
 }: {
   onNavigate: Navigate;
   onOpenEvent: (event: CalendarEvent) => void;
+  onPlannerResult?: (result: HouseholdSearchResult) => void;
 }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<HouseholdSearchResult[] | null>(null);
@@ -57,6 +59,10 @@ export function HomeSearch({
   };
   const open = async (result: HouseholdSearchResult) => {
     if (result.type !== 'calendar-event') {
+      if (onPlannerResult && ['task','shopping','maintenance','plan','asset'].includes(result.type)) {
+        onPlannerResult(result);
+        return;
+      }
       onNavigate(searchTargets[result.type].tab);
       return;
     }
