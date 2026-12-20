@@ -173,13 +173,11 @@ test('private attachment can be uploaded and reviewed', async ({ page }) => {
   expect(created.status()).toBe(201);
   await page.getByRole('button', { name: 'Documents', exact: true }).click();
   await page.getByRole('button', { name: /Test document/ }).click();
-  await page
-    .getByLabel('Choose a file')
-    .setInputFiles({
-      name: 'sample.txt',
-      mimeType: 'text/plain',
-      buffer: Buffer.from('Reviewed household text')
-    });
+  await page.getByLabel('Choose a file').setInputFiles({
+    name: 'sample.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Reviewed household text')
+  });
   await page.getByRole('button', { name: 'Attach file' }).click();
   await expect(page.getByRole('link', { name: 'Download file' })).toBeVisible();
   await page.getByRole('button', { name: 'Review text' }).click();
