@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { ChevronLeft, ChevronRight, Clock, AlertCircle } from 'lucide-react';
+import { Sheet } from './Sheet';
 import { api } from '../api';
 import { shiftDate } from '../../shared/planner';
 import type { PlannerSchedule, RotaExceptionInput } from '../../shared/planner';
@@ -27,7 +29,7 @@ export function ScheduleRows({ rows, compact = false }: { rows: Row[]; compact?:
               </span>
               {row.conflicts.length ? (
                 <span className="planner-warning">
-                  Potential overlap: {row.conflicts.join(', ')}
+                  <AlertCircle size={15} aria-hidden="true"/> Potential overlap: {row.conflicts.join(', ')}
                 </span>
               ) : null}
               {row.note ? <span className="planner-detail">{row.note}</span> : null}
@@ -107,7 +109,7 @@ export function PlannerSchedulePanel({
       className="planner-subsection"
       aria-label={compact ? "Today's rota" : 'Dated rota schedule'}
     >
-      <h3>{compact ? "Today's rota" : 'Family schedule'}</h3>
+      {!compact?<h3 className="icon-heading"><Clock size={19} aria-hidden="true"/> Dated responsibilities</h3>:null}
       {!compact ? (
         <div className="planner-toolbar">
           <button
@@ -116,7 +118,7 @@ export function PlannerSchedulePanel({
             disabled={pending || Boolean(editing)}
             onClick={() => setSelected(shiftDate(date, -1))}
           >
-            Previous day
+            <ChevronLeft size={18} aria-hidden="true"/> Previous day
           </button>
           <label className="field-label">
             Date
@@ -135,7 +137,7 @@ export function PlannerSchedulePanel({
             disabled={pending || Boolean(editing)}
             onClick={() => setSelected(shiftDate(date, 1))}
           >
-            Next day
+            Next day <ChevronRight size={18} aria-hidden="true"/>
           </button>
           <button
             className="text-button pressable"
@@ -190,7 +192,7 @@ export function PlannerSchedulePanel({
                   {row.note ? <span className="planner-detail">{row.note}</span> : null}
                   {row.conflicts.length ? (
                     <span className="planner-warning">
-                      Potential overlap: {row.conflicts.join(', ')}
+                      <AlertCircle size={15} aria-hidden="true"/> Potential overlap: {row.conflicts.join(', ')}
                     </span>
                   ) : null}
                 </div>
@@ -218,6 +220,7 @@ export function PlannerSchedulePanel({
         </>
       ) : null}
       {editing && !compact ? (
+        <Sheet title={'Change '+editing.title} busy={pending} onClose={()=>setEditing(null)} registry>
         <form className="planner-form registry-form" onSubmit={(event) => void save(event)}>
           <h4>
             {editing.title} · {editing.occurrenceDate}
@@ -274,6 +277,7 @@ export function PlannerSchedulePanel({
             </button>
           </div>
         </form>
+        </Sheet>
       ) : null}
     </section>
   );

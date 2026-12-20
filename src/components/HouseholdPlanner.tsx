@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Check, Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw, Flag, Package, ChevronDown, ChevronRight } from 'lucide-react';
+import { TaskRow } from './TaskRow';
+import { Sheet } from './Sheet';
 import { api } from '../api';
 import type {
   PlannerSnapshot,
@@ -225,8 +227,6 @@ export function HouseholdPlanner({
       setOpenGroup(null);
     }).catch(() => undefined);
   };
-  const personName = (id: string | null) =>
-    people.find((person) => person.id === id)?.displayName ?? 'Anyone';
   const groupName = (id: string | null) => data?.groups.find((group) => group.id === id)?.title;
   const ownIds = new Set(
     people.filter((person) => person.linkedUserId === currentUserId).map((person) => person.id)
@@ -259,113 +259,7 @@ export function HouseholdPlanner({
         a.title.localeCompare(b.title)
     );
   const editing = Boolean(taskForm || groupForm);
-  const row = (task: PlannerTask) => {
-    const repeatFuture =
-      task.repeatRule !== 'none' && task.dueDate !== null && task.dueDate > (data?.today ?? '');
-    return (
-      <div
-        key={task.id}
-        className={'planner-row' + (selection?.id === task.id ? ' planner-selected' : '')}
-      >
-        <div className="planner-row-main">
-          <strong className={task.status === 'done' ? 'planner-done' : undefined}>
-            {task.title}
-          </strong>
-          <span className="planner-detail">
-            {[
-              task.quantity,
-              task.assigneeId ? personName(task.assigneeId) : 'Anyone',
-              groupName(task.groupId),
-              task.dueDate ? 'Due ' + task.dueDate : null,
-              task.repeatRule !== 'none' ? task.repeatRule : null,
-              task.costPence !== null ? pounds(task.costPence) : null
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </span>
-          {task.notes ? <span className="planner-detail">{task.notes}</span> : null}
-          {task.archived ? (
-            <span className="planner-detail">Archived</span>
-          ) : task.status === 'done' ? (
-            <span className="planner-detail">Completed</span>
-          ) : task.dueDate && task.dueDate < (data?.today ?? '') ? (
-            <span className="planner-warning">Overdue</span>
-          ) : null}
-          {task.repeatRule !== 'none' && task.lastCompletedAt ? (
-            <span className="planner-detail">
-              Last completed {task.lastCompletedAt.slice(0, 10)}
-            </span>
-          ) : null}
-        </div>
-        <div className="planner-actions">
-          {task.archived ? (
-            <button
-              type="button"
-              className="text-button pressable"
-              disabled={busy || editing}
-              aria-label={'Restore ' + task.title}
-              onClick={() => stateTask(task, 'restore')}
-            >
-              Restore
-            </button>
-          ) : (
-            <>
-              {task.status === 'done' ? (
-                <button
-                  type="button"
-                  className="text-button pressable"
-                  disabled={busy || editing}
-                  aria-label={'Reopen ' + task.title}
-                  onClick={() => stateTask(task, 'reopen')}
-                >
-                  Reopen
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="small-primary pressable planner-action-button"
-                  disabled={busy || editing || repeatFuture}
-                  aria-label={'Complete ' + task.title}
-                  onClick={() => stateTask(task, 'complete')}
-                >
-                  <Check size={16} aria-hidden="true" />
-                </button>
-              )}
-              {task.previousDueDate ? (
-                <button
-                  type="button"
-                  className="text-button pressable"
-                  disabled={busy || editing}
-                  aria-label={'Undo last completion of ' + task.title}
-                  onClick={() => stateTask(task, 'reopen')}
-                >
-                  Undo last
-                </button>
-              ) : null}
-              <button
-                type="button"
-                className="text-button pressable"
-                disabled={busy || editing}
-                aria-label={'Edit ' + task.title}
-                onClick={() => setTaskForm({ kind: task.kind, task })}
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                className="text-button pressable"
-                disabled={busy || editing}
-                aria-label={'Archive ' + task.title}
-                onClick={() => stateTask(task, 'archive')}
-              >
-                Archive
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-    );
-  };
+  const row=(task:PlannerTask)=><TaskRow key={task.id} task={task} today={data?.today??''} person={people.find((person)=>person.id===task.assigneeId)} group={groupName(task.groupId)} disabled={busy||editing} selected={selection?.id===task.id} onEdit={()=>setTaskForm({kind:task.kind,task})} onState={(action)=>stateTask(task,action)}/>;
 
   return (
     <section ref={container} className="planner" aria-labelledby="planner-heading">
@@ -571,7 +465,7 @@ export function HouseholdPlanner({
                       >
                         <div className="planner-heading">
                           <div className="planner-row-main">
-                            <h4>{group.title}</h4>
+                            <h4 className="icon-heading">{group.kind==='plan'?<Flag size={20} aria-hidden="true"/>:<Package size={20} aria-hidden="true"/>}{group.title}</h4>
                             <span className="planner-detail">
                               {[
                                 group.category,
@@ -590,7 +484,7 @@ export function HouseholdPlanner({
                             disabled={busy || editing}
                             onClick={() => setOpenGroup(expanded ? null : group.id)}
                           >
-                            {expanded ? 'Close' : 'View'}
+                            {expanded ? <><ChevronDown size={16} aria-hidden="true"/> Close</> : <><ChevronRight size={16} aria-hidden="true"/> View</>}
                           </button>
                         </div>
                         {group.kind === 'plan' ? (
@@ -702,6 +596,7 @@ export function HouseholdPlanner({
             />
           ) : null}
           {taskForm ? (
+            <Sheet title={taskForm.task?'Edit task':taskForm.kind==='shopping'?'Add shopping item':taskForm.kind==='maintenance'?'Add maintenance':'Add task'} busy={busy} onClose={()=>setTaskForm(null)} registry>
             <TaskEditor
               key={taskForm.task?.id ?? 'new-' + taskForm.kind + '-' + (taskForm.groupId ?? '')}
               task={taskForm.task}
@@ -713,8 +608,10 @@ export function HouseholdPlanner({
               onSave={saveTask}
               onCancel={() => setTaskForm(null)}
             />
+            </Sheet>
           ) : null}
           {groupForm ? (
+            <Sheet title={groupForm.group?'Edit record':groupForm.kind==='plan'?'New plan':'New asset'} busy={busy} onClose={()=>setGroupForm(null)} registry>
             <GroupEditor
               key={groupForm.group?.id ?? 'new-' + groupForm.kind}
               group={groupForm.group}
@@ -724,6 +621,7 @@ export function HouseholdPlanner({
               onSave={saveGroup}
               onCancel={() => setGroupForm(null)}
             />
+            </Sheet>
           ) : null}
         </>
       ) : null}

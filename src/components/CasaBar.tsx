@@ -1,4 +1,4 @@
-import { Check, Mic, Send, Square, X } from 'lucide-react';
+import { Check, Mic, Send, Square, X, Sparkles, LoaderCircle } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { BrowserSpeechInputAdapter } from '../speech/BrowserSpeechInputAdapter';
@@ -75,7 +75,7 @@ export function CasaBar({
   };
 
   const confirm = async () => {
-    if (!confirmation) return;
+    if (!confirmation || busy) return;
     setBusy(true);
     try {
       const response = await api.confirmCasa(confirmation);
@@ -96,12 +96,14 @@ export function CasaBar({
     <aside className={`casa-bar-shell ${listening ? 'listening' : ''}`} aria-label="Casa Bar">
       {result ? (
         <div className="casa-result" role="status">
+          <div className="casa-result-heading"><strong>{busy?<LoaderCircle size={15} aria-hidden="true"/>:<Sparkles size={15} aria-hidden="true"/>} Casa</strong>{!confirmation&&!busy?<button type="button" className="icon-button pressable" aria-label="Dismiss Casa response" onClick={()=>setResult('')}><X size={17} aria-hidden="true"/></button>:null}</div>
           <span>{result}</span>
           {confirmation ? (
             <span className="confirmation-actions">
               <button
                 type="button"
                 className="compact-action pressable"
+                disabled={busy}
                 onClick={() => void confirm()}
                 aria-label="Confirm action"
               >
@@ -110,7 +112,8 @@ export function CasaBar({
               <button
                 type="button"
                 className="icon-button small pressable"
-                onClick={() => setConfirmation(null)}
+                disabled={busy}
+                onClick={() => {setConfirmation(null);setResult('Action cancelled.');}}
                 aria-label="Cancel action"
               >
                 <X size={17} />
@@ -120,6 +123,7 @@ export function CasaBar({
         </div>
       ) : null}
       <div className="casa-bar">
+        <Sparkles size={19} className="casa-input-symbol" aria-hidden="true"/>
         <label className="sr-only" htmlFor="casa-input">
           Tell Casa what to do
         </label>
@@ -132,12 +136,12 @@ export function CasaBar({
             setInterim('');
           }}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
+            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
               void send();
             }
           }}
-          placeholder={listening ? 'Listening…' : 'Tell Casa…'}
+          placeholder={listening ? 'Listening…' : 'Ask or tell Casa…'}
           aria-label="Tell Casa what to do"
         />
         {text.trim() && !listening ? (
