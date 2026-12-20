@@ -15,13 +15,22 @@ const config = {
     }
   ]
 };
-const files = ['0000_initial.sql', '0001_brain_v1.sql', '0002_household_registry.sql', '0003_rota.sql', '0004_household_planner.sql'];
+const files = [
+  '0000_initial.sql',
+  '0001_brain_v1.sql',
+  '0002_household_registry.sql',
+  '0003_rota.sql',
+  '0004_household_planner.sql'
+];
 test('fails closed for a different account, database or environment', () => {
   assert.doesNotThrow(() => assertTarget(config, account));
   assert.throws(() => assertTarget(config, 'other'));
   assert.throws(() => assertTarget({ ...config, env: {} }, account));
   assert.throws(() =>
-    assertTarget({ ...config, d1_databases: [{ ...config.d1_databases[0], database_id: 'other' }] }, account)
+    assertTarget(
+      { ...config, d1_databases: [{ ...config.d1_databases[0], database_id: 'other' }] },
+      account
+    )
   );
   assert.throws(() => assertTarget({ ...config, d1_databases: [] }, account));
 });
@@ -36,7 +45,13 @@ test('only allows an ordered prefix of immutable numbered migrations', () => {
 });
 
 test('the planner ledger alone does not prove its tables exist', () => {
-  const names = ['planner_groups', 'planner_tasks', 'planner_budget', 'planner_rota_exceptions', 'document_attachments'];
+  const names = [
+    'planner_groups',
+    'planner_tasks',
+    'planner_budget',
+    'planner_rota_exceptions',
+    'document_attachments'
+  ];
   assert.doesNotThrow(() => assertPlannerSchema(names));
   assert.throws(() => assertPlannerSchema(names.slice(1)));
 });

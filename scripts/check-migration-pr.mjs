@@ -33,9 +33,13 @@ export function checkMigrationChanges(changes) {
 function main() {
   const base = process.env.PR_BASE_SHA;
   if (!base || !/^[a-f0-9]{40}$/.test(base)) throw new Error('Expected the reviewed PR base SHA.');
-  const fields = execFileSync('git', ['diff', '--name-status', '-z', '--no-renames', base, 'HEAD'], {
-    encoding: 'utf8'
-  }).split('\0');
+  const fields = execFileSync(
+    'git',
+    ['diff', '--name-status', '-z', '--no-renames', base, 'HEAD'],
+    {
+      encoding: 'utf8'
+    }
+  ).split('\0');
   fields.pop();
   if (fields.length % 2 !== 0) throw new Error('Unexpected git diff format.');
   const changes = [];

@@ -69,7 +69,10 @@ describe('D1 migrations', () => {
     const db = new Database(':memory:');
     db.pragma('foreign_keys = ON');
     const directory = path.resolve('migrations');
-    for (const migration of fs.readdirSync(directory).filter((name) => /^000[0-3]_.*\.sql$/.test(name)).sort()) {
+    for (const migration of fs
+      .readdirSync(directory)
+      .filter((name) => /^000[0-3]_.*\.sql$/.test(name))
+      .sort()) {
       db.exec(fs.readFileSync(path.join(directory, migration), 'utf8'));
     }
     const now = Date.now();
@@ -81,10 +84,14 @@ describe('D1 migrations', () => {
     expect(db.prepare('SELECT * FROM households').all()).toEqual(before);
     expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
     expect(() =>
-      db.prepare('INSERT INTO planner_budget (household_id, monthly_limit_pence) VALUES (?,?)').run('existing-home', -1)
+      db
+        .prepare('INSERT INTO planner_budget (household_id, monthly_limit_pence) VALUES (?,?)')
+        .run('existing-home', -1)
     ).toThrow();
     expect(() =>
-      db.prepare('INSERT INTO planner_budget (household_id, monthly_limit_pence) VALUES (?,?)').run('foreign-home', 100)
+      db
+        .prepare('INSERT INTO planner_budget (household_id, monthly_limit_pence) VALUES (?,?)')
+        .run('foreign-home', 100)
     ).toThrow();
     db.close();
   });

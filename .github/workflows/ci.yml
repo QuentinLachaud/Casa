@@ -53,9 +53,3 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npx --no-install wrangler d1 migrations apply casa --local --persist-to "$RUNNER_TEMP/casa-migration-preflight"
-
-      - name: Show exact formatter diff on failure
-        if: failure()
-        run: |
-          npx --no-install prettier --write scripts/production-d1.mjs scripts/production-d1.test.mjs scripts/check-migration-pr.mjs docs/production-d1.md docs/DEPLOYMENT.md tests/migrations.test.ts AGENTS.md .github/workflows/production-d1.yml .github/workflows/ci.yml
-          git diff --no-color

@@ -69,7 +69,8 @@ async function main() {
     throw new Error('Unexpected entry in migration directory.');
   }
   const files = entries.map((entry) => entry.name);
-  const root = 'https://api.cloudflare.com/client/v4/accounts/' + accountId + '/d1/database/' + databaseId;
+  const root =
+    'https://api.cloudflare.com/client/v4/accounts/' + accountId + '/d1/database/' + databaseId;
 
   // Never print raw Cloudflare responses, tokens or production records to public CI logs.
   async function api(path, sql) {
@@ -88,8 +89,12 @@ async function main() {
 
   async function query(sql) {
     const result = await api('/query', sql);
-    if (!Array.isArray(result) || result.length !== 1 || !result[0].success ||
-        !Array.isArray(result[0].results)) {
+    if (
+      !Array.isArray(result) ||
+      result.length !== 1 ||
+      !result[0].success ||
+      !Array.isArray(result[0].results)
+    ) {
       throw new Error('Could not verify production schema metadata.');
     }
     return result[0].results;
@@ -107,7 +112,9 @@ async function main() {
       timeout: 300000
     });
     if (result.error || result.status !== 0) {
-      throw new Error('Wrangler ' + args.slice(0, 3).join(' ') + ' failed. No raw production output logged.');
+      throw new Error(
+        'Wrangler ' + args.slice(0, 3).join(' ') + ' failed. No raw production output logged.'
+      );
     }
     return result.stdout;
   }
@@ -119,9 +126,13 @@ async function main() {
   const before = await ledger();
   const pending = pendingMigrations(files, before);
   if (before.length < 4) {
-    throw new Error('Existing Casa production migrations 0000–0003 are not all recorded. Investigate before proceeding.');
+    throw new Error(
+      'Existing Casa production migrations 0000–0003 are not all recorded. Investigate before proceeding.'
+    );
   }
-  console.log('Verified Casa production database. Pending migrations: ' + (pending.join(', ') || 'none'));
+  console.log(
+    'Verified Casa production database. Pending migrations: ' + (pending.join(', ') || 'none')
+  );
 
   if (pending.length) {
     const recovery = await api('/time_travel/bookmark');
