@@ -9,14 +9,13 @@ import type {
   TaskState,
   GroupCreate
 } from '../../shared/planner';
-import { shiftDate } from '../../shared/planner';
 import type { Person, HouseholdSearchResult, HouseholdDocument } from '../types';
 import { TaskEditor, GroupEditor } from './PlannerEditors';
 import { PlannerSchedulePanel } from './PlannerSchedule';
 import { PlannerMoney, pounds } from './PlannerMoney';
 
 const panels = [
-  { id: 'today', label: 'Today' },
+  { id: 'today', label: 'Tasks' },
   { id: 'shopping', label: 'Shopping' },
   { id: 'plans', label: 'Plans' },
   { id: 'assets', label: 'Assets' },
@@ -37,15 +36,16 @@ export function HouseholdPlanner({
   currentUserId,
   refreshKey,
   onChanged,
-  selection
+  selection,
+  panel
 }: {
   people: Person[];
   currentUserId: string;
   refreshKey: number;
   onChanged: () => void;
   selection: HouseholdSearchResult | null;
+  panel: Panel;
 }) {
-  const [panel, setPanel] = useState<Panel>('today');
   const [data, setData] = useState<PlannerSnapshot | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
@@ -115,23 +115,12 @@ export function HouseholdPlanner({
     setMine(false);
     setQuery('');
     if (task) {
-      setPanel(task.kind === 'shopping' ? 'shopping' : 'today');
       setFilter(task.archived ? 'archived' : task.status === 'done' ? 'done' : 'open');
       if (!task.archived) setTaskForm({ kind: task.kind, task });
     } else if (group) {
-      setPanel(group.kind === 'plan' ? 'plans' : 'assets');
       setShowArchivedGroups(group.archived);
       setOpenGroup(group.id);
     } else {
-      setPanel(
-        selection.type === 'shopping'
-          ? 'shopping'
-          : selection.type === 'plan'
-            ? 'plans'
-            : selection.type === 'asset'
-              ? 'assets'
-              : 'today'
-      );
       setError('The matching record is outside the current list. Refresh or search again.');
     }
     container.current?.scrollIntoView({ block: 'start' });
@@ -383,7 +372,7 @@ export function HouseholdPlanner({
       <div className="planner-heading">
         <div>
           <span className="eyebrow">Shared with your household</span>
-          <h2 id="planner-heading">Household planner</h2>
+          <h1 id="planner-heading">{panels.find((item)=>item.id===panel)?.label}</h1>
         </div>
         <button
           type="button"
@@ -394,27 +383,6 @@ export function HouseholdPlanner({
         >
           <RefreshCw size={18} />
         </button>
-      </div>
-      <div className="planner-tabs" role="group" aria-label="Planner sections">
-        {panels.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="planner-tab pressable"
-            aria-pressed={panel === item.id}
-            disabled={busy || editing}
-            onClick={() => {
-              setPanel(item.id);
-              setQuick('');
-              setQuery('');
-              setFilter('open');
-              setMine(false);
-              setOpenGroup(null);
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
       </div>
       {error ? (
         <p className="planner-error" role="alert">
@@ -540,65 +508,6 @@ export function HouseholdPlanner({
                   </p>
                 )}
               </div>
-              {panel === 'today' ? (
-                <>
-                  <PlannerSchedulePanel
-                    today={data.today}
-                    people={people}
-                    refreshKey={refreshKey + reload}
-                    onChanged={onChanged}
-                    compact
-                  />
-                  <section className="planner-subsection">
-                    <h3>Upcoming plans and warranties</h3>
-                    {data.groups
-                      .filter(
-                        (group) =>
-                          !group.archived &&
-                          Boolean(
-                            (group.targetDate ?? group.warrantyDate) &&
-                            (group.targetDate ?? group.warrantyDate)! <= shiftDate(data.today, 30)
-                          )
-                      )
-                      .slice(0, 5)
-                      .map((group) => (
-                        <div className="planner-row" key={group.id}>
-                          <div className="planner-row-main">
-                            <strong>{group.title}</strong>
-                            <span className="planner-detail">
-                              {group.kind === 'plan' ? 'Target' : 'Warranty'}{' '}
-                              {group.targetDate ?? group.warrantyDate}
-                            </span>
-                          </div>
-                          <button
-                            className="text-button pressable"
-                            type="button"
-                            disabled={busy || editing}
-                            onClick={() => {
-                              setPanel(group.kind === 'plan' ? 'plans' : 'assets');
-                              setOpenGroup(group.id);
-                              setShowArchivedGroups(false);
-                            }}
-                          >
-                            Review
-                          </button>
-                        </div>
-                      ))}
-                    {!data.groups.some(
-                      (group) =>
-                        !group.archived &&
-                        Boolean(
-                          (group.targetDate ?? group.warrantyDate) &&
-                          (group.targetDate ?? group.warrantyDate)! <= shiftDate(data.today, 30)
-                        )
-                    ) ? (
-                      <p className="planner-empty">
-                        No recorded plan targets or warranty dates due in the next 30 days.
-                      </p>
-                    ) : null}
-                  </section>
-                </>
-              ) : null}
             </>
           ) : null}
           {panel === 'plans' || panel === 'assets' ? (

@@ -23,11 +23,13 @@ const searchTargets: Record<HouseholdSearchResult['type'], { tab: Tab; label: st
 export function HomeSearch({
   onNavigate,
   onOpenEvent,
-  onPlannerResult
+  onPlannerResult,
+  onRecord
 }: {
   onNavigate: Navigate;
   onOpenEvent: (event: CalendarEvent) => void;
   onPlannerResult?: (result: HouseholdSearchResult) => void;
+  onRecord?: (result: HouseholdSearchResult) => void;
 }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<HouseholdSearchResult[] | null>(null);
@@ -66,6 +68,7 @@ export function HomeSearch({
         onPlannerResult(result);
         return;
       }
+      if(onRecord&&(result.type==='document'||result.type==='service')){onRecord(result);return;}
       onNavigate(searchTargets[result.type].tab);
       return;
     }
