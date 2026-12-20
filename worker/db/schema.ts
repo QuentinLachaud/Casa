@@ -546,6 +546,23 @@ export const plannerRotaExceptions = sqliteTable(
   ]
 );
 
+export const documentAttachments = sqliteTable('document_attachments', {
+  documentId: text('document_id').primaryKey().notNull().references(() => householdDocuments.id,{onDelete:'cascade'}),
+  householdId: text('household_id').notNull().references(() => households.id,{onDelete:'cascade'}),
+  filename: text('filename').notNull(),
+  mimeType: text('mime_type',{enum:['application/pdf','image/png','image/jpeg','text/plain']}).notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  contentBase64: text('content_base64').notNull(),
+  version: text('version').notNull(),
+  uploadedAt: text('uploaded_at').notNull()
+},(t)=>[
+  index('document_attachments_household_idx').on(t.householdId),
+  check('document_attachment_filename_check',sql`length(${t.filename}) BETWEEN 1 AND 180`),
+  check('document_attachment_mime_check',sql`${t.mimeType} IN ('application/pdf','image/png','image/jpeg','text/plain')`),
+  check('document_attachment_size_check',sql`${t.sizeBytes} BETWEEN 1 AND 786432`),
+  check('document_attachment_content_check',sql`length(${t.contentBase64}) <= 1048576`)
+]);
+
 export const membershipRelations = relations(householdMemberships, ({ one }) => ({
   household: one(households, {
     fields: [householdMemberships.householdId],
@@ -576,5 +593,6 @@ export const schema = {
   plannerGroups,
   plannerTasks,
   plannerBudget,
-  plannerRotaExceptions
+  plannerRotaExceptions,
+  documentAttachments
 };

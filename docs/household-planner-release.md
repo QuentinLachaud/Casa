@@ -9,7 +9,7 @@ Owner approved continuing the remaining roadmap together on 20 December 2026. Cu
 - Shopping: quick capture, optional quantity and assignment, same completion and archive rules. No inventory guessing.
 - Plans/assets: named life-event plans with dated target and linked tasks; assets with purchase/warranty dates, document link and maintenance tasks with optional recorded cost. Progress is derived from existing tasks, not duplicated. Archive, never silently delete linked items.
 - Costs: annualise recorded mortgage (monthly assumption), council tax, insurance and services using explicit monthly/quarterly/annual frequency. Unknown cost/frequency excluded and labelled; estimates, not bank transactions or annual council tax liability. Monthly budget is a target for recorded recurring costs only. Compare replacement quote as a what-if, never change a contract automatically.
-- Document vault: existing metadata remains available. Binary storage, extraction and retention require a separately secured storage design; do not pretend metadata links are a file vault. No credentials or binary documents in Brain output.
+- Document vault: authenticated private attachment storage for PDF, PNG, JPEG and UTF-8 text (768 KiB per file, 20 MiB per household, one attachment per document). Store binary as bounded base64 in a separate D1 table; neither metadata listing nor Brain reads the payload. Forced attachment downloads, no-store and nosniff; explicit versioned removal, existing document deletion cascades. Plain text can be reviewed and copied into editable notes with filename provenance before the user saves. No automatic OCR/PDF extraction or malware scanning. Larger files should use private R2 in a separate migration.
 - All manual planner operations use identical server schemas/services as assistant tools; list summaries bounded; no new MCP write exposure.
 
 ## Invariants and failure modes
@@ -24,4 +24,4 @@ This PR contains migration 0004. Do not enable auto-merge. Verify CI and review 
 
 ## Deliberate initial limits
 
-Single assignee per task; last recurrence completion can be undone, no full occurrence history; first 100 records per list with explicit truncation; simple named plans and asset maintenance, no external calendar rescheduling or push notifications. Private document binary uploads and verified extraction remain separate work. Do not represent these limits as completed full roadmap.
+Single assignee per task; last recurrence completion can be undone, no full occurrence history; first 100 records per list with explicit truncation; simple named plans and asset maintenance, no external calendar rescheduling or push notifications. Large document storage and automatic PDF/image extraction remain separate work; the bounded vault supports manual verified text extraction only. Do not represent these limits as completed full roadmap.

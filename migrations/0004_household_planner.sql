@@ -60,3 +60,15 @@ CREATE TABLE planner_rota_exceptions (
   CHECK ((mode IN ('normal','skip') AND person_id IS NULL) OR (mode = 'handover' AND person_id IS NOT NULL)),
   PRIMARY KEY (household_id, rota_item_id, occurrence_date)
 );
+
+CREATE TABLE document_attachments (
+  document_id TEXT PRIMARY KEY NOT NULL REFERENCES household_documents(id) ON DELETE CASCADE,
+  household_id TEXT NOT NULL REFERENCES households(id) ON DELETE CASCADE,
+  filename TEXT NOT NULL CHECK (length(filename) BETWEEN 1 AND 180),
+  mime_type TEXT NOT NULL CHECK (mime_type IN ('application/pdf','image/png','image/jpeg','text/plain')),
+  size_bytes INTEGER NOT NULL CHECK (size_bytes BETWEEN 1 AND 786432),
+  content_base64 TEXT NOT NULL CHECK (length(content_base64) <= 1048576),
+  version TEXT NOT NULL,
+  uploaded_at TEXT NOT NULL
+);
+CREATE INDEX document_attachments_household_idx ON document_attachments(household_id);

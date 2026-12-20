@@ -13,6 +13,7 @@ import { PeopleService } from './peopleService';
 import { RotaService } from './rotaService';
 import { SearchService } from './searchService';
 import { PlannerService } from './planner';
+import { DocumentVaultService } from './documentVault';
 
 export function createServices(env: Env) {
   const repository = new CasaRepository(createDb(env));
@@ -31,6 +32,7 @@ export function createServices(env: Env) {
     calendar: new CalendarService(repository),
     rota,
     planner,
+    documentVault: new DocumentVaultService(env.DB),
     search: new SearchService(repository, household, people, home, rota, planner),
     conversation: new ConversationService(repository),
     audit: new AuditService(repository),

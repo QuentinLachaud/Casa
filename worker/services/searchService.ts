@@ -143,7 +143,7 @@ export class SearchService {
             id: doc.id,
             title: doc.title,
             subtitle: doc.documentType,
-            score: scoreFields(query, [doc.title, doc.documentType, ...doc.tags])
+            score: Math.max(scoreFields(query, [doc.title, doc.documentType, ...doc.tags]), Math.max(0, scoreText(query, doc.notes) - 20))
           });
         }
       }

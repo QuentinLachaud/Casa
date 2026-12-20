@@ -194,6 +194,30 @@ api.delete('/api/home/services/:id', async (c) => {
   return c.json(await createServices(c.env).home.deleteService(context, c.req.param('id')));
 });
 
+api.get('/api/documents/:id/file/info', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  c.header('Cache-Control', 'private, no-store');
+  return c.json(await createServices(c.env).documentVault.info(context,c.req.param('id')));
+});
+
+api.post('/api/documents/:id/file', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  c.header('Cache-Control', 'private, no-store');
+  return c.json(await createServices(c.env).documentVault.upload(context,c.req.param('id'),c.req.raw),201);
+});
+
+api.get('/api/documents/:id/file', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  return createServices(c.env).documentVault.download(context,c.req.param('id'));
+});
+
+api.delete('/api/documents/:id/file', async (c) => {
+  const context = await requireCasaContext(c.req.raw, c.env);
+  c.header('Cache-Control', 'private, no-store');
+  await createServices(c.env).documentVault.remove(context,c.req.param('id'),c.req.header('If-Match'));
+  return c.json({ removed: true });
+});
+
 api.post('/api/documents', async (c) => {
   const context = await requireCasaContext(c.req.raw, c.env);
   const services = createServices(c.env);

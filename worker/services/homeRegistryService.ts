@@ -183,7 +183,7 @@ export class HomeRegistryService {
     );
     const documents = await rows<Record<string, unknown>>(
       this.env.DB.prepare(
-        'SELECT * FROM household_documents WHERE household_id = ? ORDER BY important DESC, permanent DESC, title'
+        'SELECT d.*, EXISTS (SELECT 1 FROM document_attachments a WHERE a.document_id = d.id AND a.household_id = d.household_id) AS has_attached_file FROM household_documents d WHERE d.household_id = ? ORDER BY important DESC, permanent DESC, title'
       ).bind(context.householdId)
     );
 
@@ -239,7 +239,7 @@ export class HomeRegistryService {
         important: Boolean(entry.important),
         permanent: Boolean(entry.permanent),
         notes: entry.notes,
-        hasFile: Boolean(entry.storage_key)
+        hasFile: Boolean(entry.storage_key || entry.has_attached_file)
       }))
     };
   }

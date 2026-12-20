@@ -36,7 +36,8 @@ describe('D1 migrations', () => {
         'planner_tasks',
         'planner_groups',
         'planner_budget',
-        'planner_rota_exceptions'
+        'planner_rota_exceptions',
+        'document_attachments'
       ])
     );
 

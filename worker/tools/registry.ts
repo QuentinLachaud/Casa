@@ -3,6 +3,8 @@ import { householdSearchTypes, type HouseholdRole, type ToolExecutionContext } f
 import { householdSearchSchema } from '../services/searchService';
 import { attentionOutputSchema, buildHouseholdAttention } from '../services/attention';
 import type { PlannerService } from '../services/planner';
+import type { DocumentVaultService } from '../services/documentVault';
+import { attachmentInfoSchema } from '../../shared/documentVault';
 import { buildPlannerCosts } from '../services/plannerCosts';
 import {
   budgetSchema,
@@ -55,6 +57,7 @@ export interface ToolServices {
   home: HomeRegistryService;
   search: SearchService;
   planner: PlannerService;
+  documentVault: DocumentVaultService;
   conversation?: ConversationService;
   audit?: AuditService;
 }
@@ -541,6 +544,19 @@ const tools: CasaTool[] = [
     roles: memberRoles,
     allowedSources: ['assistant'],
     execute: async (input, context, services) => services.planner.setBudget(context, input)
+  }),
+  defineTool({
+    name: 'document.fileInfo',
+    description: 'Check whether one known household document has a private attachment and read its filename, size and upload date. Does not read or expose file bytes. Use household.search to resolve the document first; verified notes are available through home.get.',
+    inputSchema: z.object({documentId:z.string().uuid()}).strict(),
+    outputSchema: attachmentInfoSchema.nullable(),
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input,context,services)=>services.documentVault.info(context,input.documentId)
   }),
   defineTool({
     name: 'ui.navigate',

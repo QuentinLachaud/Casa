@@ -113,6 +113,7 @@ describe('Casa Tool Registry', () => {
       'planner.costs',
       'planner.budget',
       'planner.setBudget',
+      'document.fileInfo',
       'ui.navigate'
     ]);
     const deletion = casaTools.find((tool) => tool.name === 'calendar.delete');
