@@ -78,7 +78,7 @@ export function AppShell({
           </button>
         ))}
       </nav>
-      <CasaBar onChanged={onCasaChanged} onEffect={onCasaEffect} />
+      <CasaBar onChanged={onCasaChanged} onEffect={onCasaEffect} destination={destination} />
     </div>
   );
 }

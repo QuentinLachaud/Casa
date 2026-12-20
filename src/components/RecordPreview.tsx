@@ -14,13 +14,17 @@ export function DateStatus({
   timezone: string;
 }) {
   if (!date) return <span>{empty}</span>;
+  const parsed = new Date(date + 'T00:00:00Z');
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    return <span>Invalid recorded date</span>;
+  }
   const today = localDay(timezone);
   const overdue = date < today;
   const soon = !overdue && date <= shiftDate(today, 30);
   const formatted = new Intl.DateTimeFormat('en-GB', {
     dateStyle: 'medium',
     timeZone: 'UTC'
-  }).format(new Date(date + 'T00:00:00Z'));
+  }).format(parsed);
   return (
     <span
       className={'inline-symbol ' + (overdue ? 'semantic-danger' : soon ? 'semantic-warning' : '')}

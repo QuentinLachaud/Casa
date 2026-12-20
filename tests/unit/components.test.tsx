@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EventRow } from '../../src/components/EventRow';
 import { PersonDots } from '../../src/components/PersonDots';
 import { RotaBlock } from '../../src/components/RotaBlock';
@@ -16,6 +16,8 @@ const event = {
   createdAt: '2026-09-23T08:00:00.000Z',
   updatedAt: '2026-09-23T08:00:00.000Z'
 };
+
+afterEach(cleanup);
 
 describe('accessible calendar presentation', () => {
   it('exposes person identity beyond color', () => {

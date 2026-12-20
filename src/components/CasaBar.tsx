@@ -3,13 +3,24 @@ import { useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { BrowserSpeechInputAdapter } from '../speech/BrowserSpeechInputAdapter';
 import type { CasaUiEffect } from '../types';
+import type { Destination } from '../navigation';
+
+const examples: Record<Destination, string> = {
+  home: 'What needs doing today?',
+  tasks: 'Add milk to the shopping list',
+  calendar: 'What is on the schedule this week?',
+  library: 'Find our home insurance policy',
+  household: 'Who is in our household?'
+};
 
 export function CasaBar({
   onChanged,
-  onEffect
+  onEffect,
+  destination = 'home'
 }: {
   onChanged: () => void;
   onEffect: (effect: CasaUiEffect) => void;
+  destination?: Destination;
 }) {
   const speech = useMemo(() => new BrowserSpeechInputAdapter(), []);
   const [text, setText] = useState('');
@@ -163,7 +174,7 @@ export function CasaBar({
               void send();
             }
           }}
-          placeholder={listening ? 'Listening…' : 'Ask or tell Casa…'}
+          placeholder={listening ? 'Listening…' : examples[destination]}
           aria-label="Tell Casa what to do"
         />
         {text.trim() && !listening ? (

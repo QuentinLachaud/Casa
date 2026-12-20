@@ -270,6 +270,7 @@ export function PlannerSchedulePanel({
                 />
               </label>
             ) : null}
+            {error ? <p role="alert" className="planner-error">{error}</p> : null}
             <div className="planner-actions">
               <button
                 type="button"

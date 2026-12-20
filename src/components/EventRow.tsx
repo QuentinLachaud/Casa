@@ -20,7 +20,7 @@ export function EventRow({
         minute: '2-digit',
         timeZone: timezone
       }).format(date);
-  const day = new Intl.DateTimeFormat(undefined, {
+  const day = new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
     timeZone: timezone

@@ -118,11 +118,13 @@ test('household knowledge finds records and surfaces recorded deadlines', async 
   await expect(page.getByRole('button', { name: 'Open Documents: Travel passport' })).toBeVisible();
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Open Documents: Travel passport' }).click();
-  await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Travel passport' })).toBeVisible();
   await expect(
     page.getByRole('dialog', { name: 'Travel passport' }).getByText('Passport', { exact: true })
   ).toBeVisible();
+  await page.getByRole('dialog', { name: 'Travel passport' }).getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Travel passport/ })).toBeVisible();
 });
 
 test('household planner shares tasks, shopping and plans', async ({ page }) => {
