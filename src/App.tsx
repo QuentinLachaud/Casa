@@ -143,7 +143,7 @@ export default function App() {
             onChanged={changed}
           />
         ) : null}
-        {tab === 'property' ? <PropertyPage refreshKey={refreshKey} onChanged={changed} /> : null}
+        {tab === 'property' ? <PropertyPage refreshKey={refreshKey} onChanged={changed} timezone={casa.household.timezone} /> : null}
         {tab === 'services' ? <ServicesPage refreshKey={refreshKey} onChanged={changed} initialRecordId={recordSelection?.id} timezone={casa.household.timezone} /> : null}
         {tab === 'documents' ? (
           <DocumentsPage people={casa.people} refreshKey={refreshKey} onChanged={changed} initialRecordId={recordSelection?.id} timezone={casa.household.timezone} />

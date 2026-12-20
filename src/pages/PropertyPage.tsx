@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { House, Landmark, ShieldCheck } from 'lucide-react';
+import { DateStatus } from '../components/RecordPreview';
 import { api } from '../api';
 import { RegistrySheet } from '../components/RegistrySheet';
 import type { HomeProfile, HomeRegistry } from '../types';
@@ -62,20 +64,23 @@ function fromPercent(value: string) {
 
 export function PropertyPage({
   refreshKey,
-  onChanged
+  onChanged,
+  timezone
 }: {
   refreshKey: number;
   onChanged: () => void;
+  timezone: string;
 }) {
   const [registry, setRegistry] = useState<HomeRegistry | null>(null);
   const [draft, setDraft] = useState<HomeProfile>(emptyProfile);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
+  const [loadError,setLoadError]=useState(false);
 
   const load = async () => {
-    const next = await api.home();
+    setLoadError(false);try {const next = await api.home();
     setRegistry(next);
-    setDraft({ ...emptyProfile, ...(next.profile ?? {}) });
+    if(!editing)setDraft({ ...emptyProfile, ...(next.profile ?? {}) });}catch{setLoadError(true);}
   };
 
   useEffect(() => {
@@ -106,13 +111,13 @@ export function PropertyPage({
           <span className="eyebrow">Household administration</span>
           <h1>Property</h1>
         </div>
-        <button className="small-primary pressable" type="button" onClick={() => setEditing(true)}>
+        <button className="small-primary pressable" type="button" disabled={!registry||loadError} onClick={() => {setDraft({...emptyProfile,...(profile??{})});setEditing(true);}}>
           Edit details
         </button>
       </header>
 
-      <section className="settings-section">
-        <h2>Address & council tax</h2>
+      {loadError?<p role="alert" className="knowledge-error">Could not load property details. <button type="button" className="text-button pressable" onClick={()=>void load()}>Try again</button></p>:!registry?<p role="status" className="quiet-empty">Loading property…</p>:<div className="property-grid"><section className="settings-section property-card">
+        <h2 className="icon-heading"><House size={22} aria-hidden="true"/> Address & council tax</h2>
         <div className="detail-list">
           <div className="detail-row">
             <span>Address</span>
@@ -135,8 +140,8 @@ export function PropertyPage({
         </div>
       </section>
 
-      <section className="settings-section">
-        <h2>Mortgage</h2>
+      <section className="settings-section property-card">
+        <h2 className="icon-heading"><Landmark size={22} aria-hidden="true"/> Mortgage</h2>
         <div className="detail-list">
           <div className="detail-row">
             <span>Lender</span>
@@ -156,13 +161,13 @@ export function PropertyPage({
           </div>
           <div className="detail-row">
             <span>Fixed period ends</span>
-            <strong>{profile?.mortgageFixedEnd || 'Not set'}</strong>
+            <strong><DateStatus date={profile?.mortgageFixedEnd??null} label="Ends" empty="Not set" timezone={timezone}/></strong>
           </div>
         </div>
       </section>
 
-      <section className="settings-section">
-        <h2>Home insurance</h2>
+      <section className="settings-section property-card">
+        <h2 className="icon-heading"><ShieldCheck size={22} aria-hidden="true"/> Home insurance</h2>
         <div className="detail-list">
           <div className="detail-row">
             <span>Provider</span>
@@ -178,10 +183,10 @@ export function PropertyPage({
           </div>
           <div className="detail-row">
             <span>Renewal</span>
-            <strong>{profile?.insuranceRenewalDate || 'Not set'}</strong>
+            <strong><DateStatus date={profile?.insuranceRenewalDate??null} label="Renews" empty="Not set" timezone={timezone}/></strong>
           </div>
         </div>
-      </section>
+      </section></div>}
 
       {editing ? (
         <RegistrySheet title="Edit property" onClose={() => setEditing(false)}>

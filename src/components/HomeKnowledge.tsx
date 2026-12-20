@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ChevronRight, Search, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ChevronRight, Search, AlertCircle, CheckCircle2, Users, CalendarDays, Repeat, House, Wrench, FileText, ListChecks, ShoppingBasket, Flag, Package } from 'lucide-react';
 import { api } from '../api';
 import type { CalendarEvent, HouseholdAttention, HouseholdSearchResult } from '../types';
 import type { Tab } from './AppShell';
 
 type Navigate = (target: Tab) => void;
+const typeIcons: Record<HouseholdSearchResult['type'], typeof Search> = {household:Users,person:Users,'calendar-event':CalendarDays,'rota-item':Repeat,'home-profile':House,service:Wrench,document:FileText,task:ListChecks,shopping:ShoppingBasket,maintenance:Wrench,plan:Flag,asset:Package};
 const searchTargets: Record<HouseholdSearchResult['type'], { tab: Tab; label: string }> = {
   household: { tab: 'household', label: 'Household' },
   person: { tab: 'household', label: 'Household' },
@@ -128,6 +129,7 @@ export function HomeSearch({
           <div className="knowledge-list">
             {results.map((result) => {
               const target = searchTargets[result.type];
+              const Icon=typeIcons[result.type];
               const detail =
                 result.type === 'calendar-event' && result.subtitle
                   ? new Date(result.subtitle).toLocaleDateString()
@@ -141,7 +143,7 @@ export function HomeSearch({
                   onClick={() => void open(result)}
                   aria-label={`Open ${target.label}: ${result.title}`}
                 >
-                  <span className="knowledge-row-main">
+                  <span className="semantic-icon small"><Icon size={18} aria-hidden="true"/></span><span className="knowledge-row-main">
                     <strong>{result.title}</strong>
                     <span>{[target.label, detail].filter(Boolean).join(' · ')}</span>
                   </span>
