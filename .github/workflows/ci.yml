@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -26,8 +28,17 @@ jobs:
           node-version: '22'
           cache: npm
 
+      - name: Enforce additive migration PR separation
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-migration-pr.mjs
+
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Test production migration guards
+        run: node --test scripts/production-d1.test.mjs
 
       - name: Run complete validation
         run: npm run validate
@@ -38,8 +49,7 @@ jobs:
       - name: Verify household knowledge browser journey
         run: npm run test:e2e -- --grep "household knowledge finds records|household planner shares|private attachment can be uploaded"
 
-      - name: Show exact formatter diff on failure
-        if: failure()
+      - name: Verify production tool install without lifecycle scripts (local only)
         run: |
-          npx prettier --write tests/worker/setup.ts tests/worker/app.integration.test.ts tests/migrations.test.ts tests/e2e/casa.spec.ts worker/services/planner.ts shared/planner.ts src/components/HouseholdPlanner.tsx AGENTS.md tests/unit/planner.test.ts src/api.ts src/App.tsx src/pages/HomePage.tsx src/components/HomeKnowledge.tsx src/styles.css src/components/PlannerEditors.tsx src/components/PlannerSchedule.tsx src/components/PlannerMoney.tsx worker/services/plannerCosts.ts worker/services/factory.ts worker/routes/api.ts worker/tools/registry.ts worker/ai/openai.ts worker/db/schema.ts worker/services/searchService.ts worker/domain.ts src/types.ts docs/household-planner-release.md shared/documentVault.ts worker/services/documentVault.ts worker/services/homeRegistryService.ts src/pages/DocumentsPage.tsx src/components/DocumentAttachment.tsx tests/unit/tools.test.ts
-          git diff --no-color -- tests/worker/setup.ts tests/worker/app.integration.test.ts tests/migrations.test.ts tests/e2e/casa.spec.ts worker/services/planner.ts shared/planner.ts src/components/HouseholdPlanner.tsx AGENTS.md tests/unit/planner.test.ts src/api.ts src/App.tsx src/pages/HomePage.tsx src/components/HomeKnowledge.tsx src/styles.css src/components/PlannerEditors.tsx src/components/PlannerSchedule.tsx src/components/PlannerMoney.tsx worker/services/plannerCosts.ts worker/services/factory.ts worker/routes/api.ts worker/tools/registry.ts worker/ai/openai.ts worker/db/schema.ts worker/services/searchService.ts worker/domain.ts src/types.ts docs/household-planner-release.md shared/documentVault.ts worker/services/documentVault.ts worker/services/homeRegistryService.ts src/pages/DocumentsPage.tsx src/components/DocumentAttachment.tsx tests/unit/tools.test.ts
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install wrangler d1 migrations apply casa --local --persist-to "$RUNNER_TEMP/casa-migration-preflight"

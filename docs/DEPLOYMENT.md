@@ -13,7 +13,7 @@ Casa is repository-ready for Cloudflare Workers + D1. This checklist intentional
 - `.env.example`; real secrets ignored by Git
 - GitHub Actions validation on pushes/PRs
 
-The `wrangler.jsonc` D1 ID is intentionally the all-zero placeholder and must be replaced with the real Cloudflare-generated D1 database ID before production deployment.
+Casa's production D1 binding is already configured. Verify the current target before any production database operation. See [protected production D1 migrations](production-d1.md) for the GitHub approval-gated migration workflow.
 
 ## MANUAL ONE-TIME CLOUDFLARE SETUP
 
@@ -110,7 +110,7 @@ Attach a custom domain in Worker settings. If the origin changes, update `BETTER
 
 ## Ongoing GitHub -> Cloudflare deployment
 
-After Git integration is saved, a push to `main` triggers Workers Builds. Cloudflare runs the configured build followed by the deploy command and reports status back to GitHub. Database migrations are intentionally not run automatically on every deploy; apply reviewed migrations explicitly before code that requires them.
+After Git integration is saved, a push to `main` triggers Workers Builds. Cloudflare runs the configured build followed by the deploy command and reports status back to GitHub. Database migrations are intentionally not run automatically on every app deploy. Follow [protected production D1 migrations](production-d1.md): merge schema-only PR, approve and verify migration workflow, then merge dependent code.
 
 ## Household registry and Google Calendar
 

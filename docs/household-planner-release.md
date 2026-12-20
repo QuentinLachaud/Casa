@@ -20,7 +20,7 @@ Manual paths use compact labelled controls on Home and existing design primitive
 
 ## Production migration gate
 
-This PR contains migration 0004. Do not enable auto-merge. Verify CI and review before explicit merge approval. Apply the additive migration on the actual casa D1 production binding **before** merging code that consumes it, with a verified backup/time-travel recovery point and schema check. Existing app ignores the new tables, so migration can safely precede code. No automatic remote migration from build/PR, no secret/config changes. Rollback code by reverting the merge; keep new tables and records, never automatically drop them. If the migration fails, leave current production unchanged and investigate. Authenticated production smoke test and Cloudflare build verification are separate from CI.
+Migration 0004 was separated into schema-only PR #4 (main commit `0fd15a23`). The owner configured the restricted `production-d1` environment and approved migration run 50631348501. On 20 December 2026 at 13:31 GMT, the production workflow verified a recovery checkpoint, applied migration 0004 and verified all five expected tables. The planner PR must retain the identical published migration, pass required CI against the current main, and merge only with explicit owner approval. No auto-merge for this release. Rollback code by reverting the merge; retain new tables and data. Authenticated production smoke test and Cloudflare build verification are separate from CI.
 
 ## Deliberate initial limits
 

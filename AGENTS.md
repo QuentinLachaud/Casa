@@ -58,6 +58,10 @@ If not, the feature is not yet complete.
 
 Read `docs/chat-github-delivery.md` before working on repository delivery, CI, merge or deployment automation. Casa is GitHub-PR-only by owner direction (2026-12-19); the legacy Mac queue is disabled. Normal ChatGPT Chat uses isolated feature branches and PRs, with `validate-casa` and enforced branch rules as the merge gate; no direct pushes to `main`. Merge and auto-merge remain blocked until live protection and required checks are verified. Destructive, authentication/authorization, security, migration, production configuration and similarly high-risk PRs require explicit approval even when checks pass. Do not conflate repo code delivery with Casa Brain/MCP operations.
 
+## Production schema delivery
+
+Read `docs/production-d1.md` for the protected D1 migration process. Keep existing migration files immutable. Separate additive SQL and migration tests from dependent application code into a schema-only PR; merge after explicit approval, then verify the owner-approved production migration workflow succeeded before merging dependent code. Never put Cloudflare credentials in source, chat or PR CI. Do not run automatic restores.
+
 ## Household knowledge and attention
 
 - Keep `SearchService` household-scoped and reuse its input schema for HTTP and Brain. Send lookup text in a POST body, not URL query strings. Search summaries are labels, not reference numbers, raw notes or file contents. Opening a result may navigate to its source section rather than a specific registry record.
