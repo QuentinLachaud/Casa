@@ -85,3 +85,32 @@ test('core Casa flow is responsive, accessible and visually stable', async ({ pa
   await expect(page.getByPlaceholder('Listening…')).toBeVisible();
   await screenshot(page, 'casa-bar-listening');
 });
+
+test('household knowledge finds records and surfaces recorded deadlines', async ({ page }) => {
+  const email = `knowledge-${test.info().project.name}-${Date.now()}@example.com`;
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New to Casa?' }).click();
+  await page.getByPlaceholder('Your name').fill('Test owner');
+  await page.getByPlaceholder('Email').fill(email);
+  await page.getByPlaceholder('Password').fill('playwright-password-123');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByLabel('Household').fill('Knowledge home');
+  await page.getByLabel('Your name').fill('Test owner');
+  await page.getByRole('button', { name: 'Create household' }).click();
+  await expect(page.getByText(/Good (morning|afternoon|evening)\./)).toBeVisible();
+  const created = await page.request.post('/api/documents', {
+    data: { title: 'Travel passport', documentType: 'Passport', expiryDate: '2020-01-01' }
+  });
+  expect(created.status()).toBe(201);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Needs attention' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Review Travel passport' })).toBeVisible();
+  await page.getByRole('button', { name: 'Find information' }).click();
+  await page.getByLabel('Search household').fill('passport');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Open Documents: Travel passport' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Open Documents: Travel passport' }).click();
+  await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
+  await expect(page.getByText('Travel passport', { exact: true })).toBeVisible();
+});

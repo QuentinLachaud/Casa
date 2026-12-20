@@ -3,6 +3,8 @@ import { api } from '../api';
 import type { CalendarEvent, Household } from '../types';
 import { EventRow } from '../components/EventRow';
 import { CasaLogo } from '../components/CasaLogo';
+import { HomeAttention, HomeSearch } from '../components/HomeKnowledge';
+import type { Tab } from '../components/AppShell';
 
 function greeting() {
   const hour = new Date().getHours();
@@ -14,13 +16,16 @@ function greeting() {
 export function HomePage({
   household,
   refreshKey,
-  onOpenEvent
+  onOpenEvent,
+  onNavigate
 }: {
   household: Household;
   refreshKey: number;
   onOpenEvent: (event: CalendarEvent) => void;
+  onNavigate: (target: Tab) => void;
 }) {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     const from = new Date();
@@ -39,13 +44,23 @@ export function HomePage({
         <p>{household.name}</p>
       </header>
 
+      <HomeAttention refreshKey={refreshKey} onNavigate={onNavigate} />
       <section className="section-block" aria-labelledby="upcoming-heading">
         <div className="section-title-row">
           <div>
             <span className="eyebrow">Today & ahead</span>
             <h2 id="upcoming-heading">Upcoming</h2>
           </div>
+          <button
+            type="button"
+            className="text-button pressable knowledge-toggle"
+            aria-expanded={searchOpen}
+            onClick={() => setSearchOpen((value) => !value)}
+          >
+            {searchOpen ? 'Close search' : 'Find information'}
+          </button>
         </div>
+        {searchOpen ? <HomeSearch onNavigate={onNavigate} onOpenEvent={onOpenEvent} /> : null}
         <div className="event-list">
           {events.length ? (
             events

@@ -1,13 +1,19 @@
-import type { HouseholdSearchResult, RequestContext } from '../domain';
+import { z } from 'zod';
+import { householdSearchTypes, type HouseholdSearchResult, type RequestContext } from '../domain';
 import type { CasaRepository } from '../repositories/casaRepository';
 import type { HouseholdService } from './householdService';
 import type { PeopleService } from './peopleService';
+import type { HomeRegistryService } from './homeRegistryService';
+import type { RotaService } from './rotaService';
 
-export interface HouseholdSearchInput {
-  query: string;
-  types?: Array<'household' | 'person' | 'calendar-event'>;
-  limit?: number;
-}
+export const householdSearchSchema = z
+  .object({
+    query: z.string().trim().min(1).max(160),
+    types: z.array(z.enum(householdSearchTypes)).max(householdSearchTypes.length).optional(),
+    limit: z.number().int().min(1).max(20).optional()
+  })
+  .strict();
+export type HouseholdSearchInput = z.infer<typeof householdSearchSchema>;
 
 function scoreText(query: string, value: string | null | undefined): number {
   if (!value) return 0;
@@ -19,71 +25,131 @@ function scoreText(query: string, value: string | null | undefined): number {
   return 0;
 }
 
+function scoreFields(query: string, fields: Array<string | null | undefined>): number {
+  const text = fields.filter(Boolean).join(' ').toLocaleLowerCase();
+  const words = query.toLocaleLowerCase().split(/\s+/);
+  return Math.max(
+    0,
+    ...fields.map((field) => scoreText(query, field)),
+    words.length > 1 && words.every((word) => text.includes(word)) ? 40 : 0
+  );
+}
+
 export class SearchService {
   constructor(
     private readonly repository: CasaRepository,
     private readonly household: HouseholdService,
-    private readonly people: PeopleService
+    private readonly people: PeopleService,
+    private readonly home: HomeRegistryService,
+    private readonly rota: RotaService
   ) {}
 
   async search(
     context: RequestContext,
     raw: HouseholdSearchInput
   ): Promise<HouseholdSearchResult[]> {
-    const query = raw.query.trim();
-    const limit = Math.min(Math.max(raw.limit ?? 10, 1), 20);
-    const allowed = new Set(
-      raw.types?.length ? raw.types : ['household', 'person', 'calendar-event']
-    );
+    const { query, types, limit = 10 } = householdSearchSchema.parse(raw);
+    const allowed = new Set(types?.length ? types : householdSearchTypes);
     const results: HouseholdSearchResult[] = [];
-
+    const add = (result: HouseholdSearchResult) => {
+      if (result.score > 0) results.push(result);
+    };
     if (allowed.has('household')) {
       const household = await this.household.get(context);
-      const score = scoreText(query, household.name);
-      if (score)
-        results.push({
-          type: 'household',
-          id: household.id,
-          title: household.name,
-          subtitle: 'Household',
-          score
-        });
+      add({
+        type: 'household',
+        id: household.id,
+        title: household.name,
+        subtitle: 'Household',
+        score: scoreText(query, household.name)
+      });
     }
-
     if (allowed.has('person')) {
-      const people = await this.people.list(context);
-      for (const person of people) {
-        const score = scoreText(query, person.displayName);
-        if (score)
-          results.push({
-            type: 'person',
-            id: person.id,
-            title: person.displayName,
-            subtitle: 'Person',
-            score
-          });
+      for (const person of await this.people.list(context)) {
+        add({
+          type: 'person',
+          id: person.id,
+          title: person.displayName,
+          subtitle: 'Person',
+          score: scoreText(query, person.displayName)
+        });
       }
     }
-
     if (allowed.has('calendar-event')) {
-      const events = await this.repository.searchEvents(context.householdId, query, limit);
-      for (const event of events) {
-        const score = Math.max(
-          scoreText(query, event.title),
-          Math.max(0, scoreText(query, event.note) - 15)
-        );
-        results.push({
+      for (const event of await this.repository.searchEvents(context.householdId, query, limit)) {
+        add({
           type: 'calendar-event',
           id: event.id,
           title: event.title,
           subtitle: event.startsAt.toISOString(),
-          score
+          score: Math.max(
+            scoreText(query, event.title),
+            Math.max(0, scoreText(query, event.note) - 15)
+          )
         });
       }
     }
-
+    if (allowed.has('rota-item')) {
+      for (const item of await this.rota.list(context, {})) {
+        const names = item.people.map((person) => person.displayName);
+        add({
+          type: 'rota-item',
+          id: item.id,
+          title: item.title,
+          subtitle: names.join(', ') || 'Rota responsibility',
+          score: scoreFields(query, [item.title, ...names])
+        });
+      }
+    }
+    if (allowed.has('home-profile') || allowed.has('service') || allowed.has('document')) {
+      const registry = await this.home.get(context);
+      const profile = registry.profile;
+      if (profile && allowed.has('home-profile')) {
+        // Only labels and provider names are searchable here; no reference numbers in result summaries.
+        add({
+          type: 'home-profile',
+          id: context.householdId,
+          title: 'Property',
+          subtitle: 'Home, council tax, mortgage and insurance',
+          score: scoreFields(query, [
+            'Property',
+            'Home',
+            'Council tax',
+            'Mortgage',
+            'Insurance',
+            profile.localAuthority,
+            profile.mortgageLender,
+            profile.insuranceProvider
+          ])
+        });
+      }
+      if (allowed.has('service')) {
+        for (const service of registry.services) {
+          add({
+            type: 'service',
+            id: service.id,
+            title: service.provider,
+            subtitle: [service.category, service.contractName].filter(Boolean).join(' · '),
+            score: scoreFields(query, [service.provider, service.category, service.contractName])
+          });
+        }
+      }
+      if (allowed.has('document')) {
+        for (const doc of registry.documents) {
+          add({
+            type: 'document',
+            id: doc.id,
+            title: doc.title,
+            subtitle: doc.documentType,
+            score: scoreFields(query, [doc.title, doc.documentType, ...doc.tags])
+          });
+        }
+      }
+    }
     return results
-      .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
+      .sort(
+        (a, b) => b.score - a.score || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)
+      )
       .slice(0, limit);
   }
 }

@@ -1,5 +1,7 @@
 import { z } from 'zod';
-import type { HouseholdRole, ToolExecutionContext } from '../domain';
+import { householdSearchTypes, type HouseholdRole, type ToolExecutionContext } from '../domain';
+import { householdSearchSchema } from '../services/searchService';
+import { attentionOutputSchema, buildHouseholdAttention } from '../services/attention';
 import {
   calendarCreateSchema,
   calendarDeleteSchema,
@@ -81,18 +83,11 @@ const rotaOutput = z.object({
   updatedAt: z.string()
 });
 
-const searchInput = z.object({
-  query: z.string().trim().min(1).max(160),
-  types: z
-    .array(z.enum(['household', 'person', 'calendar-event']))
-    .max(3)
-    .optional(),
-  limit: z.number().int().min(1).max(20).optional()
-});
+const searchInput = householdSearchSchema;
 
 const searchOutput = z.array(
   z.object({
-    type: z.enum(['household', 'person', 'calendar-event']),
+    type: z.enum(householdSearchTypes),
     id: z.string(),
     title: z.string(),
     subtitle: z.string().nullable(),
@@ -144,7 +139,7 @@ const tools: CasaTool[] = [
   defineTool({
     name: 'household.search',
     description:
-      'Search the authorized household across household details, people and calendar events.',
+      'Search authorized household details, people, calendar events, rota, property, services and document metadata by names, labels and tags. Read the matching source for full details.',
     inputSchema: searchInput,
     outputSchema: searchOutput,
     risk: 'read',
@@ -169,6 +164,26 @@ const tools: CasaTool[] = [
     roles: memberRoles,
     allowedSources: domainSources,
     execute: async (_input, context, services) => services.home.get(context)
+  }),
+  defineTool({
+    name: 'home.attention',
+    description:
+      'List recorded overdue and next-30-day mortgage, insurance, service renewals and document expiries, in household local dates. A read-only summary; never assume a renewal is completed.',
+    inputSchema: z.object({ limit: z.number().int().min(1).max(30).optional() }).strict(),
+    outputSchema: attentionOutputSchema,
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) =>
+      buildHouseholdAttention(
+        await services.home.get(context),
+        context.timezone,
+        new Date(),
+        input.limit ?? 20
+      )
   }),
   defineTool({
     name: 'home.update',

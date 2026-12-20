@@ -485,3 +485,49 @@ describe('MCP', () => {
     expect(JSON.stringify(payload)).toMatch(/invalid|validation|arguments/i);
   });
 });
+
+describe('household knowledge', () => {
+  it('finds shared records and recorded deadlines without leaking them to another household', async () => {
+    const owner = await signup('knowledge-owner@example.com');
+    await createHousehold(owner, 'Knowledge home');
+    const other = await signup('knowledge-other@example.com');
+    await createHousehold(other, 'Other home');
+    const created = await authed(owner, '/api/documents', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: 'Private travel document',
+        documentType: 'Passport',
+        tags: ['travel'],
+        expiryDate: '2020-01-01'
+      })
+    });
+    expect(created.status).toBe(201);
+    const searchRequest = { method: 'POST', body: JSON.stringify({ query: 'passport' }) };
+    const search = await authed(owner, '/api/household/search', searchRequest);
+    expect(search.status).toBe(200);
+    expect(await search.json()).toEqual([
+      expect.objectContaining({ title: 'Private travel document', type: 'document' })
+    ]);
+    expect(await (await authed(other, '/api/household/search', searchRequest)).json()).toEqual([]);
+    expect(
+      (
+        await authed(owner, '/api/household/search', {
+          method: 'POST',
+          body: JSON.stringify({ query: ' ' })
+        })
+      ).status
+    ).toBe(400);
+    expect((await call('/api/household/search', searchRequest)).status).toBe(401);
+    const due = await authed(owner, '/api/home/attention');
+    expect(due.status).toBe(200);
+    expect(await due.json()).toMatchObject({
+      total: 1,
+      items: [{ title: 'Private travel document', date: '2020-01-01', target: 'documents' }]
+    });
+    expect(await (await authed(other, '/api/home/attention')).json()).toMatchObject({
+      total: 0,
+      items: []
+    });
+    expect((await call('/api/home/attention')).status).toBe(401);
+  });
+});

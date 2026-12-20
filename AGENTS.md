@@ -53,3 +53,13 @@ Before considering user-facing work complete, ask:
 > Would a household member who did not build Casa understand what is happening, know what to do next, and trust that Casa has not done anything surprising?
 
 If not, the feature is not yet complete.
+
+## Repository delivery workflow
+
+Read `docs/chat-github-delivery.md` before working on repository delivery, CI, merge or deployment automation. Casa is GitHub-PR-only by owner direction (2026-12-19); the legacy Mac queue is disabled. Normal ChatGPT Chat uses isolated feature branches and PRs, with `validate-casa` and enforced branch rules as the merge gate; no direct pushes to `main`. Merge and auto-merge remain blocked until live protection and required checks are verified. Destructive, authentication/authorization, security, migration, production configuration and similarly high-risk PRs require explicit approval even when checks pass. Do not conflate repo code delivery with Casa Brain/MCP operations.
+
+## Household knowledge and attention
+
+- Keep `SearchService` household-scoped and reuse its input schema for HTTP and Brain. Send lookup text in a POST body, not URL query strings. Search summaries are labels, not reference numbers, raw notes or file contents. Opening a result may navigate to its source section rather than a specific registry record.
+- `buildHouseholdAttention` derives overdue and next-30-day dates from registry values in the household timezone; it must not invent due dates, write tasks or duplicate calendar events. Both the Home page and Brain consume the same service.
+- Preserve the production D1 migration gate for future shared tasks; do not automatically apply migrations to production.
