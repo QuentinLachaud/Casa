@@ -771,41 +771,67 @@ describe('shared household planner', () => {
 });
 
 describe('private document attachments', () => {
-  it('stores and downloads the exact bytes within the household without exposing contents to metadata or search, and requires a current version to remove',async()=>{
-    const owner=await signup('vault-owner@example.com');await createHousehold(owner,'Vault home');
-    const other=await signup('vault-other@example.com');await createHousehold(other,'Other vault');
-    const created=await authed(owner,'/api/documents',{method:'POST',body:JSON.stringify({title:'Insurance record',documentType:'Insurance'})});
+  it('stores and downloads the exact bytes within the household without exposing contents to metadata or search, and requires a current version to remove', async () => {
+    const owner = await signup('vault-owner@example.com');
+    await createHousehold(owner, 'Vault home');
+    const other = await signup('vault-other@example.com');
+    await createHousehold(other, 'Other vault');
+    const created = await authed(owner, '/api/documents', {
+      method: 'POST',
+      body: JSON.stringify({ title: 'Insurance record', documentType: 'Insurance' })
+    });
     expect(created.status).toBe(201);
-    const registry=await created.json() as {documents:Array<{id:string}>};
-    const id=registry.documents[0]!.id;
-    const path='/api/documents/'+id+'/file';
-    const body='Private household attachment test';
-    const headers={'Content-Type':'text/plain','X-Casa-Filename':encodeURIComponent('Record.txt')};
-    const write=(cookie:string,content=body,type='text/plain')=>authed(cookie,path,{method:'POST',headers:{...headers,'Content-Type':type},body:content});
+    const registry = (await created.json()) as { documents: Array<{ id: string }> };
+    const id = registry.documents[0]!.id;
+    const path = '/api/documents/' + id + '/file';
+    const body = 'Private household attachment test';
+    const headers = {
+      'Content-Type': 'text/plain',
+      'X-Casa-Filename': encodeURIComponent('Record.txt')
+    };
+    const write = (cookie: string, content = body, type = 'text/plain') =>
+      authed(cookie, path, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': type },
+        body: content
+      });
     expect((await write(other)).status).toBe(404);
     expect((await call(path)).status).toBe(401);
-    expect((await write(owner,'not a pdf','application/pdf')).status).toBe(400);
-    expect((await write(owner,'x'.repeat(768*1024+1))).status).toBe(400);
-    const upload=await write(owner);
+    expect((await write(owner, 'not a pdf', 'application/pdf')).status).toBe(400);
+    expect((await write(owner, 'x'.repeat(768 * 1024 + 1))).status).toBe(400);
+    const upload = await write(owner);
     expect(upload.status).toBe(201);
-    const meta=await upload.json() as {version:string;filename:string;sizeBytes:number};
-    expect(meta).toMatchObject({filename:'Record.txt',sizeBytes:body.length});
+    const meta = (await upload.json()) as { version: string; filename: string; sizeBytes: number };
+    expect(meta).toMatchObject({ filename: 'Record.txt', sizeBytes: body.length });
     expect(JSON.stringify(meta)).not.toContain(body);
     expect((await write(owner)).status).toBe(409);
-    expect((await authed(other,path)).status).toBe(404);
-    expect((await authed(other,path+'/info')).status).toBe(404);
-    const download=await authed(owner,path);
+    expect((await authed(other, path)).status).toBe(404);
+    expect((await authed(other, path + '/info')).status).toBe(404);
+    const download = await authed(owner, path);
     expect(download.status).toBe(200);
     expect(download.headers.get('Cache-Control')).toContain('no-store');
     expect(download.headers.get('Content-Disposition')).toContain('attachment');
     expect(download.headers.get('X-Content-Type-Options')).toBe('nosniff');
     expect(await download.text()).toBe(body);
-    const home=await (await authed(owner,'/api/home')).json();
-    expect(home).toMatchObject({documents:[{id,hasFile:true}]});
+    const home = await (await authed(owner, '/api/home')).json();
+    expect(home).toMatchObject({ documents: [{ id, hasFile: true }] });
     expect(JSON.stringify(home)).not.toContain(body);
-    expect((await authed(owner,path,{method:'DELETE',headers:{'If-Match':crypto.randomUUID()}})).status).toBe(409);
-    expect((await authed(other,path,{method:'DELETE',headers:{'If-Match':meta.version}})).status).toBe(404);
-    expect((await authed(owner,path,{method:'DELETE',headers:{'If-Match':meta.version}})).status).toBe(200);
-    expect((await authed(owner,path)).status).toBe(404);
+    expect(
+      (
+        await authed(owner, path, {
+          method: 'DELETE',
+          headers: { 'If-Match': crypto.randomUUID() }
+        })
+      ).status
+    ).toBe(409);
+    expect(
+      (await authed(other, path, { method: 'DELETE', headers: { 'If-Match': meta.version } }))
+        .status
+    ).toBe(404);
+    expect(
+      (await authed(owner, path, { method: 'DELETE', headers: { 'If-Match': meta.version } }))
+        .status
+    ).toBe(200);
+    expect((await authed(owner, path)).status).toBe(404);
   });
 });

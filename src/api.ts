@@ -83,9 +83,19 @@ export const api = {
     }),
   deleteService: (id: string) =>
     request<HomeRegistry>(`/api/home/services/${id}`, { method: 'DELETE' }),
-  documentFileInfo: (id: string) => request<AttachmentInfo|null>(`/api/documents/${id}/file/info`),
-  uploadDocumentFile: (id: string,file: File,mimeType: string) => request<AttachmentInfo>(`/api/documents/${id}/file`,{method:'POST',body:file,headers:{'Content-Type':mimeType,'X-Casa-Filename':encodeURIComponent(file.name)}}),
-  removeDocumentFile: (id:string,version:string) => request<{removed:boolean}>(`/api/documents/${id}/file`,{method:'DELETE',headers:{'If-Match':version}}),
+  documentFileInfo: (id: string) =>
+    request<AttachmentInfo | null>(`/api/documents/${id}/file/info`),
+  uploadDocumentFile: (id: string, file: File, mimeType: string) =>
+    request<AttachmentInfo>(`/api/documents/${id}/file`, {
+      method: 'POST',
+      body: file,
+      headers: { 'Content-Type': mimeType, 'X-Casa-Filename': encodeURIComponent(file.name) }
+    }),
+  removeDocumentFile: (id: string, version: string) =>
+    request<{ removed: boolean }>(`/api/documents/${id}/file`, {
+      method: 'DELETE',
+      headers: { 'If-Match': version }
+    }),
   createDocument: (data: Record<string, unknown>) =>
     request<HomeRegistry>('/api/documents', { method: 'POST', body: JSON.stringify(data) }),
   updateDocument: (id: string, data: Record<string, unknown>) =>

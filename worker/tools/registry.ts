@@ -547,8 +547,9 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'document.fileInfo',
-    description: 'Check whether one known household document has a private attachment and read its filename, size and upload date. Does not read or expose file bytes. Use household.search to resolve the document first; verified notes are available through home.get.',
-    inputSchema: z.object({documentId:z.string().uuid()}).strict(),
+    description:
+      'Check whether one known household document has a private attachment and read its filename, size and upload date. Does not read or expose file bytes. Use household.search to resolve the document first; verified notes are available through home.get.',
+    inputSchema: z.object({ documentId: z.string().uuid() }).strict(),
     outputSchema: attachmentInfoSchema.nullable(),
     risk: 'read',
     confirmation: 'never',
@@ -556,7 +557,8 @@ const tools: CasaTool[] = [
     mcpExposure: 'disabled',
     roles: memberRoles,
     allowedSources: ['assistant'],
-    execute: async (input,context,services)=>services.documentVault.info(context,input.documentId)
+    execute: async (input, context, services) =>
+      services.documentVault.info(context, input.documentId)
   }),
   defineTool({
     name: 'ui.navigate',
