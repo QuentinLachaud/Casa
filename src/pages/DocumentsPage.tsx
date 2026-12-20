@@ -1,4 +1,5 @@
-import { Plus } from 'lucide-react';
+import { Plus, Search, ChevronRight, FileText, Paperclip, Star } from 'lucide-react';
+import { RecordPreview, DateStatus } from '../components/RecordPreview';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { RegistrySheet } from '../components/RegistrySheet';
@@ -49,19 +50,51 @@ function draftFrom(document: HouseholdDocument): DocumentDraft {
 export function DocumentsPage({
   people,
   refreshKey,
-  onChanged
+  onChanged,
+  initialRecordId,
+  timezone
 }: {
   people: Person[];
   refreshKey: number;
   onChanged: () => void;
+  initialRecordId?: string;
+  timezone: string;
 }) {
   const [registry, setRegistry] = useState<HomeRegistry | null>(null);
   const [draft, setDraft] = useState<DocumentDraft | null>(null);
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState(false);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('');
+  const [previewId, setPreviewId] = useState<string | null>(initialRecordId ?? null);
+  const preview = registry?.documents.find((item) => item.id === previewId);
+  const categories = [
+    ...new Set(registry?.documents.map((item) => item.documentType) ?? [])
+  ].sort();
+  const filtered = (registry?.documents ?? []).filter(
+    (item) =>
+      (!category || item.documentType === category) &&
+      [
+        item.title,
+        item.documentType,
+        ...item.tags,
+        ...item.personIds.map((id) => people.find((person) => person.id === id)?.displayName ?? '')
+      ]
+        .join(' ')
+        .toLocaleLowerCase()
+        .includes(query.trim().toLocaleLowerCase())
+  );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [fileBusy, setFileBusy] = useState(false);
 
-  const load = async () => setRegistry(await api.home());
+  const load = async () => {
+    setLoadError(false);
+    try {
+      setRegistry(await api.home());
+    } catch {
+      setLoadError(true);
+    }
+  };
 
   useEffect(() => {
     void load();
@@ -111,11 +144,16 @@ export function DocumentsPage({
 
   const remove = async () => {
     if (!draft?.id) return;
-    await api.deleteDocument(draft.id);
-    setDraft(null);
-    setConfirmDelete(false);
-    await load();
-    onChanged();
+    try {
+      await api.deleteDocument(draft.id);
+      setDraft(null);
+      setPreviewId(null);
+      setConfirmDelete(false);
+      await load();
+      onChanged();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not delete record.');
+    }
   };
 
   return (
@@ -136,15 +174,54 @@ export function DocumentsPage({
       </header>
 
       <section className="settings-section registry-list-section">
-        {registry?.documents.length ? (
+        <div className="record-filters">
+          <label className="field-label">
+            <Search size={15} aria-hidden="true" /> Search documents
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search by name or type"
+            />
+          </label>
+          <label className="field-label">
+            Category
+            <select value={category} onChange={(event) => setCategory(event.target.value)}>
+              <option value="">All categories</option>
+              {categories.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {loadError ? (
+          <p role="alert" className="knowledge-error">
+            Could not load documents.{' '}
+            <button type="button" className="text-button pressable" onClick={() => void load()}>
+              Try again
+            </button>
+          </p>
+        ) : !registry ? (
+          <p role="status" className="quiet-empty">
+            Loading documents…
+          </p>
+        ) : registry.documents.length ? (
           <div className="registry-list">
-            {registry.documents.map((document) => (
+            {filtered.map((document) => (
               <button
                 className="registry-row registry-row-button pressable"
                 key={document.id}
                 type="button"
-                onClick={() => setDraft(draftFrom(document))}
+                onClick={() => setPreviewId(document.id)}
               >
+                <span className="semantic-icon">
+                  {document.important ? (
+                    <Star size={21} aria-hidden="true" />
+                  ) : (
+                    <FileText size={21} aria-hidden="true" />
+                  )}
+                </span>
                 <div>
                   <strong>{document.title}</strong>
                   <span>
@@ -158,12 +235,23 @@ export function DocumentsPage({
                     {document.important ? 'Important' : document.permanent ? 'Permanent' : ''}
                   </strong>
                   <span>
-                    {document.expiryDate ? `Expires ${document.expiryDate}` : 'No expiry'}
-                    {document.hasFile ? ' · File attached' : ''}
+                    <DateStatus
+                      date={document.expiryDate}
+                      label="Expires"
+                      empty="No expiry"
+                      timezone={timezone}
+                    />
+                    {document.hasFile ? (
+                      <span className="inline-symbol">
+                        <Paperclip size={13} aria-hidden="true" /> File attached
+                      </span>
+                    ) : null}
                   </span>
                 </div>
+                <ChevronRight className="record-chevron" size={17} aria-hidden="true" />
               </button>
             ))}
+            {!filtered.length ? <p className="quiet-empty">No matching records.</p> : null}
           </div>
         ) : (
           <div className="registry-empty">
@@ -180,9 +268,54 @@ export function DocumentsPage({
         )}
       </section>
 
+      {loadError ? null : registry && previewId && !preview && !draft ? (
+        <p className="quiet-empty">The selected record is no longer available.</p>
+      ) : null}
+      {preview && !draft ? (
+        <RecordPreview
+          title={preview.title}
+          icon={<FileText size={24} aria-hidden="true" />}
+          onClose={() => setPreviewId(null)}
+          onEdit={() => {
+            setDraft(draftFrom(preview));
+            setError('');
+          }}
+          details={[
+            ['Type', preview.documentType],
+            ['People', preview.personIds.map(personName).join(', ') || 'Household'],
+            ['Tags', preview.tags.join(', ') || 'None'],
+            ['Issued', preview.issueDate || 'Not recorded'],
+            [
+              'Expiry',
+              <DateStatus
+                key="expiry"
+                date={preview.expiryDate}
+                label="Expires"
+                empty="No expiry"
+                timezone={timezone}
+              />
+            ],
+            [
+              'Status',
+              preview.important ? 'Important' : preview.permanent ? 'Permanent' : 'Standard'
+            ]
+          ]}
+          notes={preview.notes}
+        >
+          {preview.hasFile ? (
+            <p className="inline-symbol">
+              <Paperclip size={17} aria-hidden="true" /> File attached · Edit record to manage or
+              download
+            </p>
+          ) : (
+            <p className="planner-detail">No file attached. Edit this record to add one.</p>
+          )}
+        </RecordPreview>
+      ) : null}
       {draft ? (
         <RegistrySheet
           title={draft.id ? 'Edit document' : 'Add document'}
+          busy={fileBusy}
           onClose={() => {
             if (!fileBusy) {
               setDraft(null);

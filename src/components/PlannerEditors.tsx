@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useSheetDismiss } from './Sheet';
 import type { PlannerTask, PlannerGroup, TaskCreate, GroupCreate } from '../../shared/planner';
 import type { Person, HouseholdDocument } from '../types';
 
@@ -30,6 +31,7 @@ export function TaskEditor({
   onSave: (data: TaskCreate) => Promise<void>;
   onCancel: () => void;
 }) {
+  const dismiss = useSheetDismiss(onCancel);
   const [title, setTitle] = useState(task?.title ?? '');
   const [notes, setNotes] = useState(task?.notes ?? '');
   const [assignee, setAssignee] = useState(task?.assigneeId ?? '');
@@ -162,7 +164,7 @@ export function TaskEditor({
         </p>
       ) : null}
       <div className="planner-actions">
-        <button type="button" className="text-button pressable" disabled={busy} onClick={onCancel}>
+        <button type="button" className="text-button pressable" disabled={busy} onClick={dismiss}>
           Cancel
         </button>
         <button className="small-primary pressable" disabled={busy || !title.trim()} type="submit">
@@ -188,6 +190,7 @@ export function GroupEditor({
   onSave: (value: GroupCreate) => Promise<void>;
   onCancel: () => void;
 }) {
+  const dismiss = useSheetDismiss(onCancel);
   const [title, setTitle] = useState(group?.title ?? '');
   const [category, setCategory] = useState(group?.category ?? '');
   const [notes, setNotes] = useState(group?.notes ?? '');
@@ -290,7 +293,7 @@ export function GroupEditor({
         </p>
       ) : null}
       <div className="planner-actions">
-        <button type="button" className="text-button pressable" disabled={busy} onClick={onCancel}>
+        <button type="button" className="text-button pressable" disabled={busy} onClick={dismiss}>
           Cancel
         </button>
         <button className="small-primary pressable" disabled={busy || !title.trim()} type="submit">

@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EventRow } from '../../src/components/EventRow';
 import { PersonDots } from '../../src/components/PersonDots';
 import { RotaBlock } from '../../src/components/RotaBlock';
@@ -17,10 +17,18 @@ const event = {
   updatedAt: '2026-09-23T08:00:00.000Z'
 };
 
+afterEach(cleanup);
+
 describe('accessible calendar presentation', () => {
   it('exposes person identity beyond color', () => {
     render(<PersonDots people={[person]} />);
     expect(screen.getByLabelText('Luca')).toBeInTheDocument();
+    expect(screen.getByText('L', { exact: true })).toBeVisible();
+  });
+
+  it('shows the calendar date on upcoming events', () => {
+    render(<EventRow event={event} showDate timezone="Europe/London" />);
+    expect(screen.getByText(/1 Oct/i)).toBeVisible();
   });
 
   it('renders an event as a keyboard-operable button', () => {

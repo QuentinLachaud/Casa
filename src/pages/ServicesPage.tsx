@@ -1,4 +1,5 @@
-import { Plus } from 'lucide-react';
+import { Plus, Search, ChevronRight, Wrench, Zap, Wifi, Droplets, Flame } from 'lucide-react';
+import { RecordPreview, DateStatus } from '../components/RecordPreview';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { RegistrySheet } from '../components/RegistrySheet';
@@ -50,17 +51,42 @@ function money(value: number | null) {
 
 export function ServicesPage({
   refreshKey,
-  onChanged
+  onChanged,
+  initialRecordId,
+  timezone
 }: {
   refreshKey: number;
   onChanged: () => void;
+  initialRecordId?: string;
+  timezone: string;
 }) {
   const [registry, setRegistry] = useState<HomeRegistry | null>(null);
   const [draft, setDraft] = useState<ServiceDraft | null>(null);
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState(false);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('');
+  const [previewId, setPreviewId] = useState<string | null>(initialRecordId ?? null);
+  const preview = registry?.services.find((item) => item.id === previewId);
+  const categories = [...new Set(registry?.services.map((item) => item.category) ?? [])].sort();
+  const filtered = (registry?.services ?? []).filter(
+    (item) =>
+      (!category || item.category === category) &&
+      [item.provider, item.category, item.contractName ?? '']
+        .join(' ')
+        .toLocaleLowerCase()
+        .includes(query.trim().toLocaleLowerCase())
+  );
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const load = async () => setRegistry(await api.home());
+  const load = async () => {
+    setLoadError(false);
+    try {
+      setRegistry(await api.home());
+    } catch {
+      setLoadError(true);
+    }
+  };
 
   useEffect(() => {
     void load();
@@ -93,11 +119,16 @@ export function ServicesPage({
 
   const remove = async () => {
     if (!draft?.id) return;
-    await api.deleteService(draft.id);
-    setDraft(null);
-    setConfirmDelete(false);
-    await load();
-    onChanged();
+    try {
+      await api.deleteService(draft.id);
+      setDraft(null);
+      setPreviewId(null);
+      setConfirmDelete(false);
+      await load();
+      onChanged();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not delete record.');
+    }
   };
 
   return (
@@ -118,15 +149,62 @@ export function ServicesPage({
       </header>
 
       <section className="settings-section registry-list-section">
-        {registry?.services.length ? (
+        <div className="record-filters">
+          <label className="field-label">
+            <Search size={15} aria-hidden="true" /> Search services
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search by name or type"
+            />
+          </label>
+          <label className="field-label">
+            Category
+            <select value={category} onChange={(event) => setCategory(event.target.value)}>
+              <option value="">All categories</option>
+              {categories.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {loadError ? (
+          <p role="alert" className="knowledge-error">
+            Could not load services.{' '}
+            <button type="button" className="text-button pressable" onClick={() => void load()}>
+              Try again
+            </button>
+          </p>
+        ) : !registry ? (
+          <p role="status" className="quiet-empty">
+            Loading services…
+          </p>
+        ) : registry.services.length ? (
           <div className="registry-list">
-            {registry.services.map((service) => (
+            {filtered.map((service) => (
               <button
                 className="registry-row registry-row-button pressable"
                 key={service.id}
                 type="button"
-                onClick={() => setDraft(draftFrom(service))}
+                onClick={() => setPreviewId(service.id)}
               >
+                <span className="semantic-icon">
+                  {service.category.toLowerCase().includes('energy') ||
+                  service.category.toLowerCase().includes('electric') ? (
+                    <Zap size={21} aria-hidden="true" />
+                  ) : service.category.toLowerCase().includes('broadband') ||
+                    service.category.toLowerCase().includes('internet') ? (
+                    <Wifi size={21} aria-hidden="true" />
+                  ) : service.category.toLowerCase().includes('water') ? (
+                    <Droplets size={21} aria-hidden="true" />
+                  ) : service.category.toLowerCase().includes('gas') ? (
+                    <Flame size={21} aria-hidden="true" />
+                  ) : (
+                    <Wrench size={21} aria-hidden="true" />
+                  )}
+                </span>
                 <div>
                   <strong>{service.provider}</strong>
                   <span>
@@ -135,14 +213,24 @@ export function ServicesPage({
                 </div>
                 <div className="registry-row-meta">
                   {money(service.amountPence) ? (
-                    <strong>{money(service.amountPence)}</strong>
+                    <strong>
+                      {money(service.amountPence)}
+                      {service.frequency ? ' / ' + service.frequency : ''}
+                    </strong>
                   ) : null}
                   <span>
-                    {service.renewalDate ? `Renews ${service.renewalDate}` : 'No renewal date'}
+                    <DateStatus
+                      date={service.renewalDate}
+                      label="Renews"
+                      empty="No renewal date"
+                      timezone={timezone}
+                    />
                   </span>
                 </div>
+                <ChevronRight className="record-chevron" size={17} aria-hidden="true" />
               </button>
             ))}
+            {!filtered.length ? <p className="quiet-empty">No matching records.</p> : null}
           </div>
         ) : (
           <div className="registry-empty">
@@ -162,6 +250,43 @@ export function ServicesPage({
         )}
       </section>
 
+      {loadError ? null : registry && previewId && !preview && !draft ? (
+        <p className="quiet-empty">The selected record is no longer available.</p>
+      ) : null}
+      {preview && !draft ? (
+        <RecordPreview
+          title={preview.provider}
+          icon={<Wrench size={24} aria-hidden="true" />}
+          onClose={() => setPreviewId(null)}
+          onEdit={() => {
+            setDraft(draftFrom(preview));
+            setError('');
+          }}
+          details={[
+            ['Category', preview.category],
+            ['Contract', preview.contractName || 'Not recorded'],
+            [
+              'Payment',
+              preview.amountPence === null
+                ? 'Not recorded'
+                : money(preview.amountPence) +
+                  (preview.frequency ? ' / ' + preview.frequency : ' (frequency not recorded)')
+            ],
+            [
+              'Renewal',
+              <DateStatus
+                key="renewal"
+                date={preview.renewalDate}
+                label="Renews"
+                empty="No renewal date"
+                timezone={timezone}
+              />
+            ],
+            ['Account reference', preview.accountRef || 'Not recorded']
+          ]}
+          notes={preview.notes}
+        />
+      ) : null}
       {draft ? (
         <RegistrySheet
           title={draft.id ? 'Edit service' : 'Add service'}

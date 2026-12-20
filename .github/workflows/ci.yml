@@ -47,9 +47,15 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
 
       - name: Verify household knowledge browser journey
-        run: npm run test:e2e -- --grep "household knowledge finds records|household planner shares|private attachment can be uploaded"
+        run: npm run test:e2e -- --grep "household knowledge finds records|household planner shares|private attachment can be uploaded|household-first navigation"
 
       - name: Verify production tool install without lifecycle scripts (local only)
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npx --no-install wrangler d1 migrations apply casa --local --persist-to "$RUNNER_TEMP/casa-migration-preflight"
+
+      - name: Exact formatter diagnostics for UX changes
+        if: failure()
+        run: |
+          npx --no-install prettier --write src shared worker/domain.ts tests/unit/components.test.tsx tests/e2e/casa.spec.ts docs/ux-refinement.md AGENTS.md .github/workflows/ci.yml
+          git diff --no-color

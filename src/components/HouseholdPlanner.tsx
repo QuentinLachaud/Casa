@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Check, Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw, Flag, Package, ChevronDown, ChevronRight } from 'lucide-react';
+import { TaskRow } from './TaskRow';
+import { Sheet } from './Sheet';
 import { api } from '../api';
 import type {
   PlannerSnapshot,
@@ -9,18 +11,17 @@ import type {
   TaskState,
   GroupCreate
 } from '../../shared/planner';
-import { shiftDate } from '../../shared/planner';
 import type { Person, HouseholdSearchResult, HouseholdDocument } from '../types';
 import { TaskEditor, GroupEditor } from './PlannerEditors';
 import { PlannerSchedulePanel } from './PlannerSchedule';
 import { PlannerMoney, pounds } from './PlannerMoney';
 
 const panels = [
-  { id: 'today', label: 'Today' },
+  { id: 'today', label: 'Tasks' },
   { id: 'shopping', label: 'Shopping' },
   { id: 'plans', label: 'Plans' },
   { id: 'assets', label: 'Assets' },
-  { id: 'schedule', label: 'Schedule' },
+  { id: 'schedule', label: 'Agenda' },
   { id: 'money', label: 'Money' }
 ] as const;
 type Panel = (typeof panels)[number]['id'];
@@ -37,15 +38,16 @@ export function HouseholdPlanner({
   currentUserId,
   refreshKey,
   onChanged,
-  selection
+  selection,
+  panel
 }: {
   people: Person[];
   currentUserId: string;
   refreshKey: number;
   onChanged: () => void;
   selection: HouseholdSearchResult | null;
+  panel: Panel;
 }) {
-  const [panel, setPanel] = useState<Panel>('today');
   const [data, setData] = useState<PlannerSnapshot | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
@@ -115,23 +117,12 @@ export function HouseholdPlanner({
     setMine(false);
     setQuery('');
     if (task) {
-      setPanel(task.kind === 'shopping' ? 'shopping' : 'today');
       setFilter(task.archived ? 'archived' : task.status === 'done' ? 'done' : 'open');
       if (!task.archived) setTaskForm({ kind: task.kind, task });
     } else if (group) {
-      setPanel(group.kind === 'plan' ? 'plans' : 'assets');
       setShowArchivedGroups(group.archived);
       setOpenGroup(group.id);
     } else {
-      setPanel(
-        selection.type === 'shopping'
-          ? 'shopping'
-          : selection.type === 'plan'
-            ? 'plans'
-            : selection.type === 'asset'
-              ? 'assets'
-              : 'today'
-      );
       setError('The matching record is outside the current list. Refresh or search again.');
     }
     container.current?.scrollIntoView({ block: 'start' });
@@ -236,8 +227,6 @@ export function HouseholdPlanner({
       setOpenGroup(null);
     }).catch(() => undefined);
   };
-  const personName = (id: string | null) =>
-    people.find((person) => person.id === id)?.displayName ?? 'Anyone';
   const groupName = (id: string | null) => data?.groups.find((group) => group.id === id)?.title;
   const ownIds = new Set(
     people.filter((person) => person.linkedUserId === currentUserId).map((person) => person.id)
@@ -270,120 +259,26 @@ export function HouseholdPlanner({
         a.title.localeCompare(b.title)
     );
   const editing = Boolean(taskForm || groupForm);
-  const row = (task: PlannerTask) => {
-    const repeatFuture =
-      task.repeatRule !== 'none' && task.dueDate !== null && task.dueDate > (data?.today ?? '');
-    return (
-      <div
-        key={task.id}
-        className={'planner-row' + (selection?.id === task.id ? ' planner-selected' : '')}
-      >
-        <div className="planner-row-main">
-          <strong className={task.status === 'done' ? 'planner-done' : undefined}>
-            {task.title}
-          </strong>
-          <span className="planner-detail">
-            {[
-              task.quantity,
-              task.assigneeId ? personName(task.assigneeId) : 'Anyone',
-              groupName(task.groupId),
-              task.dueDate ? 'Due ' + task.dueDate : null,
-              task.repeatRule !== 'none' ? task.repeatRule : null,
-              task.costPence !== null ? pounds(task.costPence) : null
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </span>
-          {task.notes ? <span className="planner-detail">{task.notes}</span> : null}
-          {task.archived ? (
-            <span className="planner-detail">Archived</span>
-          ) : task.status === 'done' ? (
-            <span className="planner-detail">Completed</span>
-          ) : task.dueDate && task.dueDate < (data?.today ?? '') ? (
-            <span className="planner-warning">Overdue</span>
-          ) : null}
-          {task.repeatRule !== 'none' && task.lastCompletedAt ? (
-            <span className="planner-detail">
-              Last completed {task.lastCompletedAt.slice(0, 10)}
-            </span>
-          ) : null}
-        </div>
-        <div className="planner-actions">
-          {task.archived ? (
-            <button
-              type="button"
-              className="text-button pressable"
-              disabled={busy || editing}
-              aria-label={'Restore ' + task.title}
-              onClick={() => stateTask(task, 'restore')}
-            >
-              Restore
-            </button>
-          ) : (
-            <>
-              {task.status === 'done' ? (
-                <button
-                  type="button"
-                  className="text-button pressable"
-                  disabled={busy || editing}
-                  aria-label={'Reopen ' + task.title}
-                  onClick={() => stateTask(task, 'reopen')}
-                >
-                  Reopen
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="small-primary pressable planner-action-button"
-                  disabled={busy || editing || repeatFuture}
-                  aria-label={'Complete ' + task.title}
-                  onClick={() => stateTask(task, 'complete')}
-                >
-                  <Check size={16} aria-hidden="true" />
-                </button>
-              )}
-              {task.previousDueDate ? (
-                <button
-                  type="button"
-                  className="text-button pressable"
-                  disabled={busy || editing}
-                  aria-label={'Undo last completion of ' + task.title}
-                  onClick={() => stateTask(task, 'reopen')}
-                >
-                  Undo last
-                </button>
-              ) : null}
-              <button
-                type="button"
-                className="text-button pressable"
-                disabled={busy || editing}
-                aria-label={'Edit ' + task.title}
-                onClick={() => setTaskForm({ kind: task.kind, task })}
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                className="text-button pressable"
-                disabled={busy || editing}
-                aria-label={'Archive ' + task.title}
-                onClick={() => stateTask(task, 'archive')}
-              >
-                Archive
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-    );
-  };
+  const row = (task: PlannerTask) => (
+    <TaskRow
+      key={task.id}
+      task={task}
+      today={data?.today ?? ''}
+      person={people.find((person) => person.id === task.assigneeId)}
+      group={groupName(task.groupId)}
+      disabled={busy || editing}
+      selected={selection?.id === task.id}
+      onEdit={() => setTaskForm({ kind: task.kind, task })}
+      onState={(action) => stateTask(task, action)}
+    />
+  );
 
   return (
     <section ref={container} className="planner" aria-labelledby="planner-heading">
       <div className="planner-heading">
         <div>
           <span className="eyebrow">Shared with your household</span>
-          <h2 id="planner-heading">Household planner</h2>
+          <h1 id="planner-heading">{panels.find((item) => item.id === panel)?.label}</h1>
         </div>
         <button
           type="button"
@@ -394,27 +289,6 @@ export function HouseholdPlanner({
         >
           <RefreshCw size={18} />
         </button>
-      </div>
-      <div className="planner-tabs" role="group" aria-label="Planner sections">
-        {panels.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="planner-tab pressable"
-            aria-pressed={panel === item.id}
-            disabled={busy || editing}
-            onClick={() => {
-              setPanel(item.id);
-              setQuick('');
-              setQuery('');
-              setFilter('open');
-              setMine(false);
-              setOpenGroup(null);
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
       </div>
       {error ? (
         <p className="planner-error" role="alert">
@@ -540,71 +414,12 @@ export function HouseholdPlanner({
                   </p>
                 )}
               </div>
-              {panel === 'today' ? (
-                <>
-                  <PlannerSchedulePanel
-                    today={data.today}
-                    people={people}
-                    refreshKey={refreshKey + reload}
-                    onChanged={onChanged}
-                    compact
-                  />
-                  <section className="planner-subsection">
-                    <h3>Upcoming plans and warranties</h3>
-                    {data.groups
-                      .filter(
-                        (group) =>
-                          !group.archived &&
-                          Boolean(
-                            (group.targetDate ?? group.warrantyDate) &&
-                            (group.targetDate ?? group.warrantyDate)! <= shiftDate(data.today, 30)
-                          )
-                      )
-                      .slice(0, 5)
-                      .map((group) => (
-                        <div className="planner-row" key={group.id}>
-                          <div className="planner-row-main">
-                            <strong>{group.title}</strong>
-                            <span className="planner-detail">
-                              {group.kind === 'plan' ? 'Target' : 'Warranty'}{' '}
-                              {group.targetDate ?? group.warrantyDate}
-                            </span>
-                          </div>
-                          <button
-                            className="text-button pressable"
-                            type="button"
-                            disabled={busy || editing}
-                            onClick={() => {
-                              setPanel(group.kind === 'plan' ? 'plans' : 'assets');
-                              setOpenGroup(group.id);
-                              setShowArchivedGroups(false);
-                            }}
-                          >
-                            Review
-                          </button>
-                        </div>
-                      ))}
-                    {!data.groups.some(
-                      (group) =>
-                        !group.archived &&
-                        Boolean(
-                          (group.targetDate ?? group.warrantyDate) &&
-                          (group.targetDate ?? group.warrantyDate)! <= shiftDate(data.today, 30)
-                        )
-                    ) ? (
-                      <p className="planner-empty">
-                        No recorded plan targets or warranty dates due in the next 30 days.
-                      </p>
-                    ) : null}
-                  </section>
-                </>
-              ) : null}
             </>
           ) : null}
           {panel === 'plans' || panel === 'assets' ? (
             <>
               <div className="planner-heading">
-                <h3>{panel === 'plans' ? 'Life-event plans' : 'Home assets'}</h3>
+                <h2>{panel === 'plans' ? 'Life-event plans' : 'Home assets'}</h2>
                 <button
                   type="button"
                   className="small-primary pressable"
@@ -662,7 +477,14 @@ export function HouseholdPlanner({
                       >
                         <div className="planner-heading">
                           <div className="planner-row-main">
-                            <h4>{group.title}</h4>
+                            <h3 className="icon-heading">
+                              {group.kind === 'plan' ? (
+                                <Flag size={20} aria-hidden="true" />
+                              ) : (
+                                <Package size={20} aria-hidden="true" />
+                              )}
+                              {group.title}
+                            </h3>
                             <span className="planner-detail">
                               {[
                                 group.category,
@@ -681,7 +503,15 @@ export function HouseholdPlanner({
                             disabled={busy || editing}
                             onClick={() => setOpenGroup(expanded ? null : group.id)}
                           >
-                            {expanded ? 'Close' : 'View'}
+                            {expanded ? (
+                              <>
+                                <ChevronDown size={16} aria-hidden="true" /> Close
+                              </>
+                            ) : (
+                              <>
+                                <ChevronRight size={16} aria-hidden="true" /> View
+                              </>
+                            )}
                           </button>
                         </div>
                         {group.kind === 'plan' ? (
@@ -793,28 +623,56 @@ export function HouseholdPlanner({
             />
           ) : null}
           {taskForm ? (
-            <TaskEditor
-              key={taskForm.task?.id ?? 'new-' + taskForm.kind + '-' + (taskForm.groupId ?? '')}
-              task={taskForm.task}
-              kind={taskForm.kind}
-              defaultGroupId={taskForm.groupId}
-              people={people}
-              groups={data.groups}
+            <Sheet
+              title={
+                taskForm.task
+                  ? 'Edit task'
+                  : taskForm.kind === 'shopping'
+                    ? 'Add shopping item'
+                    : taskForm.kind === 'maintenance'
+                      ? 'Add maintenance'
+                      : 'Add task'
+              }
               busy={busy}
-              onSave={saveTask}
-              onCancel={() => setTaskForm(null)}
-            />
+              onClose={() => setTaskForm(null)}
+              registry
+            >
+              <TaskEditor
+                key={taskForm.task?.id ?? 'new-' + taskForm.kind + '-' + (taskForm.groupId ?? '')}
+                task={taskForm.task}
+                kind={taskForm.kind}
+                defaultGroupId={taskForm.groupId}
+                people={people}
+                groups={data.groups}
+                busy={busy}
+                onSave={saveTask}
+                onCancel={() => setTaskForm(null)}
+              />
+            </Sheet>
           ) : null}
           {groupForm ? (
-            <GroupEditor
-              key={groupForm.group?.id ?? 'new-' + groupForm.kind}
-              group={groupForm.group}
-              kind={groupForm.kind}
-              documents={documents}
+            <Sheet
+              title={
+                groupForm.group
+                  ? 'Edit record'
+                  : groupForm.kind === 'plan'
+                    ? 'New plan'
+                    : 'New asset'
+              }
               busy={busy}
-              onSave={saveGroup}
-              onCancel={() => setGroupForm(null)}
-            />
+              onClose={() => setGroupForm(null)}
+              registry
+            >
+              <GroupEditor
+                key={groupForm.group?.id ?? 'new-' + groupForm.kind}
+                group={groupForm.group}
+                kind={groupForm.kind}
+                documents={documents}
+                busy={busy}
+                onSave={saveGroup}
+                onCancel={() => setGroupForm(null)}
+              />
+            </Sheet>
           ) : null}
         </>
       ) : null}
