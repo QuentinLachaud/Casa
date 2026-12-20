@@ -47,7 +47,7 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
 
       - name: Verify household knowledge browser journey
-        run: npm run test:e2e -- --grep "household knowledge finds records"
+        run: npm run test:e2e -- --grep "household knowledge finds records|household planner shares|private attachment can be uploaded"
 
       - name: Verify production tool install without lifecycle scripts (local only)
         run: |

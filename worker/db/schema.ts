@@ -1,5 +1,6 @@
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
+  check,
   index,
   integer,
   primaryKey,
@@ -420,6 +421,162 @@ export const calendarSyncMappings = sqliteTable(
   ]
 );
 
+export const plannerGroups = sqliteTable(
+  'planner_groups',
+  {
+    id: text('id').primaryKey().notNull(),
+    householdId: text('household_id')
+      .notNull()
+      .references(() => households.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: ['plan', 'asset'] }).notNull(),
+    title: text('title').notNull(),
+    category: text('category'),
+    notes: text('notes'),
+    targetDate: text('target_date'),
+    purchaseDate: text('purchase_date'),
+    warrantyDate: text('warranty_date'),
+    documentId: text('document_id').references(() => householdDocuments.id, {
+      onDelete: 'set null'
+    }),
+    archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+    revision: integer('revision').notNull().default(1),
+    updatedAt: text('updated_at').notNull()
+  },
+  (t) => [
+    index('planner_groups_household_idx').on(t.householdId, t.kind, t.archived),
+    check('planner_groups_kind_check', sql`${t.kind} IN ('plan','asset')`),
+    check('planner_groups_title_check', sql`length(trim(${t.title})) BETWEEN 1 AND 160`),
+    check('planner_groups_archive_check', sql`${t.archived} IN (0,1)`),
+    check('planner_groups_revision_check', sql`${t.revision} > 0`),
+    check(
+      'planner_groups_date_check',
+      sql`(${t.kind} = 'plan' AND ${t.purchaseDate} IS NULL AND ${t.warrantyDate} IS NULL) OR (${t.kind} = 'asset' AND ${t.targetDate} IS NULL)`
+    )
+  ]
+);
+
+export const plannerTasks = sqliteTable(
+  'planner_tasks',
+  {
+    id: text('id').primaryKey().notNull(),
+    householdId: text('household_id')
+      .notNull()
+      .references(() => households.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: ['task', 'shopping', 'maintenance'] }).notNull(),
+    title: text('title').notNull(),
+    notes: text('notes'),
+    assigneeId: text('assignee_id').references(() => people.id, { onDelete: 'set null' }),
+    groupId: text('group_id').references(() => plannerGroups.id, { onDelete: 'set null' }),
+    dueDate: text('due_date'),
+    repeatRule: text('repeat_rule', { enum: ['none', 'daily', 'weekly'] })
+      .notNull()
+      .default('none'),
+    quantity: text('quantity'),
+    costPence: integer('cost_pence'),
+    status: text('status', { enum: ['open', 'done'] })
+      .notNull()
+      .default('open'),
+    archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+    lastCompletedAt: text('last_completed_at'),
+    previousDueDate: text('previous_due_date'),
+    revision: integer('revision').notNull().default(1),
+    updatedAt: text('updated_at').notNull()
+  },
+  (t) => [
+    index('planner_tasks_household_idx').on(t.householdId, t.archived, t.status, t.dueDate),
+    index('planner_tasks_group_idx').on(t.groupId),
+    check('planner_tasks_kind_check', sql`${t.kind} IN ('task','shopping','maintenance')`),
+    check('planner_tasks_title_check', sql`length(trim(${t.title})) BETWEEN 1 AND 160`),
+    check('planner_tasks_repeat_check', sql`${t.repeatRule} IN ('none','daily','weekly')`),
+    check('planner_tasks_cost_check', sql`${t.costPence} BETWEEN 0 AND 1000000000`),
+    check('planner_tasks_status_check', sql`${t.status} IN ('open','done')`),
+    check('planner_tasks_archive_check', sql`${t.archived} IN (0,1)`),
+    check('planner_tasks_revision_check', sql`${t.revision} > 0`),
+    check(
+      'planner_tasks_repeat_date_check',
+      sql`${t.repeatRule} = 'none' OR (${t.dueDate} IS NOT NULL AND ${t.kind} <> 'shopping')`
+    ),
+    check(
+      'planner_tasks_kind_cost_check',
+      sql`${t.kind} = 'maintenance' OR ${t.costPence} IS NULL`
+    ),
+    check('planner_tasks_quantity_check', sql`${t.kind} = 'shopping' OR ${t.quantity} IS NULL`)
+  ]
+);
+
+export const plannerBudget = sqliteTable(
+  'planner_budget',
+  {
+    householdId: text('household_id')
+      .primaryKey()
+      .notNull()
+      .references(() => households.id, { onDelete: 'cascade' }),
+    monthlyLimitPence: integer('monthly_limit_pence'),
+    revision: integer('revision').notNull().default(1)
+  },
+  (t) => [
+    check('planner_budget_limit_check', sql`${t.monthlyLimitPence} BETWEEN 0 AND 1000000000`),
+    check('planner_budget_revision_check', sql`${t.revision} > 0`)
+  ]
+);
+
+export const plannerRotaExceptions = sqliteTable(
+  'planner_rota_exceptions',
+  {
+    householdId: text('household_id')
+      .notNull()
+      .references(() => households.id, { onDelete: 'cascade' }),
+    rotaItemId: text('rota_item_id')
+      .notNull()
+      .references(() => rotaItems.id, { onDelete: 'cascade' }),
+    occurrenceDate: text('occurrence_date').notNull(),
+    mode: text('mode', { enum: ['normal', 'skip', 'handover'] }).notNull(),
+    personId: text('person_id').references(() => people.id, { onDelete: 'cascade' }),
+    note: text('note'),
+    revision: integer('revision').notNull().default(1)
+  },
+  (t) => [
+    primaryKey({ columns: [t.householdId, t.rotaItemId, t.occurrenceDate] }),
+    check('planner_exceptions_mode_check', sql`${t.mode} IN ('normal','skip','handover')`),
+    check('planner_exceptions_revision_check', sql`${t.revision} > 0`),
+    check(
+      'planner_exceptions_person_check',
+      sql`(${t.mode} IN ('normal','skip') AND ${t.personId} IS NULL) OR (${t.mode} = 'handover' AND ${t.personId} IS NOT NULL)`
+    )
+  ]
+);
+
+export const documentAttachments = sqliteTable(
+  'document_attachments',
+  {
+    documentId: text('document_id')
+      .primaryKey()
+      .notNull()
+      .references(() => householdDocuments.id, { onDelete: 'cascade' }),
+    householdId: text('household_id')
+      .notNull()
+      .references(() => households.id, { onDelete: 'cascade' }),
+    filename: text('filename').notNull(),
+    mimeType: text('mime_type', {
+      enum: ['application/pdf', 'image/png', 'image/jpeg', 'text/plain']
+    }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    contentBase64: text('content_base64').notNull(),
+    version: text('version').notNull(),
+    uploadedAt: text('uploaded_at').notNull()
+  },
+  (t) => [
+    index('document_attachments_household_idx').on(t.householdId),
+    check('document_attachment_filename_check', sql`length(${t.filename}) BETWEEN 1 AND 180`),
+    check(
+      'document_attachment_mime_check',
+      sql`${t.mimeType} IN ('application/pdf','image/png','image/jpeg','text/plain')`
+    ),
+    check('document_attachment_size_check', sql`${t.sizeBytes} BETWEEN 1 AND 786432`),
+    check('document_attachment_content_check', sql`length(${t.contentBase64}) <= 1048576`)
+  ]
+);
+
 export const membershipRelations = relations(householdMemberships, ({ one }) => ({
   household: one(households, {
     fields: [householdMemberships.householdId],
@@ -446,5 +603,10 @@ export const schema = {
   householdDocuments,
   derivedEventSources,
   calendarPreferences,
-  calendarSyncMappings
+  calendarSyncMappings,
+  plannerGroups,
+  plannerTasks,
+  plannerBudget,
+  plannerRotaExceptions,
+  documentAttachments
 };

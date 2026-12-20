@@ -10,7 +10,7 @@ const origin = 'http://localhost';
 async function call(path: string, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
   headers.set('Origin', origin);
-  if (init.body) headers.set('Content-Type', 'application/json');
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   return app.request(path, { ...init, headers }, env);
 }
 
@@ -529,5 +529,310 @@ describe('household knowledge', () => {
       items: []
     });
     expect((await call('/api/home/attention')).status).toBe(401);
+  });
+});
+
+describe('shared household planner', () => {
+  it('persists records and completion, rejecting cross-household links and stale revisions', async () => {
+    const owner = await signup('planner-owner@example.com');
+    await createHousehold(owner, 'Planner home');
+    const other = await signup('planner-other@example.com');
+    await createHousehold(other, 'Other home');
+    const foreign = (await (await authed(other, '/api/session')).json()) as {
+      people: Array<{ id: string }>;
+    };
+    const write = (path: string, value: unknown, cookie = owner, method = 'POST') =>
+      authed(cookie, path, { method, body: JSON.stringify(value) });
+    const planResponse = await write('/api/planner/groups', {
+      kind: 'plan',
+      title: 'Holiday',
+      targetDate: '2027-05-01'
+    });
+    expect(planResponse.status).toBe(201);
+    const plan = (await planResponse.json()) as { id: string };
+    expect(
+      (
+        await write('/api/planner/tasks', {
+          kind: 'task',
+          title: 'Invalid',
+          assigneeId: foreign.people[0]!.id
+        })
+      ).status
+    ).toBe(400);
+    expect(
+      (
+        await write(
+          '/api/planner/tasks',
+          { kind: 'task', title: 'Foreign', groupId: plan.id },
+          other
+        )
+      ).status
+    ).toBe(404);
+    expect(
+      (
+        await write('/api/planner/tasks', {
+          kind: 'shopping',
+          title: 'Invalid',
+          repeatRule: 'daily',
+          dueDate: '2026-12-20'
+        })
+      ).status
+    ).toBe(400);
+    const response = await write('/api/planner/tasks', {
+      kind: 'task',
+      title: 'Book hotel',
+      groupId: plan.id,
+      dueDate: '2027-04-01'
+    });
+    expect(response.status).toBe(201);
+    const task = (await response.json()) as { id: string; revision: number };
+    expect(
+      (
+        await write(
+          '/api/planner/tasks',
+          { id: task.id, revision: 1, changes: { title: 'Book family hotel' } },
+          owner,
+          'PATCH'
+        )
+      ).status
+    ).toBe(200);
+    expect(
+      (
+        await write(
+          '/api/planner/tasks',
+          { id: task.id, revision: 1, changes: { title: 'Stale' } },
+          owner,
+          'PATCH'
+        )
+      ).status
+    ).toBe(409);
+    expect(
+      (
+        await write(
+          '/api/planner/task-state',
+          { id: task.id, revision: 2, action: 'complete' },
+          other
+        )
+      ).status
+    ).toBe(404);
+    expect(
+      await (
+        await write('/api/planner/task-state', { id: task.id, revision: 2, action: 'complete' })
+      ).json()
+    ).toMatchObject({ status: 'done', revision: 3 });
+    expect(
+      (await write('/api/planner/task-state', { id: task.id, revision: 3, action: 'reopen' }))
+        .status
+    ).toBe(200);
+    expect(
+      (await write('/api/planner/task-state', { id: task.id, revision: 4, action: 'archive' }))
+        .status
+    ).toBe(200);
+    expect(
+      (await write('/api/planner/task-state', { id: task.id, revision: 5, action: 'restore' }))
+        .status
+    ).toBe(200);
+    const repeat = (await (
+      await write('/api/planner/tasks', {
+        kind: 'maintenance',
+        title: 'Boiler check',
+        dueDate: '2020-01-01',
+        repeatRule: 'weekly',
+        costPence: 12500
+      })
+    ).json()) as { id: string };
+    const complete = await write('/api/planner/task-state', {
+      id: repeat.id,
+      revision: 1,
+      action: 'complete'
+    });
+    expect(complete.status).toBe(200);
+    expect(await complete.json()).toMatchObject({
+      status: 'open',
+      revision: 2,
+      previousDueDate: '2020-01-01'
+    });
+    expect(
+      (await write('/api/planner/task-state', { id: repeat.id, revision: 1, action: 'complete' }))
+        .status
+    ).toBe(409);
+    expect(
+      (await write('/api/planner/task-state', { id: repeat.id, revision: 2, action: 'complete' }))
+        .status
+    ).toBe(400);
+    expect(
+      await (
+        await write('/api/planner/task-state', { id: repeat.id, revision: 2, action: 'reopen' })
+      ).json()
+    ).toMatchObject({ dueDate: '2020-01-01', previousDueDate: null });
+    expect(
+      (
+        await write('/api/planner/tasks', {
+          kind: 'shopping',
+          title: 'Milk',
+          quantity: '2 bottles'
+        })
+      ).status
+    ).toBe(201);
+    expect(
+      await (
+        await write('/api/planner/budget', { monthlyLimitPence: 100000, revision: 0 }, owner, 'PUT')
+      ).json()
+    ).toMatchObject({ monthlyLimitPence: 100000, revision: 1 });
+    expect(
+      (await write('/api/planner/budget', { monthlyLimitPence: 200000, revision: 0 }, owner, 'PUT'))
+        .status
+    ).toBe(409);
+    expect(await (await write('/api/household/search', { query: 'family hotel' })).json()).toEqual([
+      expect.objectContaining({ id: task.id, type: 'task', title: 'Book family hotel' })
+    ]);
+    expect(await (await authed(other, '/api/planner')).json()).toMatchObject({
+      tasks: [],
+      groups: [],
+      budget: { monthlyLimitPence: null, revision: 0 }
+    });
+    expect((await call('/api/planner')).status).toBe(401);
+  });
+  it('keeps dated handovers separate from weekly rota and detects overnight overlaps', async () => {
+    const owner = await signup('schedule-owner@example.com');
+    await createHousehold(owner, 'Schedule home');
+    const session = (await (await authed(owner, '/api/session')).json()) as {
+      people: Array<{ id: string }>;
+    };
+    const personId = session.people[0]!.id;
+    const person = (await (
+      await authed(owner, '/api/people', {
+        method: 'POST',
+        body: JSON.stringify({ displayName: 'Second person', color: '#5B7CFA' })
+      })
+    ).json()) as { id: string };
+    const create = async (
+      title: string,
+      startMinute: number,
+      durationMinutes: number,
+      weekdays: number[]
+    ) => {
+      const response = await authed(owner, '/api/rota', {
+        method: 'POST',
+        body: JSON.stringify({
+          title,
+          startMinute,
+          durationMinutes,
+          weekdays,
+          color: '#5B7CFA',
+          personIds: [personId]
+        })
+      });
+      expect(response.status).toBe(201);
+      return response.json() as Promise<{ id: string }>;
+    };
+    const night = await create('Night shift', 1380, 120, [6]);
+    const day = await create('Early duty', 30, 60, [0]);
+    const schedule = async (date = '2026-12-21') =>
+      (await authed(owner, '/api/planner/schedule?date=' + date)).json();
+    expect(await schedule()).toMatchObject({
+      rows: [
+        { rotaItemId: night.id, occurrenceDate: '2026-12-20', conflicts: ['Early duty'] },
+        { rotaItemId: day.id, conflicts: ['Night shift'] }
+      ]
+    });
+    const change = (value: unknown) =>
+      authed(owner, '/api/planner/schedule', { method: 'PUT', body: JSON.stringify(value) });
+    expect(
+      (
+        await change({
+          rotaItemId: day.id,
+          date: '2026-12-21',
+          mode: 'handover',
+          personId: person.id,
+          revision: 0
+        })
+      ).status
+    ).toBe(200);
+    expect(await schedule()).toMatchObject({
+      rows: [
+        { rotaItemId: night.id, conflicts: [] },
+        { rotaItemId: day.id, mode: 'handover', people: [{ id: person.id }], conflicts: [] }
+      ]
+    });
+    expect(await schedule('2026-12-28')).toMatchObject({
+      rows: [{ mode: 'normal' }, { rotaItemId: day.id, mode: 'normal', people: [{ id: personId }] }]
+    });
+    expect(
+      (await change({ rotaItemId: day.id, date: '2026-12-21', mode: 'skip', revision: 0 })).status
+    ).toBe(409);
+    expect(
+      (await change({ rotaItemId: day.id, date: '2026-12-21', mode: 'reset', revision: 1 })).status
+    ).toBe(200);
+    expect(
+      (await change({ rotaItemId: day.id, date: '2026-12-21', mode: 'skip', revision: 1 })).status
+    ).toBe(409);
+  });
+});
+
+describe('private document attachments', () => {
+  it('stores and downloads the exact bytes within the household without exposing contents to metadata or search, and requires a current version to remove', async () => {
+    const owner = await signup('vault-owner@example.com');
+    await createHousehold(owner, 'Vault home');
+    const other = await signup('vault-other@example.com');
+    await createHousehold(other, 'Other vault');
+    const created = await authed(owner, '/api/documents', {
+      method: 'POST',
+      body: JSON.stringify({ title: 'Insurance record', documentType: 'Insurance' })
+    });
+    expect(created.status).toBe(201);
+    const registry = (await created.json()) as { documents: Array<{ id: string }> };
+    const id = registry.documents[0]!.id;
+    const path = '/api/documents/' + id + '/file';
+    const body = 'Private household attachment test';
+    const headers = {
+      'Content-Type': 'text/plain',
+      'X-Casa-Filename': encodeURIComponent('Record.txt')
+    };
+    const write = (cookie: string, content = body, type = 'text/plain') =>
+      authed(cookie, path, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': type },
+        body: content
+      });
+    expect((await write(other)).status).toBe(404);
+    expect((await call(path)).status).toBe(401);
+    expect((await write(owner, 'not a pdf', 'application/pdf')).status).toBe(400);
+    expect((await write(owner, 'x'.repeat(768 * 1024 + 1))).status).toBe(400);
+    const upload = await write(owner);
+    expect(upload.status).toBe(201);
+    const meta = (await upload.json()) as { version: string; filename: string; sizeBytes: number };
+    expect(meta).toMatchObject({ filename: 'Record.txt', sizeBytes: body.length });
+    expect(JSON.stringify(meta)).not.toContain(body);
+    expect((await write(owner)).status).toBe(409);
+    expect((await authed(other, path)).status).toBe(404);
+    expect((await authed(other, path + '/info')).status).toBe(404);
+    const download = await authed(owner, path);
+    expect(download.status).toBe(200);
+    expect(download.headers.get('Cache-Control')).toContain('no-store');
+    expect(download.headers.get('Content-Disposition')).toContain('attachment');
+    expect(download.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(download.headers.get('ETag')).toBe(`"${meta.version}"`);
+    expect(await download.text()).toBe(body);
+    const home = await (await authed(owner, '/api/home')).json();
+    expect(home).toMatchObject({ documents: [{ id, hasFile: true }] });
+    expect(JSON.stringify(home)).not.toContain(body);
+    expect(
+      (
+        await authed(owner, path, {
+          method: 'DELETE',
+          headers: { 'If-Match': crypto.randomUUID() }
+        })
+      ).status
+    ).toBe(409);
+    expect(
+      (await authed(other, path, { method: 'DELETE', headers: { 'If-Match': meta.version } }))
+        .status
+    ).toBe(404);
+    expect(
+      (await authed(owner, path, { method: 'DELETE', headers: { 'If-Match': meta.version } }))
+        .status
+    ).toBe(200);
+    expect((await authed(owner, path)).status).toBe(404);
   });
 });

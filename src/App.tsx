@@ -104,7 +104,10 @@ export default function App() {
         {tab === 'home' ? (
           <HomePage
             household={casa.household}
+            people={casa.people}
+            currentUserId={casa.user.id}
             refreshKey={refreshKey}
+            onChanged={changed}
             onOpenEvent={openEvent}
             onNavigate={setTab}
           />

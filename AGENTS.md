@@ -67,3 +67,9 @@ Read `docs/production-d1.md` for the protected D1 migration process. Keep existi
 - Keep `SearchService` household-scoped and reuse its input schema for HTTP and Brain. Send lookup text in a POST body, not URL query strings. Search summaries are labels, not reference numbers, raw notes or file contents. Opening a result may navigate to its source section rather than a specific registry record.
 - `buildHouseholdAttention` derives overdue and next-30-day dates from registry values in the household timezone; it must not invent due dates, write tasks or duplicate calendar events. Both the Home page and Brain consume the same service.
 - Preserve the production D1 migration gate for future shared tasks; do not automatically apply migrations to production.
+
+## Household planner
+
+Read `docs/household-planner-release.md` for scope, invariants and the production migration gate. Keep manual HTTP and Casa Brain on the same PlannerService. All record lookups and updates require the authenticated household; edits and completions require the latest revision. Recurring dates are household-local. Costs are integer pence and estimated recurring totals, not actual transactions. Do not expose planner writes through MCP or silently alter weekly rota templates.
+
+Private attachment storage: only authenticated household reads/writes; 768 KiB/file and 20 MiB/household enforced server-side; always force attachment download with no-store. Metadata/Brain never return bytes. File removal requires the current version and explicit manual action. Plain text is reviewed by the user before saving notes; do not claim automatic OCR or malware scanning.

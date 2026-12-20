@@ -5,6 +5,7 @@ import type { HouseholdService } from './householdService';
 import type { PeopleService } from './peopleService';
 import type { HomeRegistryService } from './homeRegistryService';
 import type { RotaService } from './rotaService';
+import type { PlannerService } from './planner';
 
 export const householdSearchSchema = z
   .object({
@@ -41,7 +42,8 @@ export class SearchService {
     private readonly household: HouseholdService,
     private readonly people: PeopleService,
     private readonly home: HomeRegistryService,
-    private readonly rota: RotaService
+    private readonly rota: RotaService,
+    private readonly planner?: PlannerService
   ) {}
 
   async search(
@@ -141,7 +143,38 @@ export class SearchService {
             id: doc.id,
             title: doc.title,
             subtitle: doc.documentType,
-            score: scoreFields(query, [doc.title, doc.documentType, ...doc.tags])
+            score: Math.max(
+              scoreFields(query, [doc.title, doc.documentType, ...doc.tags]),
+              Math.max(0, scoreText(query, doc.notes) - 20)
+            )
+          });
+        }
+      }
+    }
+    if (this.planner) {
+      if (allowed.has('task') || allowed.has('shopping') || allowed.has('maintenance')) {
+        const { items } = await this.planner.listTasks(context, { query, limit: 20 });
+        for (const task of items) {
+          if (!allowed.has(task.kind)) continue;
+          add({
+            type: task.kind,
+            id: task.id,
+            title: task.title,
+            subtitle: task.status === 'done' ? 'Completed' : task.dueDate,
+            score: scoreText(query, task.title)
+          });
+        }
+      }
+      if (allowed.has('plan') || allowed.has('asset')) {
+        const { items } = await this.planner.listGroups(context, { query, limit: 20 });
+        for (const group of items) {
+          if (!allowed.has(group.kind)) continue;
+          add({
+            type: group.kind,
+            id: group.id,
+            title: group.title,
+            subtitle: group.category,
+            score: scoreText(query, group.title)
           });
         }
       }

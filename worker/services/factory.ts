@@ -12,6 +12,8 @@ import { InviteService } from './inviteService';
 import { PeopleService } from './peopleService';
 import { RotaService } from './rotaService';
 import { SearchService } from './searchService';
+import { PlannerService } from './planner';
+import { DocumentVaultService } from './documentVault';
 
 export function createServices(env: Env) {
   const repository = new CasaRepository(createDb(env));
@@ -20,6 +22,7 @@ export function createServices(env: Env) {
   const googleCalendar = new GoogleCalendarService(env);
   const home = new HomeRegistryService(env);
   const rota = new RotaService(repository);
+  const planner = new PlannerService(env.DB, people, rota);
   return {
     repository,
     household,
@@ -28,7 +31,9 @@ export function createServices(env: Env) {
     googleCalendar,
     calendar: new CalendarService(repository),
     rota,
-    search: new SearchService(repository, household, people, home, rota),
+    planner,
+    documentVault: new DocumentVaultService(env.DB),
+    search: new SearchService(repository, household, people, home, rota, planner),
     conversation: new ConversationService(repository),
     audit: new AuditService(repository),
     invites: new InviteService(

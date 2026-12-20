@@ -2,6 +2,26 @@ import { z } from 'zod';
 import { householdSearchTypes, type HouseholdRole, type ToolExecutionContext } from '../domain';
 import { householdSearchSchema } from '../services/searchService';
 import { attentionOutputSchema, buildHouseholdAttention } from '../services/attention';
+import type { PlannerService } from '../services/planner';
+import type { DocumentVaultService } from '../services/documentVault';
+import { attachmentInfoSchema } from '../../shared/documentVault';
+import { buildPlannerCosts } from '../services/plannerCosts';
+import {
+  budgetSchema,
+  costOutput,
+  exceptionSchema,
+  groupCreateSchema,
+  groupEditSchema,
+  groupOutput,
+  groupQuerySchema,
+  listQuerySchema,
+  scheduleOutput,
+  scheduleQuerySchema,
+  taskCreateSchema,
+  taskEditSchema,
+  taskOutput,
+  taskStateSchema
+} from '../../shared/planner';
 import {
   calendarCreateSchema,
   calendarDeleteSchema,
@@ -36,6 +56,8 @@ export interface ToolServices {
   rota: RotaService;
   home: HomeRegistryService;
   search: SearchService;
+  planner: PlannerService;
+  documentVault: DocumentVaultService;
   conversation?: ConversationService;
   audit?: AuditService;
 }
@@ -354,6 +376,189 @@ const tools: CasaTool[] = [
     roles: memberRoles,
     allowedSources: ['assistant'],
     execute: async (input, context, services) => services.rota.delete(context, input)
+  }),
+  defineTool({
+    name: 'task.list',
+    description:
+      'List household tasks, shopping or maintenance by optional title query. Return current revision and ID; use this before changing a task. Results are bounded.',
+    inputSchema: listQuerySchema,
+    outputSchema: z.object({ items: z.array(taskOutput), truncated: z.boolean() }),
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.planner.listTasks(context, input)
+  }),
+  defineTool({
+    name: 'task.create',
+    description:
+      'Create a shared task, shopping item or maintenance task. Optional assignee must be an existing person ID, groupId an existing plan or asset. Repeat needs a due date; no recurrence for shopping.',
+    inputSchema: taskCreateSchema,
+    outputSchema: taskOutput,
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.planner.createTask(context, input)
+  }),
+  defineTool({
+    name: 'task.edit',
+    description:
+      'Edit specified fields of a task using its latest ID and revision from task.list; omit unchanged fields.',
+    inputSchema: taskEditSchema,
+    outputSchema: taskOutput,
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.planner.editTask(context, input)
+  }),
+  defineTool({
+    name: 'task.state',
+    description:
+      'Complete, reopen (undo latest repeating completion), archive, or restore a task by ID and latest revision. A repeat advances its due date; archive is reversible.',
+    inputSchema: taskStateSchema,
+    outputSchema: taskOutput,
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.planner.stateTask(context, input)
+  }),
+  defineTool({
+    name: 'planner.groups',
+    description:
+      'List named plans or assets, including their latest IDs, revision and reference document link. Use before creating a linked task or editing a group.',
+    inputSchema: groupQuerySchema,
+    outputSchema: z.object({ items: z.array(groupOutput), truncated: z.boolean() }),
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.planner.listGroups(context, input)
+  }),
+  defineTool({
+    name: 'planner.createGroup',
+    description:
+      'Create a life-event plan (target date) or asset record (purchase/warranty dates) with optional document ID and notes.',
+    inputSchema: groupCreateSchema,
+    outputSchema: groupOutput,
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.planner.createGroup(context, input)
+  }),
+  defineTool({
+    name: 'planner.editGroup',
+    description:
+      'Edit or archive/restore a named plan or asset with its latest revision. Linked tasks are preserved.',
+    inputSchema: groupEditSchema,
+    outputSchema: groupOutput,
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.planner.editGroup(context, input)
+  }),
+  defineTool({
+    name: 'planner.schedule',
+    description:
+      'Read dated household rota schedule, exceptions and potential overlaps; not all calendar availability. Defaults to household today.',
+    inputSchema: scheduleQuerySchema,
+    outputSchema: scheduleOutput,
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.planner.schedule(context, input)
+  }),
+  defineTool({
+    name: 'planner.exception',
+    description:
+      'Skip or hand over one dated rota occurrence, or reset exception, using its occurrence date and latest exception revision (0 if none). Does not alter weekly rota template or external calendars.',
+    inputSchema: exceptionSchema,
+    outputSchema: scheduleOutput,
+    risk: 'reversible-write',
+    confirmation: 'when-ambiguous',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.planner.setException(context, input)
+  }),
+  defineTool({
+    name: 'planner.costs',
+    description:
+      'Estimate recorded recurring household costs; mortgage assumed monthly, monthly bills multiplied by 12, excludes missing or unrecognised frequencies. Not actual spending or tax liability.',
+    inputSchema: z.object({}).strict(),
+    outputSchema: costOutput,
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (_input, context, services) =>
+      buildPlannerCosts(await services.home.get(context))
+  }),
+  defineTool({
+    name: 'planner.budget',
+    description: 'Read current monthly recurring-cost budget target and revision.',
+    inputSchema: z.object({}).strict(),
+    outputSchema: budgetSchema,
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (_input, context, services) => services.planner.budget(context)
+  }),
+  defineTool({
+    name: 'planner.setBudget',
+    description:
+      'Set or clear monthly recurring-cost budget in integer pence. Use latest revision from planner.budget, 0 for first entry. Does not move money.',
+    inputSchema: budgetSchema,
+    outputSchema: budgetSchema,
+    risk: 'reversible-write',
+    confirmation: 'always',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) => services.planner.setBudget(context, input)
+  }),
+  defineTool({
+    name: 'document.fileInfo',
+    description:
+      'Check whether one known household document has a private attachment and read its filename, size and upload date. Does not read or expose file bytes. Use household.search to resolve the document first; verified notes are available through home.get.',
+    inputSchema: z.object({ documentId: z.string().uuid() }).strict(),
+    outputSchema: attachmentInfoSchema.nullable(),
+    risk: 'read',
+    confirmation: 'never',
+    surface: 'domain',
+    mcpExposure: 'disabled',
+    roles: memberRoles,
+    allowedSources: ['assistant'],
+    execute: async (input, context, services) =>
+      services.documentVault.info(context, input.documentId)
   }),
   defineTool({
     name: 'ui.navigate',

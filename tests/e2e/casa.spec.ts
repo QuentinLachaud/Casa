@@ -114,3 +114,80 @@ test('household knowledge finds records and surfaces recorded deadlines', async 
   await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
   await expect(page.getByText('Travel passport', { exact: true })).toBeVisible();
 });
+
+test('household planner shares tasks, shopping and plans', async ({ page }) => {
+  const email = 'planner-' + test.info().project.name + '-' + Date.now() + '@example.com';
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New to Casa?' }).click();
+  await page.getByPlaceholder('Your name').fill('Test owner');
+  await page.getByPlaceholder('Email').fill(email);
+  await page.getByPlaceholder('Password').fill('playwright-password-123');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByLabel('Household').fill('Planner home');
+  await page.getByLabel('Your name').fill('Test owner');
+  await page.getByRole('button', { name: 'Create household' }).click();
+  await expect(page.getByRole('heading', { name: 'Household planner' })).toBeVisible();
+  await page.getByLabel('Quick task', { exact: true }).fill('Book boiler service');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Complete Book boiler service' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Complete Book boiler service' })).toBeVisible();
+  await page.getByRole('button', { name: 'Complete Book boiler service' }).click();
+  await page.getByLabel('Show', { exact: true }).selectOption('done');
+  await expect(page.getByRole('button', { name: 'Reopen Book boiler service' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reopen Book boiler service' }).click();
+  await page.getByLabel('Show', { exact: true }).selectOption('open');
+  await expect(page.getByRole('button', { name: 'Complete Book boiler service' })).toBeVisible();
+  await page.getByRole('button', { name: 'Shopping', exact: true }).click();
+  await page.getByLabel('Quick shopping item', { exact: true }).fill('Oat milk');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Complete Oat milk' })).toBeVisible();
+  await page.getByRole('button', { name: 'Plans', exact: true }).click();
+  await page.getByRole('button', { name: 'New plan', exact: true }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Family trip');
+  await page.getByRole('button', { name: 'Save record', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Family trip', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Add linked task' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Pack passports');
+  await page.getByRole('button', { name: 'Save item', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Complete Pack passports' })).toBeVisible();
+  await expectAccessible(page);
+});
+
+test('private attachment can be uploaded and reviewed', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New to Casa?' }).click();
+  await page.getByPlaceholder('Your name').fill('Test owner');
+  await page
+    .getByPlaceholder('Email')
+    .fill('vault-' + test.info().project.name + '-' + Date.now() + '@example.com');
+  await page.getByPlaceholder('Password').fill('playwright-password-123');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByLabel('Household').fill('Vault home');
+  await page.getByLabel('Your name').fill('Test owner');
+  await page.getByRole('button', { name: 'Create household' }).click();
+  await expect(page.getByRole('heading', { name: 'Household planner' })).toBeVisible();
+  const created = await page.request.post('/api/documents', {
+    data: { title: 'Test document', documentType: 'Other' }
+  });
+  expect(created.status()).toBe(201);
+  await page.getByRole('button', { name: 'Documents', exact: true }).click();
+  await page.getByRole('button', { name: /Test document/ }).click();
+  await page.getByLabel('Choose a file').setInputFiles({
+    name: 'sample.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Reviewed household text')
+  });
+  await page.getByRole('button', { name: 'Attach file' }).click();
+  await expect(page.getByRole('link', { name: 'Download file' })).toBeVisible();
+  await page.getByRole('button', { name: 'Review text' }).click();
+  await expect(page.getByLabel('Text preview (first 1,800 characters)')).toHaveValue(
+    'Reviewed household text'
+  );
+  await page.getByRole('button', { name: 'Use reviewed text as notes' }).click();
+  await expect(page.getByLabel('Notes', { exact: true })).toHaveValue(
+    'Reviewed from sample.txt:\nReviewed household text'
+  );
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('No expiry · File attached')).toBeVisible();
+});
