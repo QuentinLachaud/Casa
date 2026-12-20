@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -26,8 +28,17 @@ jobs:
           node-version: '22'
           cache: npm
 
+      - name: Enforce additive migration PR separation
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-migration-pr.mjs
+
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Test production migration guards
+        run: node --test scripts/production-d1.test.mjs
 
       - name: Run complete validation
         run: npm run validate
@@ -37,3 +48,8 @@ jobs:
 
       - name: Verify household knowledge browser journey
         run: npm run test:e2e -- --grep "household knowledge finds records"
+
+      - name: Verify production tool install without lifecycle scripts (local only)
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install wrangler d1 migrations apply casa --local --persist-to "$RUNNER_TEMP/casa-migration-preflight"
