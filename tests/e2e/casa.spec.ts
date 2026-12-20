@@ -41,6 +41,7 @@ test('core Casa flow is responsive, accessible and visually stable', async ({ pa
   const project = test.info().project.name;
   const email = `${project}-${Date.now()}@example.com`;
 
+  await page.clock.setFixedTime(new Date('2026-12-20T10:30:00Z'));
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Casa' })).toBeVisible();
   await expectAccessible(page);

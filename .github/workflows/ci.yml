@@ -49,6 +49,22 @@ jobs:
       - name: Verify household knowledge browser journey
         run: npm run test:e2e -- --grep "household knowledge finds records|household planner shares|private attachment can be uploaded|household-first navigation"
 
+      - name: Capture visual review candidates (PR-local synthetic data only)
+        if: github.event_name == 'pull_request'
+        run: |
+          npm run test:e2e -- --grep "core Casa flow" --update-snapshots=all
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const dir = 'tests/e2e/__snapshots__';
+          for (const name of fs.readdirSync(dir).filter((name) => /^(iphone|ipad|desktop)-.*\.png$/.test(name))) {
+            const data = fs.readFileSync(dir + '/' + name).toString('base64');
+            for (let i = 0; i < data.length; i += 4096) {
+              console.log('CASA_VISUAL ' + name + ' ' + i + ' ' + data.slice(i, i + 4096));
+            }
+          }
+          JS
+          git restore -- tests/e2e/__snapshots__
+
       - name: Verify production tool install without lifecycle scripts (local only)
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
