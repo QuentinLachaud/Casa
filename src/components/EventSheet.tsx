@@ -83,7 +83,7 @@ export function EventSheet({
   };
 
   return (
-    <Sheet title={event ? 'Event' : 'New event'} onClose={onClose}>
+    <Sheet title={event ? 'Event' : 'New event'} onClose={onClose} busy={busy}>
       <div className="form-stack">
         <label>
           <span className="field-label">Title</span>

@@ -754,3 +754,16 @@
     transition: none;
   }
 }
+
+@media (min-width: 720px) and (max-width: 1049px) {
+  .calendar-layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+.sheet-dialog .sheet-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  background: var(--surface-solid);
+  z-index: 2;
+}

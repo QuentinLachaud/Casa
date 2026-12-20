@@ -105,7 +105,7 @@ export function RotaItemSheet({
   };
 
   return (
-    <Sheet title={item ? 'Edit rota item' : 'Add rota item'} onClose={onClose}>
+    <Sheet title={item ? 'Edit rota item' : 'Add rota item'} onClose={onClose} busy={saving}>
       <div className="rota-form">
         <label>
           <span className="field-label">Responsibility</span>

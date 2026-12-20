@@ -59,6 +59,12 @@ export function Sheet({
             dirty.current = true;
           }}
           onClickCapture={(event) => {
+            if (event.target instanceof Element && event.target.closest('[data-sheet-dismiss]')) {
+              event.preventDefault();
+              event.stopPropagation();
+              close();
+              return;
+            }
             if (
               event.target instanceof Element &&
               event.target.closest('[aria-pressed], [data-dirties-sheet]')

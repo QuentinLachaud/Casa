@@ -275,7 +275,7 @@ export function PlannerSchedulePanel({
                 type="button"
                 className="text-button pressable"
                 disabled={pending}
-                onClick={() => setEditing(null)}
+                data-sheet-dismiss
               >
                 Cancel
               </button>

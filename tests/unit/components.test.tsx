@@ -21,6 +21,12 @@ describe('accessible calendar presentation', () => {
   it('exposes person identity beyond color', () => {
     render(<PersonDots people={[person]} />);
     expect(screen.getByLabelText('Luca')).toBeInTheDocument();
+    expect(screen.getByText('L', { exact: true })).toBeVisible();
+  });
+
+  it('shows the calendar date on upcoming events', () => {
+    render(<EventRow event={event} showDate timezone="Europe/London" />);
+    expect(screen.getByText(/1 Oct/i)).toBeVisible();
   });
 
   it('renders an event as a keyboard-operable button', () => {

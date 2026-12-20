@@ -57,5 +57,5 @@ jobs:
       - name: Exact formatter diagnostics for UX changes
         if: failure()
         run: |
-          npx --no-install prettier --write src shared worker/domain.ts tests/e2e/casa.spec.ts docs/ux-refinement.md AGENTS.md .github/workflows/ci.yml
+          npx --no-install prettier --write src shared worker/domain.ts tests/unit/components.test.tsx tests/e2e/casa.spec.ts docs/ux-refinement.md AGENTS.md .github/workflows/ci.yml
           git diff --no-color

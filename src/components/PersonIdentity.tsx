@@ -11,17 +11,21 @@ export function initials(name: string) {
 }
 export function PersonIdentity({
   person,
-  showName = false
+  showName = false,
+  decorative = false
 }: {
   person: Pick<Person, 'displayName' | 'color'>;
   showName?: boolean;
+  decorative?: boolean;
 }) {
   return (
     <span className="person-identity" title={person.displayName}>
       <span
         className="identity-initials"
         style={{ borderColor: person.color }}
-        aria-label={person.displayName}
+        role={decorative || showName ? undefined : 'img'}
+        aria-label={decorative || showName ? undefined : person.displayName}
+        aria-hidden={decorative || showName ? true : undefined}
       >
         {initials(person.displayName)}
       </span>
