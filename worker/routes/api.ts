@@ -150,7 +150,9 @@ api.get('/api/planner/costs', async (c) => {
 
 api.get('/api/planner/schedule', async (c) => {
   const context = await requireCasaContext(c.req.raw, c.env);
-  return c.json(await createServices(c.env).planner.schedule(context, { date: c.req.query('date') }));
+  return c.json(
+    await createServices(c.env).planner.schedule(context, { date: c.req.query('date') })
+  );
 });
 
 api.put('/api/planner/schedule', async (c) => {

@@ -153,14 +153,26 @@ export class SearchService {
         const { items } = await this.planner.listTasks(context, { query, limit: 20 });
         for (const task of items) {
           if (!allowed.has(task.kind)) continue;
-          add({type: task.kind, id: task.id, title: task.title, subtitle: task.status === 'done' ? 'Completed' : task.dueDate, score: scoreText(query,task.title)});
+          add({
+            type: task.kind,
+            id: task.id,
+            title: task.title,
+            subtitle: task.status === 'done' ? 'Completed' : task.dueDate,
+            score: scoreText(query, task.title)
+          });
         }
       }
       if (allowed.has('plan') || allowed.has('asset')) {
-        const { items } = await this.planner.listGroups(context,{query,limit:20});
+        const { items } = await this.planner.listGroups(context, { query, limit: 20 });
         for (const group of items) {
           if (!allowed.has(group.kind)) continue;
-          add({type: group.kind,id:group.id,title:group.title,subtitle:group.category,score:scoreText(query,group.title)});
+          add({
+            type: group.kind,
+            id: group.id,
+            title: group.title,
+            subtitle: group.category,
+            score: scoreText(query, group.title)
+          });
         }
       }
     }

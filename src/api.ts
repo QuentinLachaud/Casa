@@ -1,4 +1,17 @@
-import type { PlannerSnapshot, PlannerTask, PlannerGroup, PlannerBudget, PlannerCosts, PlannerSchedule, TaskCreate, TaskEdit, TaskState, GroupCreate, GroupEdit, RotaExceptionInput } from '../shared/planner';
+import type {
+  PlannerSnapshot,
+  PlannerTask,
+  PlannerGroup,
+  PlannerBudget,
+  PlannerCosts,
+  PlannerSchedule,
+  TaskCreate,
+  TaskEdit,
+  TaskState,
+  GroupCreate,
+  GroupEdit,
+  RotaExceptionInput
+} from '../shared/planner';
 import type {
   CalendarEvent,
   CasaBarResponse,
@@ -38,15 +51,26 @@ export const api = {
     }),
   householdAttention: () => request<HouseholdAttention>('/api/home/attention'),
   planner: () => request<PlannerSnapshot>('/api/planner'),
-  createTask: (data: TaskCreate) => request<PlannerTask>('/api/planner/tasks', {method:'POST',body:JSON.stringify(data)}),
-  editTask: (data: TaskEdit) => request<PlannerTask>('/api/planner/tasks', {method:'PATCH',body:JSON.stringify(data)}),
-  taskState: (data: TaskState) => request<PlannerTask>('/api/planner/task-state', {method:'POST',body:JSON.stringify(data)}),
-  createPlannerGroup: (data: GroupCreate) => request<PlannerGroup>('/api/planner/groups', {method:'POST',body:JSON.stringify(data)}),
-  editPlannerGroup: (data: GroupEdit) => request<PlannerGroup>('/api/planner/groups', {method:'PATCH',body:JSON.stringify(data)}),
-  setPlannerBudget: (data: PlannerBudget) => request<PlannerBudget>('/api/planner/budget', {method:'PUT',body:JSON.stringify(data)}),
+  createTask: (data: TaskCreate) =>
+    request<PlannerTask>('/api/planner/tasks', { method: 'POST', body: JSON.stringify(data) }),
+  editTask: (data: TaskEdit) =>
+    request<PlannerTask>('/api/planner/tasks', { method: 'PATCH', body: JSON.stringify(data) }),
+  taskState: (data: TaskState) =>
+    request<PlannerTask>('/api/planner/task-state', { method: 'POST', body: JSON.stringify(data) }),
+  createPlannerGroup: (data: GroupCreate) =>
+    request<PlannerGroup>('/api/planner/groups', { method: 'POST', body: JSON.stringify(data) }),
+  editPlannerGroup: (data: GroupEdit) =>
+    request<PlannerGroup>('/api/planner/groups', { method: 'PATCH', body: JSON.stringify(data) }),
+  setPlannerBudget: (data: PlannerBudget) =>
+    request<PlannerBudget>('/api/planner/budget', { method: 'PUT', body: JSON.stringify(data) }),
   plannerCosts: () => request<PlannerCosts>('/api/planner/costs'),
-  plannerSchedule: (date: string) => request<PlannerSchedule>('/api/planner/schedule?date=' + encodeURIComponent(date)),
-  setRotaException: (data: RotaExceptionInput) => request<PlannerSchedule>('/api/planner/schedule', {method:'PUT',body:JSON.stringify(data)}),
+  plannerSchedule: (date: string) =>
+    request<PlannerSchedule>('/api/planner/schedule?date=' + encodeURIComponent(date)),
+  setRotaException: (data: RotaExceptionInput) =>
+    request<PlannerSchedule>('/api/planner/schedule', {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    }),
   updateHome: (data: Record<string, unknown>) =>
     request<HomeRegistry>('/api/home', { method: 'PUT', body: JSON.stringify(data) }),
   createService: (data: Record<string, unknown>) =>

@@ -5,9 +5,20 @@ import { attentionOutputSchema, buildHouseholdAttention } from '../services/atte
 import type { PlannerService } from '../services/planner';
 import { buildPlannerCosts } from '../services/plannerCosts';
 import {
-  budgetSchema, costOutput, exceptionSchema, groupCreateSchema, groupEditSchema, groupOutput,
-  groupQuerySchema, listQuerySchema, scheduleOutput, scheduleQuerySchema, taskCreateSchema,
-  taskEditSchema, taskOutput, taskStateSchema
+  budgetSchema,
+  costOutput,
+  exceptionSchema,
+  groupCreateSchema,
+  groupEditSchema,
+  groupOutput,
+  groupQuerySchema,
+  listQuerySchema,
+  scheduleOutput,
+  scheduleQuerySchema,
+  taskCreateSchema,
+  taskEditSchema,
+  taskOutput,
+  taskStateSchema
 } from '../../shared/planner';
 import {
   calendarCreateSchema,
@@ -365,7 +376,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'task.list',
-    description: "List household tasks, shopping or maintenance by optional title query. Return current revision and ID; use this before changing a task. Results are bounded.",
+    description:
+      'List household tasks, shopping or maintenance by optional title query. Return current revision and ID; use this before changing a task. Results are bounded.',
     inputSchema: listQuerySchema,
     outputSchema: z.object({ items: z.array(taskOutput), truncated: z.boolean() }),
     risk: 'read',
@@ -378,7 +390,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'task.create',
-    description: "Create a shared task, shopping item or maintenance task. Optional assignee must be an existing person ID, groupId an existing plan or asset. Repeat needs a due date; no recurrence for shopping.",
+    description:
+      'Create a shared task, shopping item or maintenance task. Optional assignee must be an existing person ID, groupId an existing plan or asset. Repeat needs a due date; no recurrence for shopping.',
     inputSchema: taskCreateSchema,
     outputSchema: taskOutput,
     risk: 'reversible-write',
@@ -391,7 +404,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'task.edit',
-    description: "Edit specified fields of a task using its latest ID and revision from task.list; omit unchanged fields.",
+    description:
+      'Edit specified fields of a task using its latest ID and revision from task.list; omit unchanged fields.',
     inputSchema: taskEditSchema,
     outputSchema: taskOutput,
     risk: 'reversible-write',
@@ -404,7 +418,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'task.state',
-    description: "Complete, reopen (undo latest repeating completion), archive, or restore a task by ID and latest revision. A repeat advances its due date; archive is reversible.",
+    description:
+      'Complete, reopen (undo latest repeating completion), archive, or restore a task by ID and latest revision. A repeat advances its due date; archive is reversible.',
     inputSchema: taskStateSchema,
     outputSchema: taskOutput,
     risk: 'reversible-write',
@@ -417,7 +432,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'planner.groups',
-    description: "List named plans or assets, including their latest IDs, revision and reference document link. Use before creating a linked task or editing a group.",
+    description:
+      'List named plans or assets, including their latest IDs, revision and reference document link. Use before creating a linked task or editing a group.',
     inputSchema: groupQuerySchema,
     outputSchema: z.object({ items: z.array(groupOutput), truncated: z.boolean() }),
     risk: 'read',
@@ -430,7 +446,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'planner.createGroup',
-    description: "Create a life-event plan (target date) or asset record (purchase/warranty dates) with optional document ID and notes.",
+    description:
+      'Create a life-event plan (target date) or asset record (purchase/warranty dates) with optional document ID and notes.',
     inputSchema: groupCreateSchema,
     outputSchema: groupOutput,
     risk: 'reversible-write',
@@ -443,7 +460,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'planner.editGroup',
-    description: "Edit or archive/restore a named plan or asset with its latest revision. Linked tasks are preserved.",
+    description:
+      'Edit or archive/restore a named plan or asset with its latest revision. Linked tasks are preserved.',
     inputSchema: groupEditSchema,
     outputSchema: groupOutput,
     risk: 'reversible-write',
@@ -456,7 +474,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'planner.schedule',
-    description: "Read dated household rota schedule, exceptions and potential overlaps; not all calendar availability. Defaults to household today.",
+    description:
+      'Read dated household rota schedule, exceptions and potential overlaps; not all calendar availability. Defaults to household today.',
     inputSchema: scheduleQuerySchema,
     outputSchema: scheduleOutput,
     risk: 'read',
@@ -469,7 +488,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'planner.exception',
-    description: "Skip or hand over one dated rota occurrence, or reset exception, using its occurrence date and latest exception revision (0 if none). Does not alter weekly rota template or external calendars.",
+    description:
+      'Skip or hand over one dated rota occurrence, or reset exception, using its occurrence date and latest exception revision (0 if none). Does not alter weekly rota template or external calendars.',
     inputSchema: exceptionSchema,
     outputSchema: scheduleOutput,
     risk: 'reversible-write',
@@ -482,7 +502,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'planner.costs',
-    description: "Estimate recorded recurring household costs; mortgage assumed monthly, monthly bills multiplied by 12, excludes missing or unrecognised frequencies. Not actual spending or tax liability.",
+    description:
+      'Estimate recorded recurring household costs; mortgage assumed monthly, monthly bills multiplied by 12, excludes missing or unrecognised frequencies. Not actual spending or tax liability.',
     inputSchema: z.object({}).strict(),
     outputSchema: costOutput,
     risk: 'read',
@@ -491,11 +512,12 @@ const tools: CasaTool[] = [
     mcpExposure: 'disabled',
     roles: memberRoles,
     allowedSources: ['assistant'],
-    execute: async (_input, context, services) => buildPlannerCosts(await services.home.get(context))
+    execute: async (_input, context, services) =>
+      buildPlannerCosts(await services.home.get(context))
   }),
   defineTool({
     name: 'planner.budget',
-    description: "Read current monthly recurring-cost budget target and revision.",
+    description: 'Read current monthly recurring-cost budget target and revision.',
     inputSchema: z.object({}).strict(),
     outputSchema: budgetSchema,
     risk: 'read',
@@ -508,7 +530,8 @@ const tools: CasaTool[] = [
   }),
   defineTool({
     name: 'planner.setBudget',
-    description: "Set or clear monthly recurring-cost budget in integer pence. Use latest revision from planner.budget, 0 for first entry. Does not move money.",
+    description:
+      'Set or clear monthly recurring-cost budget in integer pence. Use latest revision from planner.budget, 0 for first entry. Does not move money.',
     inputSchema: budgetSchema,
     outputSchema: budgetSchema,
     risk: 'reversible-write',

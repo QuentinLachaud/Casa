@@ -59,7 +59,10 @@ export function HomeSearch({
   };
   const open = async (result: HouseholdSearchResult) => {
     if (result.type !== 'calendar-event') {
-      if (onPlannerResult && ['task','shopping','maintenance','plan','asset'].includes(result.type)) {
+      if (
+        onPlannerResult &&
+        ['task', 'shopping', 'maintenance', 'plan', 'asset'].includes(result.type)
+      ) {
         onPlannerResult(result);
         return;
       }

@@ -53,13 +53,33 @@ export function HomePage({
       </header>
 
       <section className="planner-search-strip" aria-label="Household search">
-        <button type="button" className="small-primary pressable" aria-expanded={searchOpen} onClick={() => setSearchOpen((value) => !value)}>
+        <button
+          type="button"
+          className="small-primary pressable"
+          aria-expanded={searchOpen}
+          onClick={() => setSearchOpen((value) => !value)}
+        >
           {searchOpen ? 'Close search' : 'Find information'}
         </button>
         <span>Search your household records</span>
       </section>
-      {searchOpen ? <HomeSearch onNavigate={onNavigate} onOpenEvent={onOpenEvent} onPlannerResult={(result) => { setPlannerSelection(result); setSearchOpen(false); }} /> : null}
-      <HouseholdPlanner people={people} currentUserId={currentUserId} refreshKey={refreshKey} onChanged={onChanged} selection={plannerSelection} />
+      {searchOpen ? (
+        <HomeSearch
+          onNavigate={onNavigate}
+          onOpenEvent={onOpenEvent}
+          onPlannerResult={(result) => {
+            setPlannerSelection(result);
+            setSearchOpen(false);
+          }}
+        />
+      ) : null}
+      <HouseholdPlanner
+        people={people}
+        currentUserId={currentUserId}
+        refreshKey={refreshKey}
+        onChanged={onChanged}
+        selection={plannerSelection}
+      />
       <HomeAttention refreshKey={refreshKey} onNavigate={onNavigate} />
       <section className="section-block" aria-labelledby="upcoming-heading">
         <div className="section-title-row">
