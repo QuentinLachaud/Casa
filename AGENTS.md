@@ -67,3 +67,5 @@ Read `docs/chat-github-delivery.md` before working on repository delivery, CI, m
 ## Household planner
 
 Read `docs/household-planner-release.md` for scope, invariants and the production migration gate. Keep manual HTTP and Casa Brain on the same PlannerService. All record lookups and updates require the authenticated household; edits and completions require the latest revision. Recurring dates are household-local. Costs are integer pence and estimated recurring totals, not actual transactions. Do not expose planner writes through MCP or silently alter weekly rota templates.
+
+Private attachment storage: only authenticated household reads/writes; 768 KiB/file and 20 MiB/household enforced server-side; always force attachment download with no-store. Metadata/Brain never return bytes. File removal requires the current version and explicit manual action. Plain text is reviewed by the user before saving notes; do not claim automatic OCR or malware scanning.

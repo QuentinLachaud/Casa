@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { RegistrySheet } from '../components/RegistrySheet';
+import { DocumentAttachment } from '../components/DocumentAttachment';
 import type { HomeRegistry, HouseholdDocument, Person } from '../types';
 
 type DocumentDraft = {
@@ -58,6 +59,7 @@ export function DocumentsPage({
   const [draft, setDraft] = useState<DocumentDraft | null>(null);
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [fileBusy,setFileBusy] = useState(false);
 
   const load = async () => setRegistry(await api.home());
 
@@ -79,7 +81,7 @@ export function DocumentsPage({
   };
 
   const save = async () => {
-    if (!draft) return;
+    if (!draft || fileBusy) return;
     setError('');
     const payload = {
       title: draft.title,
@@ -157,6 +159,7 @@ export function DocumentsPage({
                   </strong>
                   <span>
                     {document.expiryDate ? `Expires ${document.expiryDate}` : 'No expiry'}
+                    {document.hasFile ? ' · File attached' : ''}
                   </span>
                 </div>
               </button>
@@ -180,7 +183,7 @@ export function DocumentsPage({
       {draft ? (
         <RegistrySheet
           title={draft.id ? 'Edit document' : 'Add document'}
-          onClose={() => setDraft(null)}
+          onClose={() => { if(!fileBusy){setDraft(null);setConfirmDelete(false);} }}
         >
           <form
             className="registry-form"
@@ -279,6 +282,8 @@ export function DocumentsPage({
               />
             </label>
 
+            {draft.id ? <DocumentAttachment key={draft.id} documentId={draft.id} onBusy={setFileBusy} onChanged={()=>{void load();onChanged();}} onUseNotes={(notes)=>{if(draft.notes.trim()&&!window.confirm('Replace the current notes with this reviewed text? The document changes will not be saved until you press Save changes.'))return;setDraft((current)=>current?{...current,notes}:current);}}/> : <p className="planner-detail">Save this document record to attach a private file.</p>}
+
             {error ? (
               <p className="form-error" role="alert">
                 {error}
@@ -287,7 +292,7 @@ export function DocumentsPage({
 
             {draft.id && confirmDelete ? (
               <div className="inline-confirmation" role="alert">
-                <span>Delete this document record?</span>
+                <span>Delete this document record and its attached file, if any?</span>
                 <div>
                   <button
                     className="text-button pressable"
@@ -299,6 +304,7 @@ export function DocumentsPage({
                   <button
                     className="danger-button pressable"
                     type="button"
+                    disabled={fileBusy}
                     onClick={() => void remove()}
                   >
                     Delete
@@ -312,6 +318,7 @@ export function DocumentsPage({
                 <button
                   className="text-button danger-text pressable"
                   type="button"
+                  disabled={fileBusy}
                   onClick={() => setConfirmDelete(true)}
                 >
                   Delete
@@ -319,7 +326,7 @@ export function DocumentsPage({
               ) : (
                 <span />
               )}
-              <button className="primary-button pressable" type="submit">
+              <button className="primary-button pressable" type="submit" disabled={fileBusy}>
                 {draft.id ? 'Save changes' : 'Add document'}
               </button>
             </div>
