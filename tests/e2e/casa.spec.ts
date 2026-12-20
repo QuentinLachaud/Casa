@@ -122,7 +122,10 @@ test('household knowledge finds records and surfaces recorded deadlines', async 
   await expect(
     page.getByRole('dialog', { name: 'Travel passport' }).getByText('Passport', { exact: true })
   ).toBeVisible();
-  await page.getByRole('dialog', { name: 'Travel passport' }).getByRole('button', { name: 'Close' }).click();
+  await page
+    .getByRole('dialog', { name: 'Travel passport' })
+    .getByRole('button', { name: 'Close' })
+    .click();
   await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Travel passport/ })).toBeVisible();
 });
