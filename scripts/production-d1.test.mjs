@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { checkMigrationChanges } from './check-migration-pr.mjs';
 import { assertPlannerSchema, assertTarget, pendingMigrations } from './production-d1.mjs';
 
 const account = '5f9df396a4a83b123833cc4a4ccc5294';
@@ -14,7 +15,7 @@ const config = {
     }
   ]
 };
-const files = ['0000_initial.sql', '0001_registry.sql', '0002_calendar.sql', '0003_rota.sql', '0004_household_planner.sql'];
+const files = ['0000_initial.sql', '0001_brain_v1.sql', '0002_household_registry.sql', '0003_rota.sql', '0004_household_planner.sql'];
 test('fails closed for a different account, database or environment', () => {
   assert.doesNotThrow(() => assertTarget(config, account));
   assert.throws(() => assertTarget(config, 'other'));
@@ -38,4 +39,14 @@ test('the planner ledger alone does not prove its tables exist', () => {
   const names = ['planner_groups', 'planner_tasks', 'planner_budget', 'planner_rota_exceptions', 'document_attachments'];
   assert.doesNotThrow(() => assertPlannerSchema(names));
   assert.throws(() => assertPlannerSchema(names.slice(1)));
+});
+
+test('schema-only PRs allow additive migration files, reject mixed app changes and rewrites', () => {
+  const migration = ['A', 'migrations/0004_household_planner.sql'];
+  assert.doesNotThrow(() => checkMigrationChanges([migration, ['M', 'tests/migrations.test.ts']]));
+  assert.doesNotThrow(() => checkMigrationChanges([['M', 'src/App.tsx']]));
+  assert.throws(() => checkMigrationChanges([migration, ['M', 'worker/routes/api.ts']]));
+  assert.throws(() => checkMigrationChanges([['M', 'migrations/0000_initial.sql']]));
+  assert.throws(() => checkMigrationChanges([['D', 'migrations/0003_rota.sql']]));
+  assert.throws(() => checkMigrationChanges([['A', 'migrations/unreviewed.sql']]));
 });

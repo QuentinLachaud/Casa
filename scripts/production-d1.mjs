@@ -124,8 +124,8 @@ async function main() {
   console.log('Verified Casa production database. Pending migrations: ' + (pending.join(', ') || 'none'));
 
   if (pending.length) {
-    const recovery = JSON.parse(wrangler(['d1', 'time-travel', 'info', 'casa', '--json']));
-    if (typeof recovery.bookmark !== 'string' || !recovery.bookmark.trim()) {
+    const recovery = await api('/time_travel/bookmark');
+    if (typeof recovery?.bookmark !== 'string' || !/^[a-f0-9-]{16,128}$/i.test(recovery.bookmark)) {
       throw new Error('Could not verify a Time Travel recovery bookmark. No migration applied.');
     }
     console.log('Verified recovery bookmark: ' + recovery.bookmark);

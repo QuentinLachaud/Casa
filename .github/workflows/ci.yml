@@ -22,17 +22,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Enforce additive migration PR separation
-        if: github.event_name == 'pull_request'
-        env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: node scripts/check-migration-pr.mjs
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
+
+      - name: Enforce additive migration PR separation
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-migration-pr.mjs
 
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
@@ -48,3 +48,14 @@ jobs:
 
       - name: Verify household knowledge browser journey
         run: npm run test:e2e -- --grep "household knowledge finds records"
+
+      - name: Verify production tool install without lifecycle scripts (local only)
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install wrangler d1 migrations apply casa --local --persist-to "$RUNNER_TEMP/casa-migration-preflight"
+
+      - name: Show exact formatter diff on failure
+        if: failure()
+        run: |
+          npx --no-install prettier --write scripts/production-d1.mjs scripts/production-d1.test.mjs scripts/check-migration-pr.mjs docs/production-d1.md docs/DEPLOYMENT.md tests/migrations.test.ts AGENTS.md .github/workflows/production-d1.yml .github/workflows/ci.yml
+          git diff --no-color
