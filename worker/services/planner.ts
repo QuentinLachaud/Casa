@@ -54,12 +54,12 @@ export class PlannerService {
     if (!row) throw new CasaError('not-found', 'Plan or asset not found.');
     return groupDto(row);
   }
-  private async validateTask(context: RequestContext, task: PlannerTask) {
+  private async validateTask(context: RequestContext, task: PlannerTask, existingGroupId?: string | null) {
     validTask(task);
     if (task.assigneeId) await this.people.assertPeopleBelongToHousehold(context, [task.assigneeId]);
     if (task.groupId) {
       const group = await this.getGroup(context, task.groupId);
-      if (group.archived) throw new CasaError('invalid', 'Choose an active plan or asset.');
+      if (group.archived && group.id !== existingGroupId) throw new CasaError('invalid', 'Choose an active plan or asset.');
     }
   }
   private async validateGroup(context: RequestContext, group: PlannerGroup) {
@@ -130,7 +130,7 @@ export class PlannerService {
     const task = { ...existing, ...input.changes };
     if (task.dueDate !== existing.dueDate || task.repeatRule !== existing.repeatRule) task.previousDueDate = null;
     if (task.status === 'done' && task.repeatRule !== 'none') throw new CasaError('invalid', 'Reopen this task before setting a repeat.');
-    await this.validateTask(context, task);
+    await this.validateTask(context, task, existing.groupId);
     return this.persistTask(context, task, input.revision);
   }
   async stateTask(context: RequestContext, raw: unknown) {
@@ -147,6 +147,7 @@ export class PlannerService {
         if (task.status === 'done') return task;
         task.lastCompletedAt = new Date().toISOString();
         if (task.repeatRule !== 'none' && task.dueDate) {
+          if (task.dueDate > localDay(context.timezone)) throw new CasaError('invalid', 'This repeating occurrence is not due yet.');
           task.previousDueDate = task.dueDate;
           task.dueDate = nextRepeatDate(task.dueDate, localDay(context.timezone), task.repeatRule);
         } else task.status = 'done';

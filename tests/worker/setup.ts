@@ -10,6 +10,10 @@ beforeEach(async () => {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
   await env.DB.exec(`
     PRAGMA foreign_keys = OFF;
+    DELETE FROM planner_rota_exceptions;
+    DELETE FROM planner_tasks;
+    DELETE FROM planner_groups;
+    DELETE FROM planner_budget;
     DELETE FROM casa_tool_audit;
     DELETE FROM casa_conversation_turns;
     DELETE FROM calendar_event_people;

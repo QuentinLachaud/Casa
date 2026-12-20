@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Plus, RefreshCw } from 'lucide-react';
 import { api } from '../api';
 import type { PlannerSnapshot, PlannerTask, PlannerGroup, TaskCreate, TaskState, GroupCreate } from '../../shared/planner';
+import { shiftDate } from '../../shared/planner';
 import type { Person, HouseholdSearchResult, HouseholdDocument } from '../types';
 import { TaskEditor, GroupEditor } from './PlannerEditors';
 import { PlannerSchedulePanel } from './PlannerSchedule';
@@ -173,7 +174,13 @@ export function HouseholdPlanner({people,currentUserId,refreshKey,onChanged,sele
         </div>
         <button type="button" className="text-button pressable" disabled={busy||editing} onClick={()=>setTaskForm({kind:panel==='shopping'?'shopping':'task'})}>{panel==='shopping'?'Add item with details':'Add task with details'}</button>
         <div className="planner-list">{filtered.length?filtered.map(row):<p className="planner-empty">{filter==='open'&&!query&&!mine?'Nothing on this list yet. Add an item or ask Casa.':'No items match this view.'}</p>}</div>
-        {panel==='today'?<PlannerSchedulePanel today={data.today} people={people} refreshKey={refreshKey+reload} onChanged={onChanged} compact/>:null}
+        {panel==='today'?<>
+          <PlannerSchedulePanel today={data.today} people={people} refreshKey={refreshKey+reload} onChanged={onChanged} compact/>
+          <section className="planner-subsection"><h3>Upcoming plans and warranties</h3>
+            {data.groups.filter((group)=>!group.archived && Boolean((group.targetDate ?? group.warrantyDate) && (group.targetDate ?? group.warrantyDate)!<=shiftDate(data.today,30))).slice(0,5).map((group)=><div className="planner-row" key={group.id}><div className="planner-row-main"><strong>{group.title}</strong><span className="planner-detail">{group.kind==='plan'?'Target':'Warranty'} {group.targetDate??group.warrantyDate}</span></div><button className="text-button pressable" type="button" disabled={busy||editing} onClick={()=>{setPanel(group.kind==='plan'?'plans':'assets');setOpenGroup(group.id);setShowArchivedGroups(false);}}>Review</button></div>)}
+            {!data.groups.some((group)=>!group.archived && Boolean((group.targetDate ?? group.warrantyDate) && (group.targetDate ?? group.warrantyDate)!<=shiftDate(data.today,30)))?<p className="planner-empty">No recorded plan targets or warranty dates due in the next 30 days.</p>:null}
+          </section>
+        </>:null}
       </>:null}
       {panel==='plans'||panel==='assets'?<>
         <div className="planner-heading"><h3>{panel==='plans'?'Life-event plans':'Home assets'}</h3><button type="button" className="small-primary pressable" disabled={busy||editing} onClick={()=>setGroupForm({kind:panel==='plans'?'plan':'asset'})}>{panel==='plans'?'New plan':'New asset'}</button></div>

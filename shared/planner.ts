@@ -90,7 +90,7 @@ export type GroupCreate = z.infer<typeof groupCreateSchema>;
 export type GroupEdit = z.infer<typeof groupEditSchema>;
 export const budgetSchema = z.object({ monthlyLimitPence: money.nullable(), revision: z.number().int().min(0) }).strict();
 export type PlannerBudget = z.infer<typeof budgetSchema>;
-export const scheduleQuerySchema = z.object({ date: plannerDate.optional() }).strict();
+export const scheduleQuerySchema = z.object({ date: plannerDate.refine((value) => value > '1900-01-01' && value < '9999-12-31').optional() }).strict();
 export const exceptionSchema = z.object({
   rotaItemId: uuid,
   date: plannerDate,
