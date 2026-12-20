@@ -1,13 +1,13 @@
 # Casa: Chat-to-GitHub delivery
 
-**Status (2026-12-19): GitHub PR-only delivery active.** The owner explicitly confirmed public repository visibility. Casa's legacy Mac runner is disabled and its former queue is preserved as an archive. Main is protected by active ruleset `validate-casa` (ID 30012041); repository auto-merge and squash merging are enabled. Verify live protection and the required CI check on each PR. Do not expose household data or secrets. The first protected merge and production deployment remain to be verified.
+**Status (2026-12-19): GitHub PR-only delivery active.** The owner explicitly confirmed public repository visibility. Casa's legacy Mac runner is disabled and its former queue is preserved as an archive. Main is protected by active ruleset `validate-casa` (ID 30012041); repository auto-merge and squash merging are enabled. Verify live protection and the required CI check on each PR. Do not expose household data or secrets. Protected auto-merge and production deployment were verified with Release 1 (PR #2, main commit `88aba666`).
 
 ## Required delivery route
 
 1. User explicitly asks ChatGPT to implement a Casa change in **normal Chat**, not Work mode. Exploratory requests or reviews without implementation authority do not authorize code changes.
 2. Read the latest `main`, relevant code and tests, `AGENTS.md`, `docs/product-design-brief.md` for product/UX tasks, and existing PRs. Preserve user data and project conventions.
 3. Use the connected GitHub integration to create a dedicated feature branch `braindrain/<task>`, implement and add regression tests. **Never push directly to `main`.**
-4. Open a pull request. GitHub Actions `.github/workflows/ci.yml` uses Node 22 and `npm ci`, running `npm run validate` as `validate-casa`: lint, format check, TypeScript typecheck, unit/worker/migration tests, and Vite production build. Inspect GitHub Actions and fix failed checks on the PR branch. The Playwright `npm run test:e2e` suite is **not currently part of the required CI check**; run/require it for relevant UX/auth/browser changes before merging until a reliable platform-independent E2E gate is added.
+4. Open a pull request. GitHub Actions `.github/workflows/ci.yml` uses Node 22 and `npm ci`, running `npm run validate` as `validate-casa`: lint, format check, TypeScript typecheck, unit/worker/migration tests, and Vite production build. Inspect GitHub Actions and fix failed checks on the PR branch. Required CI also runs the focused Playwright household knowledge, planner and attachment journeys on iPhone, iPad and desktop. The full visual snapshot suite is separate; run it for relevant visual changes.
 5. For **routine, non-destructive** PRs only, enable GitHub-native **squash auto-merge** only after verifying a live enforced `main` ruleset requiring PRs and `validate-casa`, with no bypass. Pending, failed or cancelled required checks must prevent merging; auto-merge support alone does not prove the branch is protected.
 6. Keep PRs open for **explicit user approval** when involving D1 schema/data migrations, data loss/backfill, auth, household access control, security, secrets, Cloudflare production configuration, integrations with consequential external writes, destructive changes or other uncertain/high-risk work. Validation passing does not substitute for that approval.
 7. A merged `main` commit triggers **Cloudflare Workers Builds** (not Cloudflare Pages). Verify the Workers build/deployment result and live Casa separately; do not infer release success from green GitHub CI. D1 migrations are **not** applied automatically by ordinary deploys and require review and explicit execution.
@@ -20,9 +20,9 @@
 - [x] Active `main` ruleset verified: require PRs, `validate-casa` from GitHub Actions (integration 15368), up-to-date branch, squash merge only, no deletion or force push, no bypass actors, zero required human approvals. Reverify before merging.
 - [x] Repository **Allow auto-merge** and squash merging verified enabled. PR #1's auto-merge request returned an unspecified error; do not bypass protection.
 - [ ] Resolve or disable broken Cloudflare non-production preview builds (see below).
-- [ ] Verify the CI bootstrap merges through an eligible protected PR. Release 1 PR #2 includes PR #1's CI bootstrap until main contains it.
+- [x] Release 1 PR #2 merged the CI bootstrap through protected auto-merge.
 - [x] BrainDrain cutover authorised by the owner: `repositories.casa.enabled=false`, GitHub PR delivery configured, former Casa queue disabled, History preserved. The old Release 1 script is retained only as an unexecuted source/archive. Other repository routes are unchanged. Do not restart the Casa runner.
-- [ ] Verify a small end-to-end Casa PR → required CI → native auto-merge → `main` → Cloudflare Workers production release. Once verified, mark protected auto-merge active.
+- [x] Release 1 PR #2 passed required CI, auto-merged and deployed successfully to Cloudflare Workers production. Protected auto-merge is active for eligible routine PRs.
 
 ## Cloudflare preview-build diagnosis (2026-10-11)
 

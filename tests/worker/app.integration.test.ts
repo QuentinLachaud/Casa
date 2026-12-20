@@ -812,6 +812,7 @@ describe('private document attachments', () => {
     expect(download.headers.get('Cache-Control')).toContain('no-store');
     expect(download.headers.get('Content-Disposition')).toContain('attachment');
     expect(download.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(download.headers.get('ETag')).toBe(`"${meta.version}"`);
     expect(await download.text()).toBe(body);
     const home = await (await authed(owner, '/api/home')).json();
     expect(home).toMatchObject({ documents: [{ id, hasFile: true }] });

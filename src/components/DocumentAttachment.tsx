@@ -111,6 +111,8 @@ export function DocumentAttachment({
         cache: 'no-store'
       });
       if (!response.ok) throw new Error('Could not retrieve the text attachment.');
+      if (response.headers.get('ETag') !== `"${info.version}"`)
+        throw new Error('Attachment changed. Refresh before reviewing the new file.');
       const text = await response.text();
       if (active.current) setPreview(text.slice(0, 1800));
     });

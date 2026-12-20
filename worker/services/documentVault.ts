@@ -176,6 +176,7 @@ export class DocumentVaultService {
         'Content-Type': meta.mimeType,
         'Content-Disposition': disposition(meta.filename),
         'Content-Length': String(bytes.length),
+        ETag: `"${meta.version}"`,
         'Cache-Control': 'private, no-store, max-age=0',
         'X-Content-Type-Options': 'nosniff',
         'Content-Security-Policy': 'sandbox',

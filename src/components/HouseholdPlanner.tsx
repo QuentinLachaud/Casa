@@ -489,6 +489,7 @@ export function HouseholdPlanner({
                 <label className="field-label">
                   Show
                   <select
+                    aria-label="Show"
                     value={filter}
                     disabled={busy || editing}
                     onChange={(event) => setFilter(event.target.value as Filter)}
@@ -502,6 +503,7 @@ export function HouseholdPlanner({
                 <label className="field-label">
                   Assigned
                   <select
+                    aria-label="Assigned"
                     value={mine ? 'mine' : 'all'}
                     disabled={busy || editing}
                     onChange={(event) => setMine(event.target.value === 'mine')}
