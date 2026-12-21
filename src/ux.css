@@ -858,6 +858,12 @@
   color: var(--action-fg);
   min-height: 44px;
 }
+.app-shell .nav-item,
+.app-shell .section-nav-item,
+:root[data-theme='dark'] .app-shell .nav-item,
+:root[data-theme='dark'] .app-shell .section-nav-item {
+  color: var(--area-ink);
+}
 .app-shell .nav-item.active,
 .app-shell .section-nav-item[aria-current='page'],
 :root[data-theme='dark'] .app-shell .nav-item.active,
