@@ -1,8 +1,33 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent, type PropsWithChildren } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useSheetDismiss } from './Sheet';
 import type { PlannerTask, PlannerGroup, TaskCreate, GroupCreate } from '../../shared/planner';
 import type { Person, HouseholdDocument } from '../types';
+
+function OptionalDetails({
+  initiallyOpen,
+  children
+}: PropsWithChildren<{ initiallyOpen: boolean }>) {
+  const [expanded, setExpanded] = useState(initiallyOpen);
+  const id = useId();
+  return (
+    <div className="disclosure">
+      <button
+        type="button"
+        className="disclosure-trigger"
+        aria-expanded={expanded}
+        aria-controls={id}
+        onClick={() => setExpanded((value) => !value)}
+      >
+        <span>More details (optional)</span>
+        <ChevronDown className="disclosure-chevron" size={16} aria-hidden="true" />
+      </button>
+      <div id={id} hidden={!expanded}>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export function parsePence(value: string): number | null {
   if (!value.trim()) return null;
@@ -86,11 +111,7 @@ export function TaskEditor({
           onChange={(event) => setTitle(event.target.value)}
         />
       </label>
-      <details className="disclosure" open={Boolean(task)}>
-        <summary>
-          <span>More details (optional)</span>
-          <ChevronDown className="disclosure-chevron" size={16} aria-hidden="true" />
-        </summary>
+      <OptionalDetails initiallyOpen={Boolean(task)}>
         <div className="planner-form-grid">
           <label className="field-label">
             Assigned to
@@ -164,7 +185,7 @@ export function TaskEditor({
             onChange={(event) => setNotes(event.target.value)}
           />
         </label>
-      </details>
+      </OptionalDetails>
       {error ? (
         <p role="alert" className="planner-error">
           {error}
@@ -236,11 +257,7 @@ export function GroupEditor({
           onChange={(event) => setTitle(event.target.value)}
         />
       </label>
-      <details className="disclosure" open={Boolean(group)}>
-        <summary>
-          <span>More details (optional)</span>
-          <ChevronDown className="disclosure-chevron" size={16} aria-hidden="true" />
-        </summary>
+      <OptionalDetails initiallyOpen={Boolean(group)}>
         <label className="field-label">
           Category
           <input
@@ -303,7 +320,7 @@ export function GroupEditor({
             onChange={(event) => setNotes(event.target.value)}
           />
         </label>
-      </details>
+      </OptionalDetails>
       {error ? (
         <p className="planner-error" role="alert">
           {error}

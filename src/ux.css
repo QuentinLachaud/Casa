@@ -911,7 +911,8 @@
   background: var(--surface);
   min-width: 0;
 }
-.disclosure > summary {
+.disclosure > summary,
+.disclosure > .disclosure-trigger {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -922,22 +923,32 @@
   cursor: pointer;
   list-style: none;
 }
+.disclosure > .disclosure-trigger {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
 .disclosure > summary::-webkit-details-marker {
   display: none;
 }
-.disclosure > summary:focus-visible {
+.disclosure > summary:focus-visible,
+.disclosure > .disclosure-trigger:focus-visible {
   outline: 2px solid var(--area-ink);
   outline-offset: 2px;
   border-radius: 8px;
 }
-.disclosure > summary > svg {
+.disclosure > summary > svg,
+.disclosure > .disclosure-trigger > svg {
   flex: none;
 }
 .disclosure-chevron {
   margin-left: auto;
   color: var(--muted);
 }
-.disclosure[open] > summary > .disclosure-chevron {
+.disclosure[open] > summary > .disclosure-chevron,
+.disclosure > .disclosure-trigger[aria-expanded='true'] > .disclosure-chevron {
   transform: rotate(180deg);
 }
 .disclosure-indicator {
@@ -945,7 +956,8 @@
   font-size: 12px;
   font-weight: 650;
 }
-.disclosure[open] > summary {
+.disclosure[open] > summary,
+.disclosure > .disclosure-trigger[aria-expanded='true'] {
   margin-bottom: 10px;
 }
 .disclosure .planner-toolbar {
