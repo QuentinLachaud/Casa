@@ -180,6 +180,7 @@ export function TaskEditor({
         <label className="field-label">
           Notes
           <textarea
+            aria-label="Notes"
             maxLength={2000}
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
@@ -315,6 +316,7 @@ export function GroupEditor({
         <label className="field-label">
           Notes
           <textarea
+            aria-label="Notes"
             maxLength={2000}
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
