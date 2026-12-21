@@ -1,4 +1,14 @@
-import { Plus, Search, ChevronRight, ChevronDown, Wrench, Zap, Wifi, Droplets, Flame } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  ChevronRight,
+  ChevronDown,
+  Wrench,
+  Zap,
+  Wifi,
+  Droplets,
+  Flame
+} from 'lucide-react';
 import { RecordPreview, DateStatus } from '../components/RecordPreview';
 import { useEffect, useState } from 'react';
 import { api } from '../api';

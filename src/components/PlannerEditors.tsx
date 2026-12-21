@@ -254,7 +254,11 @@ export function GroupEditor({
           {kind === 'plan' ? (
             <label className="field-label">
               Target date
-              <input type="date" value={target} onChange={(event) => setTarget(event.target.value)} />
+              <input
+                type="date"
+                value={target}
+                onChange={(event) => setTarget(event.target.value)}
+              />
             </label>
           ) : (
             <>

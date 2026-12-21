@@ -785,7 +785,15 @@
   --area-ink: #245c98;
   --area-tint: #e5effb;
 }
-.app-shell :is([data-tone='library'], [data-tone='property'], [data-tone='services'], [data-tone='documents'], [data-tone='assets'], [data-tone='money']),
+.app-shell
+  :is(
+    [data-tone='library'],
+    [data-tone='property'],
+    [data-tone='services'],
+    [data-tone='documents'],
+    [data-tone='assets'],
+    [data-tone='money']
+  ),
 .app-shell[data-area='library'] {
   --area-ink: #855319;
   --area-tint: #f7edd9;
@@ -805,17 +813,30 @@
   --action-bg: #8ddccc;
   --action-fg: #12352d;
 }
-:root[data-theme='dark'] .app-shell :is([data-tone='tasks'], [data-tone='shopping'], [data-tone='plans']),
+:root[data-theme='dark']
+  .app-shell
+  :is([data-tone='tasks'], [data-tone='shopping'], [data-tone='plans']),
 :root[data-theme='dark'] .app-shell[data-area='tasks'] {
   --area-ink: #a0d9ac;
   --area-tint: #263d2e;
 }
-:root[data-theme='dark'] .app-shell :is([data-tone='calendar'], [data-tone='rota'], [data-tone='schedule']),
+:root[data-theme='dark']
+  .app-shell
+  :is([data-tone='calendar'], [data-tone='rota'], [data-tone='schedule']),
 :root[data-theme='dark'] .app-shell[data-area='calendar'] {
   --area-ink: #a4cdf8;
   --area-tint: #25394e;
 }
-:root[data-theme='dark'] .app-shell :is([data-tone='library'], [data-tone='property'], [data-tone='services'], [data-tone='documents'], [data-tone='assets'], [data-tone='money']),
+:root[data-theme='dark']
+  .app-shell
+  :is(
+    [data-tone='library'],
+    [data-tone='property'],
+    [data-tone='services'],
+    [data-tone='documents'],
+    [data-tone='assets'],
+    [data-tone='money']
+  ),
 :root[data-theme='dark'] .app-shell[data-area='library'] {
   --area-ink: #f3ca8a;
   --area-tint: #433524;
