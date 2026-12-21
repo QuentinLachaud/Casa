@@ -35,7 +35,7 @@ export function AppShell({
           ? librarySections
           : [];
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-area={destination}>
       <main className="app-main">
         {sections.length ? (
           <nav
@@ -52,6 +52,7 @@ export function AppShell({
               <button
                 key={id}
                 className="section-nav-item pressable"
+                data-tone={id}
                 type="button"
                 aria-current={tab === id ? 'page' : undefined}
                 onClick={() => onTab(id)}
@@ -70,6 +71,7 @@ export function AppShell({
             key={id}
             type="button"
             className={`nav-item pressable ${destination === id ? 'active' : ''}`}
+            data-tone={id}
             aria-current={destination === id ? 'page' : undefined}
             onClick={() => onTab(id)}
           >

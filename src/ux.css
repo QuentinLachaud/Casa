@@ -767,3 +767,222 @@
   background: var(--surface-solid);
   z-index: 2;
 }
+
+/* Shared area tints and progressive disclosure; colour never replaces text. */
+.app-shell {
+  --area-ink: #0d675c;
+  --area-tint: #e0f3ed;
+  --action-bg: #176b5b;
+  --action-fg: #fff;
+}
+.app-shell :is([data-tone='tasks'], [data-tone='shopping'], [data-tone='plans']),
+.app-shell[data-area='tasks'] {
+  --area-ink: #286443;
+  --area-tint: #e4f2e8;
+}
+.app-shell :is([data-tone='calendar'], [data-tone='rota'], [data-tone='schedule']),
+.app-shell[data-area='calendar'] {
+  --area-ink: #245c98;
+  --area-tint: #e5effb;
+}
+.app-shell
+  :is(
+    [data-tone='library'],
+    [data-tone='property'],
+    [data-tone='services'],
+    [data-tone='documents'],
+    [data-tone='assets'],
+    [data-tone='money']
+  ),
+.app-shell[data-area='library'] {
+  --area-ink: #855319;
+  --area-tint: #f7edd9;
+}
+.app-shell [data-tone='household'],
+.app-shell[data-area='household'] {
+  --area-ink: #69449a;
+  --area-tint: #efe8f8;
+}
+.app-shell [data-tone='home'] {
+  --area-ink: #0d675c;
+  --area-tint: #e0f3ed;
+}
+:root[data-theme='dark'] .app-shell {
+  --area-ink: #8ddccc;
+  --area-tint: #1c3b34;
+  --action-bg: #8ddccc;
+  --action-fg: #12352d;
+}
+:root[data-theme='dark']
+  .app-shell
+  :is([data-tone='tasks'], [data-tone='shopping'], [data-tone='plans']),
+:root[data-theme='dark'] .app-shell[data-area='tasks'] {
+  --area-ink: #a0d9ac;
+  --area-tint: #263d2e;
+}
+:root[data-theme='dark']
+  .app-shell
+  :is([data-tone='calendar'], [data-tone='rota'], [data-tone='schedule']),
+:root[data-theme='dark'] .app-shell[data-area='calendar'] {
+  --area-ink: #a4cdf8;
+  --area-tint: #25394e;
+}
+:root[data-theme='dark']
+  .app-shell
+  :is(
+    [data-tone='library'],
+    [data-tone='property'],
+    [data-tone='services'],
+    [data-tone='documents'],
+    [data-tone='assets'],
+    [data-tone='money']
+  ),
+:root[data-theme='dark'] .app-shell[data-area='library'] {
+  --area-ink: #f3ca8a;
+  --area-tint: #433524;
+}
+:root[data-theme='dark'] .app-shell [data-tone='household'],
+:root[data-theme='dark'] .app-shell[data-area='household'] {
+  --area-ink: #d7b9fc;
+  --area-tint: #3c2d4f;
+}
+:root[data-theme='dark'] .app-shell [data-tone='home'] {
+  --area-ink: #8ddccc;
+  --area-tint: #1c3b34;
+}
+.app-shell .small-primary,
+.app-shell .round-primary,
+:root[data-theme='dark'] .app-shell .small-primary,
+:root[data-theme='dark'] .app-shell .round-primary {
+  background: var(--action-bg);
+  color: var(--action-fg);
+  min-height: 44px;
+}
+.app-shell .nav-item,
+.app-shell .section-nav-item,
+:root[data-theme='dark'] .app-shell .nav-item,
+:root[data-theme='dark'] .app-shell .section-nav-item {
+  color: var(--area-ink);
+}
+.app-shell .nav-item.active,
+.app-shell .section-nav-item[aria-current='page'],
+:root[data-theme='dark'] .app-shell .nav-item.active,
+:root[data-theme='dark'] .app-shell .section-nav-item[aria-current='page'] {
+  color: var(--area-ink);
+  background: var(--area-tint);
+  border-color: transparent;
+}
+.app-shell .nav-item svg,
+.app-shell .section-nav-item svg,
+.app-shell .today-card h2 > svg {
+  color: var(--area-ink);
+}
+.app-shell .semantic-icon {
+  background: var(--area-tint);
+  color: var(--area-ink);
+}
+.today-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.today-action {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 8px;
+  text-align: left;
+  border-radius: 17px;
+  padding: 12px;
+  color: var(--area-ink);
+  background: var(--area-tint);
+  min-width: 0;
+  min-height: 116px;
+}
+.today-action strong {
+  font-size: 15px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.today-action > span {
+  font-size: 12px;
+  line-height: 1.3;
+}
+.disclosure {
+  border: 1px solid var(--hairline);
+  border-radius: 13px;
+  padding: 0 12px;
+  margin: 10px 0;
+  background: var(--surface);
+  min-width: 0;
+}
+.disclosure > summary,
+.disclosure > .disclosure-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 620;
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.disclosure > .disclosure-trigger {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure > summary:focus-visible,
+.disclosure > .disclosure-trigger:focus-visible {
+  outline: 2px solid var(--area-ink);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.disclosure > summary > svg,
+.disclosure > .disclosure-trigger > svg {
+  flex: none;
+}
+.disclosure-chevron {
+  margin-left: auto;
+  color: var(--muted);
+}
+.disclosure[open] > summary > .disclosure-chevron,
+.disclosure > .disclosure-trigger[aria-expanded='true'] > .disclosure-chevron {
+  transform: rotate(180deg);
+}
+.disclosure-indicator {
+  color: var(--area-ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+.disclosure[open] > summary,
+.disclosure > .disclosure-trigger[aria-expanded='true'] {
+  margin-bottom: 10px;
+}
+.disclosure .planner-toolbar {
+  margin: 0 0 10px;
+}
+.disclosure .record-filters {
+  margin-bottom: 12px;
+}
+.disclosure .planner-form-grid {
+  margin-bottom: 10px;
+}
+@media (max-width: 380px) {
+  .today-actions {
+    gap: 6px;
+  }
+  .today-action {
+    padding: 9px;
+  }
+  .today-action strong {
+    font-size: 14px;
+  }
+}
