@@ -17,6 +17,7 @@ export function LibraryPage({ onNavigate }: { onNavigate: (tab: Tab) => void }) 
             key={id}
             type="button"
             className="library-tile pressable"
+            data-tone={id}
             onClick={() => onNavigate(id)}
           >
             <span className="semantic-icon">

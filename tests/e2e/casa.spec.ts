@@ -156,6 +156,8 @@ test('household planner shares tasks, shopping and plans', async ({ page }) => {
     .click();
   await expect(page.getByRole('button', { name: 'Complete Book boiler service' })).toBeVisible();
   await page.getByRole('button', { name: 'Complete Book boiler service' }).click();
+  await expect(page.getByLabel('Show', { exact: true })).not.toBeVisible();
+  await page.getByText('Filters', { exact: true }).click();
   await page.getByLabel('Show', { exact: true }).selectOption('done');
   await expect(page.getByRole('button', { name: 'Reopen Book boiler service' })).toBeVisible();
   await page.getByRole('button', { name: 'Reopen Book boiler service' }).click();
@@ -263,6 +265,13 @@ test('household-first navigation, daily priorities and accessible editors', asyn
   await page.getByRole('button', { name: 'Add task with details' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add task' });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel('Notes', { exact: true })).not.toBeVisible();
+  await dialog.getByText('More details (optional)', { exact: true }).click();
+  await dialog.getByLabel('Notes', { exact: true }).fill('Keep this detail');
+  await dialog.getByText('More details (optional)', { exact: true }).click();
+  await expect(dialog.getByLabel('Notes', { exact: true })).not.toBeVisible();
+  await dialog.getByText('More details (optional)', { exact: true }).click();
+  await expect(dialog.getByLabel('Notes', { exact: true })).toHaveValue('Keep this detail');
   await dialog.getByLabel('Name', { exact: true }).fill('Uncommitted');
   page.once('dialog', (message) => message.dismiss());
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();

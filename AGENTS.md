@@ -77,3 +77,7 @@ Private attachment storage: only authenticated household reads/writes; 768 KiB/f
 ## Household-first navigation
 
 Read `docs/ux-refinement.md`. Keep five primary destinations and grouped secondary views; `src/navigation.ts` maps existing Brain destinations without changing data contracts. Today is a read/action summary, not a full editor. Shared Sheet uses native modal focus isolation, restore focus and protected close. Reuse semantic icons, named/initialled identities, and shared light/dark tokens in `src/ux.css`. Preserve server revisions and existing attachment and calendar safety constraints. Never regenerate screenshot baselines without reviewing their changes.
+
+## Everyday clarity
+
+Use shared area tints and teal primary actions in `src/ux.css`; keep semantic status and labels independent of colour. Use the native disclosure pattern for optional fields and secondary filters; retain mounted form state and expose active filters. Today shortcuts navigate to existing manual actions rather than adding duplicate write paths.

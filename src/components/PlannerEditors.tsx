@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useSheetDismiss } from './Sheet';
 import type { PlannerTask, PlannerGroup, TaskCreate, GroupCreate } from '../../shared/planner';
 import type { Person, HouseholdDocument } from '../types';
@@ -85,79 +86,85 @@ export function TaskEditor({
           onChange={(event) => setTitle(event.target.value)}
         />
       </label>
-      <div className="planner-form-grid">
-        <label className="field-label">
-          Assigned to
-          <select value={assignee} onChange={(event) => setAssignee(event.target.value)}>
-            <option value="">Anyone</option>
-            {people.map((person) => (
-              <option key={person.id} value={person.id}>
-                {person.displayName}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field-label">
-          Due date
-          <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-        </label>
-        {kind !== 'shopping' ? (
+      <details className="disclosure" open={Boolean(task)}>
+        <summary>
+          <span>More details (optional)</span>
+          <ChevronDown className="disclosure-chevron" size={16} aria-hidden="true" />
+        </summary>
+        <div className="planner-form-grid">
           <label className="field-label">
-            Repeat
-            <select
-              value={repeat}
-              onChange={(event) => setRepeat(event.target.value as PlannerTask['repeatRule'])}
-            >
-              <option value="none">Never</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-            </select>
-          </label>
-        ) : null}
-        {kind === 'shopping' ? (
-          <label className="field-label">
-            Quantity
-            <input
-              maxLength={40}
-              value={quantity}
-              onChange={(event) => setQuantity(event.target.value)}
-              placeholder="e.g. 2 packs"
-            />
-          </label>
-        ) : null}
-        {kind === 'maintenance' ? (
-          <label className="field-label">
-            Recorded cost (£)
-            <input
-              inputMode="decimal"
-              value={cost}
-              onChange={(event) => setCost(event.target.value)}
-            />
-          </label>
-        ) : null}
-        <label className="field-label">
-          Plan or asset
-          <select value={group} onChange={(event) => setGroup(event.target.value)}>
-            <option value="">None</option>
-            {groups
-              .filter((item) => !item.archived || item.id === group)
-              .map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.title}
-                  {item.archived ? ' (archived)' : ''}
+            Assigned to
+            <select value={assignee} onChange={(event) => setAssignee(event.target.value)}>
+              <option value="">Anyone</option>
+              {people.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.displayName}
                 </option>
               ))}
-          </select>
+            </select>
+          </label>
+          <label className="field-label">
+            Due date
+            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          </label>
+          {kind !== 'shopping' ? (
+            <label className="field-label">
+              Repeat
+              <select
+                value={repeat}
+                onChange={(event) => setRepeat(event.target.value as PlannerTask['repeatRule'])}
+              >
+                <option value="none">Never</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+              </select>
+            </label>
+          ) : null}
+          {kind === 'shopping' ? (
+            <label className="field-label">
+              Quantity
+              <input
+                maxLength={40}
+                value={quantity}
+                onChange={(event) => setQuantity(event.target.value)}
+                placeholder="e.g. 2 packs"
+              />
+            </label>
+          ) : null}
+          {kind === 'maintenance' ? (
+            <label className="field-label">
+              Recorded cost (£)
+              <input
+                inputMode="decimal"
+                value={cost}
+                onChange={(event) => setCost(event.target.value)}
+              />
+            </label>
+          ) : null}
+          <label className="field-label">
+            Plan or asset
+            <select value={group} onChange={(event) => setGroup(event.target.value)}>
+              <option value="">None</option>
+              {groups
+                .filter((item) => !item.archived || item.id === group)
+                .map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title}
+                    {item.archived ? ' (archived)' : ''}
+                  </option>
+                ))}
+            </select>
+          </label>
+        </div>
+        <label className="field-label">
+          Notes
+          <textarea
+            maxLength={2000}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+          />
         </label>
-      </div>
-      <label className="field-label">
-        Notes
-        <textarea
-          maxLength={2000}
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-        />
-      </label>
+      </details>
       {error ? (
         <p role="alert" className="planner-error">
           {error}
@@ -229,64 +236,70 @@ export function GroupEditor({
           onChange={(event) => setTitle(event.target.value)}
         />
       </label>
-      <label className="field-label">
-        Category
-        <input
-          maxLength={80}
-          value={category}
-          onChange={(event) => setCategory(event.target.value)}
-          placeholder={kind === 'plan' ? 'e.g. Holiday, moving home' : 'e.g. Appliance, vehicle'}
-        />
-      </label>
-      <div className="planner-form-grid">
-        {kind === 'plan' ? (
-          <label className="field-label">
-            Target date
-            <input type="date" value={target} onChange={(event) => setTarget(event.target.value)} />
-          </label>
-        ) : (
-          <>
-            <label className="field-label">
-              Purchased
-              <input
-                type="date"
-                value={purchase}
-                onChange={(event) => setPurchase(event.target.value)}
-              />
-            </label>
-            <label className="field-label">
-              Warranty expires
-              <input
-                type="date"
-                value={warranty}
-                onChange={(event) => setWarranty(event.target.value)}
-              />
-            </label>
-          </>
-        )}
+      <details className="disclosure" open={Boolean(group)}>
+        <summary>
+          <span>More details (optional)</span>
+          <ChevronDown className="disclosure-chevron" size={16} aria-hidden="true" />
+        </summary>
         <label className="field-label">
-          Related document
-          <select value={document} onChange={(event) => setDocument(event.target.value)}>
-            <option value="">None</option>
-            {document && !documents.some((doc) => doc.id === document) ? (
-              <option value={document}>Existing linked document</option>
-            ) : null}
-            {documents.map((doc) => (
-              <option key={doc.id} value={doc.id}>
-                {doc.title}
-              </option>
-            ))}
-          </select>
+          Category
+          <input
+            maxLength={80}
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            placeholder={kind === 'plan' ? 'e.g. Holiday, moving home' : 'e.g. Appliance, vehicle'}
+          />
         </label>
-      </div>
-      <label className="field-label">
-        Notes
-        <textarea
-          maxLength={2000}
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-        />
-      </label>
+        <div className="planner-form-grid">
+          {kind === 'plan' ? (
+            <label className="field-label">
+              Target date
+              <input type="date" value={target} onChange={(event) => setTarget(event.target.value)} />
+            </label>
+          ) : (
+            <>
+              <label className="field-label">
+                Purchased
+                <input
+                  type="date"
+                  value={purchase}
+                  onChange={(event) => setPurchase(event.target.value)}
+                />
+              </label>
+              <label className="field-label">
+                Warranty expires
+                <input
+                  type="date"
+                  value={warranty}
+                  onChange={(event) => setWarranty(event.target.value)}
+                />
+              </label>
+            </>
+          )}
+          <label className="field-label">
+            Related document
+            <select value={document} onChange={(event) => setDocument(event.target.value)}>
+              <option value="">None</option>
+              {document && !documents.some((doc) => doc.id === document) ? (
+                <option value={document}>Existing linked document</option>
+              ) : null}
+              {documents.map((doc) => (
+                <option key={doc.id} value={doc.id}>
+                  {doc.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label className="field-label">
+          Notes
+          <textarea
+            maxLength={2000}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+          />
+        </label>
+      </details>
       {error ? (
         <p className="planner-error" role="alert">
           {error}

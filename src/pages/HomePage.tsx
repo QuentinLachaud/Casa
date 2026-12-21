@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
 import {
-  AlertCircle,
   CalendarDays,
   ChevronRight,
   Circle,
@@ -9,7 +8,8 @@ import {
   Search,
   ShoppingBasket,
   Clock,
-  Repeat
+  Repeat,
+  Plus
 } from 'lucide-react';
 import { api } from '../api';
 import type { CalendarEvent, Household, HouseholdSearchResult, Person } from '../types';
@@ -200,39 +200,44 @@ export function HomePage({
           </button>
         </p>
       ) : null}
-      <div className="today-metrics">
+      <div className="today-actions">
         <button
           type="button"
-          className="today-metric pressable"
+          className="today-action pressable"
+          data-tone="tasks"
           onClick={() => onNavigate('tasks')}
         >
-          <AlertCircle size={20} className={overdue ? 'semantic-danger' : ''} aria-hidden="true" />
-          <strong className={overdue ? 'semantic-danger' : ''}>
-            {snapshot && !plannerError ? overdue : '—'}
-          </strong>
-          <span>Overdue</span>
+          <Plus size={24} aria-hidden="true" />
+          <strong>Add a task</strong>
+          <span>
+            {snapshot && !plannerError
+              ? overdue + ' overdue · ' + (due.length - overdue) + ' today'
+              : 'Open your to-do list'}
+          </span>
         </button>
         <button
           type="button"
-          className="today-metric pressable"
-          onClick={() => onNavigate('tasks')}
-        >
-          <ListChecks size={20} aria-hidden="true" />
-          <strong>{snapshot && !plannerError ? due.length - overdue : '—'}</strong>
-          <span>Due today</span>
-        </button>
-        <button
-          type="button"
-          className="today-metric pressable"
+          className="today-action pressable"
+          data-tone="shopping"
           onClick={() => onNavigate('shopping')}
         >
-          <ShoppingBasket size={20} aria-hidden="true" />
-          <strong>
+          <ShoppingBasket size={24} aria-hidden="true" />
+          <strong>Shopping list</strong>
+          <span>
             {snapshot && !plannerError
-              ? open.filter((task) => task.kind === 'shopping').length
-              : '—'}
-          </strong>
-          <span>To buy</span>
+              ? open.filter((task) => task.kind === 'shopping').length + ' to buy'
+              : 'Add things to buy'}
+          </span>
+        </button>
+        <button
+          type="button"
+          className="today-action pressable"
+          data-tone="calendar"
+          onClick={() => onNavigate('calendar')}
+        >
+          <CalendarDays size={24} aria-hidden="true" />
+          <strong>Schedule</strong>
+          <span>See what's planned</span>
         </button>
       </div>
       {snapshot?.truncated ? (
@@ -241,7 +246,7 @@ export function HomePage({
         </p>
       ) : null}
       <div className="today-grid">
-        <section className="today-card" aria-labelledby="priorities-title">
+        <section className="today-card" data-tone="tasks" aria-labelledby="priorities-title">
           <div className="section-title-row">
             <h2 id="priorities-title">
               <ListChecks size={20} aria-hidden="true" /> Today's priorities
@@ -333,7 +338,7 @@ export function HomePage({
             Manage tasks
           </button>
         </section>
-        <section className="today-card" aria-labelledby="upcoming-heading">
+        <section className="today-card" data-tone="calendar" aria-labelledby="upcoming-heading">
           <div className="section-title-row">
             <h2 id="upcoming-heading">
               <CalendarDays size={20} aria-hidden="true" /> Coming up
@@ -369,7 +374,7 @@ export function HomePage({
             )
           ) : null}
         </section>
-        <section className="today-card" aria-label="Household deadlines">
+        <section className="today-card" data-tone="library" aria-label="Household deadlines">
           <HomeAttention refreshKey={refreshKey} onNavigate={onNavigate} />
           {deadlines.length && !plannerError ? (
             <div className="today-deadlines">
@@ -403,7 +408,7 @@ export function HomePage({
             </div>
           ) : null}
         </section>
-        <section className="today-card">
+        <section className="today-card" data-tone="household">
           <div className="section-title-row">
             <h2>
               <Repeat size={20} aria-hidden="true" /> Responsibilities

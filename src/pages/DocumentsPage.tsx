@@ -1,4 +1,4 @@
-import { Plus, Search, ChevronRight, FileText, Paperclip, Star } from 'lucide-react';
+import { Plus, Search, ChevronRight, ChevronDown, FileText, Paperclip, Star } from 'lucide-react';
 import { RecordPreview, DateStatus } from '../components/RecordPreview';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
@@ -174,27 +174,35 @@ export function DocumentsPage({
       </header>
 
       <section className="settings-section registry-list-section">
-        <div className="record-filters">
-          <label className="field-label">
-            <Search size={15} aria-hidden="true" /> Search documents
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search by name or type"
-            />
-          </label>
-          <label className="field-label">
-            Category
-            <select value={category} onChange={(event) => setCategory(event.target.value)}>
-              <option value="">All categories</option>
-              {categories.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <details className="disclosure">
+          <summary>
+            <Search size={17} aria-hidden="true" />
+            <span>Search and filter</span>
+            {query.trim() || category ? <span className="disclosure-indicator">Active</span> : null}
+            <ChevronDown className="disclosure-chevron" size={16} aria-hidden="true" />
+          </summary>
+          <div className="record-filters">
+            <label className="field-label">
+              <Search size={15} aria-hidden="true" /> Search documents
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search by name or type"
+              />
+            </label>
+            <label className="field-label">
+              Category
+              <select value={category} onChange={(event) => setCategory(event.target.value)}>
+                <option value="">All categories</option>
+                {categories.map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </details>
         {loadError ? (
           <p role="alert" className="knowledge-error">
             Could not load documents.{' '}

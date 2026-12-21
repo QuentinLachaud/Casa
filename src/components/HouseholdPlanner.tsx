@@ -359,42 +359,51 @@ export function HouseholdPlanner({
                   <Plus size={16} aria-hidden="true" /> Add
                 </button>
               </form>
-              <div className="planner-toolbar">
-                <label className="field-label">
-                  Show
-                  <select
-                    aria-label="Show"
-                    value={filter}
-                    disabled={busy || editing}
-                    onChange={(event) => setFilter(event.target.value as Filter)}
-                  >
-                    <option value="open">Open</option>
-                    <option value="due">Due & overdue</option>
-                    <option value="done">Completed</option>
-                    <option value="archived">Archived</option>
-                  </select>
-                </label>
-                <label className="field-label">
-                  Assigned
-                  <select
-                    aria-label="Assigned"
-                    value={mine ? 'mine' : 'all'}
-                    disabled={busy || editing}
-                    onChange={(event) => setMine(event.target.value === 'mine')}
-                  >
-                    <option value="all">Everyone</option>
-                    <option value="mine">Me</option>
-                  </select>
-                </label>
-                <label className="field-label">
-                  Filter by name
-                  <input
-                    value={query}
-                    disabled={busy || editing}
-                    onChange={(event) => setQuery(event.target.value)}
-                  />
-                </label>
-              </div>
+              <details className="disclosure">
+                <summary>
+                  <span>Filters</span>
+                  {filter !== 'open' || mine || query.trim() ? (
+                    <span className="disclosure-indicator">Active</span>
+                  ) : null}
+                  <ChevronDown className="disclosure-chevron" size={16} aria-hidden="true" />
+                </summary>
+                <div className="planner-toolbar">
+                  <label className="field-label">
+                    Show
+                    <select
+                      aria-label="Show"
+                      value={filter}
+                      disabled={busy || editing}
+                      onChange={(event) => setFilter(event.target.value as Filter)}
+                    >
+                      <option value="open">Open</option>
+                      <option value="due">Due & overdue</option>
+                      <option value="done">Completed</option>
+                      <option value="archived">Archived</option>
+                    </select>
+                  </label>
+                  <label className="field-label">
+                    Assigned
+                    <select
+                      aria-label="Assigned"
+                      value={mine ? 'mine' : 'all'}
+                      disabled={busy || editing}
+                      onChange={(event) => setMine(event.target.value === 'mine')}
+                    >
+                      <option value="all">Everyone</option>
+                      <option value="mine">Me</option>
+                    </select>
+                  </label>
+                  <label className="field-label">
+                    Filter by name
+                    <input
+                      value={query}
+                      disabled={busy || editing}
+                      onChange={(event) => setQuery(event.target.value)}
+                    />
+                  </label>
+                </div>
+              </details>
               <button
                 type="button"
                 className="text-button pressable"
